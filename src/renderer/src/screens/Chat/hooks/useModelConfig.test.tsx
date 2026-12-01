@@ -134,7 +134,7 @@ describe("useModelConfig", () => {
         screen.getByTestId("groups").textContent || "[]",
       );
       const hs = groups.find(
-        (g: { label: string }) => g.label === "Hermes One",
+        (g: { label: string }) => g.label === "constants.hermesoneName",
       );
       expect(hs).toBeTruthy();
       // Not lumped under the generic OpenAI-compatible bucket.

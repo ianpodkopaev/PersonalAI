@@ -67,7 +67,7 @@ describe("I18nProvider", () => {
     });
 
     expect(
-      await screen.findByText("Welcome to Hermes One"),
+      await screen.findByText("Welcome to Personal AI Assistant"),
     ).toBeInTheDocument();
   });
 
@@ -85,7 +85,7 @@ describe("I18nProvider", () => {
     });
 
     expect(setLocale).toHaveBeenLastCalledWith("es");
-    expect(await screen.findByText("Bienvenido a Hermes")).toBeInTheDocument();
+    expect(await screen.findByText("Bienvenido a Personal AI Assistant")).toBeInTheDocument();
   });
 
   it("does not overwrite the main-process locale with the startup fallback", async () => {
@@ -111,7 +111,7 @@ describe("I18nProvider", () => {
     });
 
     expect(setLocale).toHaveBeenLastCalledWith("es");
-    expect(await screen.findByText("Bienvenido a Hermes")).toBeInTheDocument();
+    expect(await screen.findByText("Bienvenido a Personal AI Assistant")).toBeInTheDocument();
   });
 
   // @lat: [[rtl-chat#Persian locale#Persisted Persian startup]]
@@ -129,6 +129,6 @@ describe("I18nProvider", () => {
     expect(document.documentElement).toHaveAttribute("dir", "rtl");
     expect(document.documentElement).toHaveAttribute("lang", "fa");
     expect(localStorage.getItem("hermes-locale")).toBe("fa");
-    expect(screen.getByText("Welcome to Hermes One")).toBeInTheDocument();
+    expect(screen.getByText("Welcome to Personal AI Assistant")).toBeInTheDocument();
   });
 });

@@ -69,6 +69,13 @@ export function chatToolEventFromRunEvent(
     stringValue(event.output) ||
     stringValue(event.result);
 
+  // Extract inline images from event payload.
+  const rawImages = event.media_images ?? event.images;
+  const images: string[] | undefined =
+    Array.isArray(rawImages) && rawImages.length > 0
+      ? (rawImages as string[])
+      : undefined;
+
   return {
     callId: `${runId}:${name}`,
     hasStableCallId: false,
@@ -76,6 +83,7 @@ export function chatToolEventFromRunEvent(
     status,
     ...(preview ? { preview } : {}),
     ...(result ? { result } : {}),
+    ...(images && images.length > 0 ? { images } : {}),
   };
 }
 

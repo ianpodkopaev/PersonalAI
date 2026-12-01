@@ -68,7 +68,7 @@ export function useSettingsData(profile?: string) {
   const [updateResultType, setUpdateResultType] = useState<
     "success" | "error" | null
   >(null);
-  const [autoUpgradeEnabled, setAutoUpgradeEnabled] = useState(true);
+  const [autoUpgradeEnabled, setAutoUpgradeEnabled] = useState(false);
   const [autoUpgradeSaved, setAutoUpgradeSaved] = useState(false);
 
   // OpenClaw migration — initialize from localStorage cache

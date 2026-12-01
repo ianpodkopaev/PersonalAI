@@ -1,0 +1,103 @@
+export default {
+  title: "Канбан",
+  subtitle:
+    "Устойчивая мультиагентная доска для задач, которые агент может взять и довести до конца сам.",
+
+  refresh: "Обновить",
+  refreshTooltip: "Перезагрузить доски и задачи из агента",
+  dispatch: "Диспатч",
+  dispatchTooltip:
+    "Запустить один проход диспетчера — продвинуть готовые задачи и создать воркеров",
+  newTask: "Новая задача",
+  newTaskTooltip: "Создать новую задачу на текущей доске",
+  newBoard: "Новая доска",
+  newBoardTooltip: "Создать новую канбан-доску",
+  showArchived: "Показать архив",
+  hideArchived: "Скрыть архив",
+  archivedTooltip: "Переключить колонку архива",
+
+  remoteUnsupportedTitle:
+    "Канбан требует локальной установки Персонального ИИ Ассистента или режима SSH-туннеля.",
+  remoteUnsupportedHint:
+    "Обычный удалённый режим (HTTP + API-ключ) пока не отдаёт канбан-API. Переключитесь на локальный или SSH-туннель в Настройках, чтобы управлять доской.",
+
+  status: {
+    triage: "Бэклог",
+    todo: "К выполнению",
+    scheduled: "В расписании",
+    ready: "Готова",
+    running: "Выполняется",
+    blocked: "Заблокирована",
+    review: "Ревью",
+    done: "Готово",
+    archived: "В архиве",
+  },
+
+  cardSpecify: "Уточнить (расшифровать спецификацию → в работу)",
+  cardMarkDone: "Пометить выполненной",
+  cardReclaim: "Вернуть воркера",
+  cardUnblock: "Снять блок",
+  cardBlock: "Заблокировать",
+  cardArchive: "В архив",
+
+  createTitle: "Новая канбан-задача",
+  fieldTitle: "Название",
+  titlePlaceholder: "Что нужно сделать?",
+  fieldBody: "Описание (необязательно)",
+  bodyPlaceholder: "Контекст, критерии приёмки, ссылки…",
+  fieldAssignee: "Профиль исполнителя",
+  assigneeNone: "— Бэклог (без исполнителя)",
+  fieldPriority: "Приоритет",
+  priorityNormal: "Обычный (0)",
+  priorityLow: "Низкий (P2)",
+  priorityHigh: "Высокий (P1)",
+  priorityUrgent: "Срочный (P0)",
+  fieldWorkspace: "Рабочее пространство",
+  workspaceScratch: "Черновик (временная папка)",
+  workspaceWorktree: "Worktree (текущий репозиторий)",
+  workspaceChoose: "Выбрать папку…",
+  workspaceNoFolder: "Папка не выбрана",
+  workspaceServerPath: "Абсолютный путь на сервере",
+  browse: "Обзор…",
+  triageCheckbox:
+    "Оставить в бэклоге (спецификатор расшифрует спецификацию перед продвижением в работу)",
+  create: "Создать задачу",
+  creating: "Создание…",
+
+  newBoardTitle: "Новая доска",
+  fieldSlug: "Слаг",
+  slugPlaceholder: "kebab-case, напр. atm10-server",
+  fieldDisplayName: "Отображаемое имя (необязательно)",
+  displayNamePlaceholder: "Сервер ATM10",
+  createBoard: "Создать доску",
+
+  detailFallbackTitle: "Задача",
+  detailBody: "Описание",
+  detailSummary: "Резюме последнего запуска",
+  detailResult: "Результат",
+  detailComments: "Комментарии ({{count}})",
+  detailEvents: "События ({{count}})",
+  commentAnon: "аноним",
+
+  blockReasonPrompt: "Причина блокировки?",
+  confirmMarkDone: "Пометить «{{title}}» выполненной?",
+  confirmArchive: "Архивировать «{{title}}»?",
+
+  moveNotAllowed:
+    "Не удалось переместить с «{{from}}» на «{{to}}» с десктопа. Используйте агента или CLI.",
+  errLoadBoards: "Не удалось загрузить доски",
+  errLoadTasks: "Не удалось загрузить задачи",
+  errMoveTask: "Не удалось переместить задачу",
+  errPickFolder: "Сначала выберите папку рабочего пространства.",
+  errCreateTask: "Не удалось создать задачу",
+  errSwitchBoard: "Не удалось переключить доску",
+  errCreateBoard: "Не удалось создать доску",
+  errSpecify: "Не удалось уточнить задачу",
+  errArchive: "Не удалось архивировать задачу",
+  errReclaim: "Не удалось вернуть воркера",
+  errDispatch: "Ошибка диспати",
+
+  hqBoardTooltip: "Доска штаба Claw3D (зеркало только для чтения)",
+  dismissError: "Скрыть ошибку",
+  closeTaskDetails: "Закрыть детали задачи",
+} as const;

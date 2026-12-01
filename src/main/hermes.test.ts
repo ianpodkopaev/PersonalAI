@@ -21,6 +21,8 @@ vi.mock("./installer", () => ({
   getEnhancedPath: vi.fn(() => ""),
 }));
 vi.mock("./config", () => ({
+  readDesktopConfig: vi.fn(() => ({})),
+  writeDesktopConfig: vi.fn(),
   getApiServerKey: vi.fn(() => ""),
   getActiveConnection: vi.fn(() => ({
     connectionId: "connection-test",
@@ -221,19 +223,19 @@ describe("local gateway status", () => {
       expect(isExternallyManagedMultiplexGateway("scout")).toBe(false);
       expect(() =>
         assertLocalGatewayKeyMutationAllowed("API_SERVER_KEY", "default"),
-      ).toThrow("managed outside Hermes One");
+      ).toThrow(/managed outside/);
       expect(() =>
         assertLocalGatewayKeyMutationAllowed("api_server.token", "default"),
-      ).toThrow("managed outside Hermes One");
+      ).toThrow(/managed outside/);
       expect(() =>
         assertLocalGatewayKeyMutationAllowed("api_server.extra.key", "default"),
-      ).toThrow("managed outside Hermes One");
+      ).toThrow(/managed outside/);
       expect(() =>
         assertLocalGatewayKeyMutationAllowed(
           "platforms.api_server.extra.key",
           "default",
         ),
-      ).toThrow("managed outside Hermes One");
+      ).toThrow(/managed outside/);
       expect(() =>
         assertLocalGatewayKeyMutationAllowed("model.default", "default"),
       ).not.toThrow();

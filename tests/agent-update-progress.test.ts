@@ -40,7 +40,7 @@ function handler(
   const exports: {
     handle?: (event: unknown, requestId?: string) => Promise<unknown>;
   } = {};
-  runInNewContext(output, { exports, ...scope });
+  runInNewContext(output, { exports, getAppLocale: () => "en", t: (k: string) => (k === "common.appName" ? "Personal AI Assistant" : k), ...scope });
   return exports.handle!;
 }
 
@@ -105,7 +105,7 @@ it("emits real SSH phases before their operations and never measures the pending
     "credential",
   ]);
   expect(updates.map((p) => p.title)).toEqual([
-    "Updating remote Hermes Agent",
+    "Updating Personal AI Assistant",
     "Checking dashboard compatibility",
     "Restarting gateway",
     "Reconnecting tunnel",

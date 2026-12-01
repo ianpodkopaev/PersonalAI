@@ -127,15 +127,29 @@ export function materializeDataUrlToTemp(
  */
 export function readMediaAsDataUrl(filePath: string): string | null {
   try {
-    if (!filePath || !existsSync(filePath)) return null;
-    const ext = extname(filePath).toLowerCase();
+    const decoded = decodePath(filePath);
+    if (!decoded || !existsSync(decoded)) return null;
+    const ext = extname(decoded).toLowerCase();
     const mime = MIME_BY_EXT[ext];
     if (!mime) return null;
-    if (statSync(filePath).size > MAX_MEDIA_BYTES) return null;
-    const base64 = readFileSync(filePath).toString("base64");
+    if (statSync(decoded).size > MAX_MEDIA_BYTES) return null;
+    const base64 = readFileSync(decoded).toString("base64");
     return `data:${mime};base64,${base64}`;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Decode a potentially URL-encoded path — e.g. "Pasted%20image%20(23).png"
+ * → "Pasted image (23).png". Returns the original string if decoding fails or
+ * the string contains no percent-sign sequences (avoids mangling real paths).
+ */
+function decodePath(filePath: string): string {
+  try {
+    return filePath.includes("%") ? decodeURIComponent(filePath) : filePath;
+  } catch {
+    return filePath;
   }
 }
 
@@ -146,7 +160,8 @@ export function readMediaAsDataUrl(filePath: string): string | null {
  */
 export function mediaFileExists(filePath: string): boolean {
   try {
-    return !!filePath && existsSync(filePath) && statSync(filePath).isFile();
+    const decoded = decodePath(filePath);
+    return !!decoded && existsSync(decoded) && statSync(decoded).isFile();
   } catch {
     return false;
   }

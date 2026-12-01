@@ -389,7 +389,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
         case "tools":
           return "Tools & skills";
         case "agent":
-          return "Hermes Agent";
+          return t("chat.categoryAgent");
       }
     }
 
@@ -430,22 +430,24 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
       if (pendingSubmissionsRef.current.has(key)) return;
       pendingSubmissionsRef.current.add(key);
       setPendingSubmissions(new Set(pendingSubmissionsRef.current));
+      // Clear input immediately so it doesn't hold the network wait.
+      // Save draft to restore on error.
+      const savedDraft = draft;
+      clearAfterSend(text, draft, sendAttachments, draftRevision);
       setSubmissionError(null);
       try {
         await callback(text, sendAttachments);
-        if (
-          submissionScopeRef.current === scope &&
-          submissionGenerationRef.current === generation
-        )
-          clearAfterSend(text, draft, sendAttachments, draftRevision);
       } catch (error) {
         if (
           submissionScopeRef.current === scope &&
           submissionGenerationRef.current === generation
-        )
+        ) {
           setSubmissionError(
             error instanceof Error ? error.message : String(error),
           );
+          // Restore text that was cleared on optimistic submit.
+          setInput(savedDraft);
+        }
       } finally {
         pendingSubmissionsRef.current.delete(key);
         setPendingSubmissions(new Set(pendingSubmissionsRef.current));

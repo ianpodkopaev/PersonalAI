@@ -18,7 +18,7 @@ export default {
   apiKeyModal: {
     title: "تعيين مفتاح خادم API",
     description:
-      "مطلوب API_SERVER_KEY لبوابة Hermes لمصادقة الطلبات. عيّنه الآن لتفعيل المحادثة. إذا كنت تحتفظ بالأسرار في خزنة (KeePassXC، Bitwarden، إلخ) وكان مزوّد الأسرار في Hermes يشير إليها بالفعل، يمكن تجاهل هذا التحذير — المزوّد يخدم المفتاح مباشرة.",
+      "مطلوب API_SERVER_KEY لبوابة Personal AI Assistant لمصادقة الطلبات. عيّنه الآن لتفعيل المحادثة. إذا كنت تحتفظ بالأسرار في خزنة (KeePassXC، Bitwarden، إلخ) وكان مزوّد الأسرار في Personal AI Assistant يشير إليها بالفعل، يمكن تجاهل هذا التحذير — المزوّد يخدم المفتاح مباشرة.",
     label: "مفتاح خادم API",
     placeholder: "sk-… أو أي سر",
     autoGenerate: "توليد تلقائي",

@@ -1,6 +1,6 @@
 export default {
   title: "الذاكرة",
-  subtitle: "ما يتذكره Hermes عنك وعن بيئتك عبر الجلسات.",
+  subtitle: "ما يتذكره Personal AI Assistant عنك وعن بيئتك عبر الجلسات.",
   sessions: "الجلسات",
   messages: "الرسائل",
   memories: "الذكريات",
@@ -20,14 +20,14 @@ export default {
   noProvidersFound: "لم يتم العثور على مزوّدي ذاكرة في هذا التثبيت.",
   openProviderWebsite: "فتح موقع المزوّد",
   noMemoriesYet:
-    "لا توجد ذكريات بعد. سيحفظ Hermes الحقائق المهمة أثناء المحادثة.",
+    "لا توجد ذكريات بعد. سيحفظ Personal AI Assistant الحقائق المهمة أثناء المحادثة.",
   noMemoryEntries: "لا توجد مدخلات ذاكرة بعد.",
   noToolsetsFound: "لم يتم العثور على مجموعات أدوات.",
   addManuallyHint: "يمكنك أيضاً إضافة ذكريات يدوياً باستخدام الزر أعلاه.",
   userProfileHint:
-    "أخبر Hermes عن نفسك — الاسم، الدور، التفضيلات، أسلوب التواصل.",
+    "أخبر Personal AI Assistant عن نفسك — الاسم، الدور، التفضيلات، أسلوب التواصل.",
   providersHint:
-    "مزوّدو الذاكرة القابلون للتوصيل يمنحون Hermes ذاكرة طويلة المدى متقدمة. الذاكرة المدمجة (أعلاه) نشطة دائماً بجانب المزوّد المختار.",
+    "مزوّدو الذاكرة القابلون للتوصيل يمنحون Personal AI Assistant ذاكرة طويلة المدى متقدمة. الذاكرة المدمجة (أعلاه) نشطة دائماً بجانب المزوّد المختار.",
   providersHintActive: "النشط: <strong>{{provider}}</strong>",
   providersHintInactive: "لا يوجد مزوّد خارجي نشط — استخدام المدمج فقط.",
   enterEnvKey: "أدخل {{key}}",

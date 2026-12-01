@@ -24,7 +24,6 @@ import toolsEn from "./locales/en/tools";
 import sessionsEn from "./locales/en/sessions";
 import modelsEn from "./locales/en/models";
 import providersEn from "./locales/en/providers";
-import officeEn from "./locales/en/office";
 import errorsEn from "./locales/en/errors";
 import schedulesEn from "./locales/en/schedules";
 import skillsEn from "./locales/en/skills";
@@ -47,7 +46,6 @@ import toolsHe from "./locales/he/tools";
 import sessionsHe from "./locales/he/sessions";
 import modelsHe from "./locales/he/models";
 import providersHe from "./locales/he/providers";
-import officeHe from "./locales/he/office";
 import errorsHe from "./locales/he/errors";
 import schedulesHe from "./locales/he/schedules";
 import skillsHe from "./locales/he/skills";
@@ -69,7 +67,6 @@ import toolsPl from "./locales/pl/tools";
 import sessionsPl from "./locales/pl/sessions";
 import modelsPl from "./locales/pl/models";
 import providersPl from "./locales/pl/providers";
-import officePl from "./locales/pl/office";
 import errorsPl from "./locales/pl/errors";
 import schedulesPl from "./locales/pl/schedules";
 import skillsPl from "./locales/pl/skills";
@@ -90,7 +87,6 @@ import toolsEs from "./locales/es/tools";
 import sessionsEs from "./locales/es/sessions";
 import modelsEs from "./locales/es/models";
 import providersEs from "./locales/es/providers";
-import officeEs from "./locales/es/office";
 import errorsEs from "./locales/es/errors";
 import schedulesEs from "./locales/es/schedules";
 import skillsEs from "./locales/es/skills";
@@ -112,7 +108,6 @@ import toolsId from "./locales/id/tools";
 import sessionsId from "./locales/id/sessions";
 import modelsId from "./locales/id/models";
 import providersId from "./locales/id/providers";
-import officeId from "./locales/id/office";
 import errorsId from "./locales/id/errors";
 import schedulesId from "./locales/id/schedules";
 import skillsId from "./locales/id/skills";
@@ -132,7 +127,6 @@ import toolsZh from "./locales/zh-CN/tools";
 import sessionsZh from "./locales/zh-CN/sessions";
 import modelsZh from "./locales/zh-CN/models";
 import providersZh from "./locales/zh-CN/providers";
-import officeZh from "./locales/zh-CN/office";
 import errorsZh from "./locales/zh-CN/errors";
 import schedulesZh from "./locales/zh-CN/schedules";
 import skillsZh from "./locales/zh-CN/skills";
@@ -153,7 +147,6 @@ import toolsZhTw from "./locales/zh-TW/tools";
 import sessionsZhTw from "./locales/zh-TW/sessions";
 import modelsZhTw from "./locales/zh-TW/models";
 import providersZhTw from "./locales/zh-TW/providers";
-import officeZhTw from "./locales/zh-TW/office";
 import errorsZhTw from "./locales/zh-TW/errors";
 import schedulesZhTw from "./locales/zh-TW/schedules";
 import skillsZhTw from "./locales/zh-TW/skills";
@@ -174,7 +167,6 @@ import toolsJa from "./locales/ja/tools";
 import sessionsJa from "./locales/ja/sessions";
 import modelsJa from "./locales/ja/models";
 import providersJa from "./locales/ja/providers";
-import officeJa from "./locales/ja/office";
 import errorsJa from "./locales/ja/errors";
 import schedulesJa from "./locales/ja/schedules";
 import skillsJa from "./locales/ja/skills";
@@ -194,7 +186,6 @@ import toolsPt from "./locales/pt-BR/tools";
 import sessionsPt from "./locales/pt-BR/sessions";
 import modelsPt from "./locales/pt-BR/models";
 import providersPt from "./locales/pt-BR/providers";
-import officePt from "./locales/pt-BR/office";
 import errorsPt from "./locales/pt-BR/errors";
 import schedulesPt from "./locales/pt-BR/schedules";
 import skillsPt from "./locales/pt-BR/skills";
@@ -214,7 +205,6 @@ import toolsPtPt from "./locales/pt-PT/tools";
 import sessionsPtPt from "./locales/pt-PT/sessions";
 import modelsPtPt from "./locales/pt-PT/models";
 import providersPtPt from "./locales/pt-PT/providers";
-import officePtPt from "./locales/pt-PT/office";
 import errorsPtPt from "./locales/pt-PT/errors";
 import schedulesPtPt from "./locales/pt-PT/schedules";
 import skillsPtPt from "./locales/pt-PT/skills";
@@ -237,7 +227,6 @@ import toolsTr from "./locales/tr/tools";
 import sessionsTr from "./locales/tr/sessions";
 import modelsTr from "./locales/tr/models";
 import providersTr from "./locales/tr/providers";
-import officeTr from "./locales/tr/office";
 import errorsTr from "./locales/tr/errors";
 import schedulesTr from "./locales/tr/schedules";
 import skillsTr from "./locales/tr/skills";
@@ -260,7 +249,6 @@ import toolsAr from "./locales/ar/tools";
 import sessionsAr from "./locales/ar/sessions";
 import modelsAr from "./locales/ar/models";
 import providersAr from "./locales/ar/providers";
-import officeAr from "./locales/ar/office";
 import errorsAr from "./locales/ar/errors";
 import schedulesAr from "./locales/ar/schedules";
 import skillsAr from "./locales/ar/skills";
@@ -272,6 +260,29 @@ import installAr from "./locales/ar/install";
 import constantsAr from "./locales/ar/constants";
 import kanbanAr from "./locales/ar/kanban";
 import diagnoseAr from "./locales/ar/diagnose";
+import botGroupsRu from "./locales/ru/botGroups";
+import commonRu from "./locales/ru/common";
+import navigationRu from "./locales/ru/navigation";
+import discoverRu from "./locales/ru/discover";
+import welcomeRu from "./locales/ru/welcome";
+import setupRu from "./locales/ru/setup";
+import chatRu from "./locales/ru/chat";
+import settingsRu from "./locales/ru/settings";
+import toolsRu from "./locales/ru/tools";
+import sessionsRu from "./locales/ru/sessions";
+import modelsRu from "./locales/ru/models";
+import providersRu from "./locales/ru/providers";
+import errorsRu from "./locales/ru/errors";
+import schedulesRu from "./locales/ru/schedules";
+import skillsRu from "./locales/ru/skills";
+import gatewayRu from "./locales/ru/gateway";
+import agentsRu from "./locales/ru/agents";
+import soulRu from "./locales/ru/soul";
+import memoryRu from "./locales/ru/memory";
+import installRu from "./locales/ru/install";
+import constantsRu from "./locales/ru/constants";
+import kanbanRu from "./locales/ru/kanban";
+import diagnoseRu from "./locales/ru/diagnose";
 
 export const resources = {
   fa: {
@@ -294,7 +305,6 @@ export const resources = {
       sessions: sessionsEn,
       models: modelsEn,
       providers: providersEn,
-      office: officeEn,
       errors: errorsEn,
       schedules: schedulesEn,
       skills: skillsEn,
@@ -321,7 +331,6 @@ export const resources = {
       sessions: sessionsHe,
       models: modelsHe,
       providers: providersHe,
-      office: officeHe,
       errors: errorsHe,
       schedules: schedulesHe,
       skills: skillsHe,
@@ -347,7 +356,6 @@ export const resources = {
       sessions: sessionsPl,
       models: modelsPl,
       providers: providersPl,
-      office: officePl,
       errors: errorsPl,
       schedules: schedulesPl,
       skills: skillsPl,
@@ -372,7 +380,6 @@ export const resources = {
       sessions: sessionsEs,
       models: modelsEs,
       providers: providersEs,
-      office: officeEs,
       errors: errorsEs,
       schedules: schedulesEs,
       skills: skillsEs,
@@ -398,7 +405,6 @@ export const resources = {
       sessions: sessionsId,
       models: modelsId,
       providers: providersId,
-      office: officeId,
       errors: errorsId,
       schedules: schedulesId,
       skills: skillsId,
@@ -423,7 +429,6 @@ export const resources = {
       sessions: sessionsZh,
       models: modelsZh,
       providers: providersZh,
-      office: officeZh,
       errors: errorsZh,
       schedules: schedulesZh,
       skills: skillsZh,
@@ -448,7 +453,6 @@ export const resources = {
       sessions: sessionsZhTw,
       models: modelsZhTw,
       providers: providersZhTw,
-      office: officeZhTw,
       errors: errorsZhTw,
       schedules: schedulesZhTw,
       skills: skillsZhTw,
@@ -473,7 +477,6 @@ export const resources = {
       sessions: sessionsPt,
       models: modelsPt,
       providers: providersPt,
-      office: officePt,
       errors: errorsPt,
       schedules: schedulesPt,
       skills: skillsPt,
@@ -497,7 +500,6 @@ export const resources = {
       sessions: sessionsPtPt,
       models: modelsPtPt,
       providers: providersPtPt,
-      office: officePtPt,
       errors: errorsPtPt,
       schedules: schedulesPtPt,
       skills: skillsPtPt,
@@ -523,7 +525,6 @@ export const resources = {
       sessions: sessionsJa,
       models: modelsJa,
       providers: providersJa,
-      office: officeJa,
       errors: errorsJa,
       schedules: schedulesJa,
       skills: skillsJa,
@@ -548,7 +549,6 @@ export const resources = {
       sessions: sessionsTr,
       models: modelsTr,
       providers: providersTr,
-      office: officeTr,
       errors: errorsTr,
       schedules: schedulesTr,
       skills: skillsTr,
@@ -575,7 +575,6 @@ export const resources = {
       sessions: sessionsAr,
       models: modelsAr,
       providers: providersAr,
-      office: officeAr,
       errors: errorsAr,
       schedules: schedulesAr,
       skills: skillsAr,
@@ -587,6 +586,33 @@ export const resources = {
       constants: constantsAr,
       kanban: kanbanAr,
       diagnose: diagnoseAr,
+    },
+  },
+  ru: {
+    translation: {
+      botGroups: botGroupsRu,
+      common: commonRu,
+      navigation: navigationRu,
+      discover: discoverRu,
+      welcome: welcomeRu,
+      setup: setupRu,
+      chat: chatRu,
+      settings: settingsRu,
+      tools: toolsRu,
+      sessions: sessionsRu,
+      models: modelsRu,
+      providers: providersRu,
+      errors: errorsRu,
+      schedules: schedulesRu,
+      skills: skillsRu,
+      gateway: gatewayRu,
+      agents: agentsRu,
+      soul: soulRu,
+      memory: memoryRu,
+      install: installRu,
+      constants: constantsRu,
+      kanban: kanbanRu,
+      diagnose: diagnoseRu,
     },
   },
 } satisfies Resource;

@@ -7,6 +7,8 @@ export interface ChatToolEvent {
   emoji?: string;
   preview?: string;
   result?: string;
+  /** Base64 data URIs for inline image display in tool results. */
+  images?: string[];
 }
 
 function stringValue(value: unknown): string {
@@ -31,6 +33,17 @@ export function chatToolEventFromPayload(
   const preview = stringValue(payload.preview);
   const result = stringValue(payload.result);
 
+  // Extract inline images from payload (data URIs or file paths).
+  const rawImages = payload.media_images;
+  let images: string[] | undefined;
+  if (Array.isArray(rawImages) && rawImages.length > 0) {
+    images = [];
+    for (const v of rawImages) {
+      if (typeof v === "string") images.push(v);
+    }
+    if (images.length === 0) images = undefined;
+  }
+
   return {
     callId,
     hasStableCallId: !!explicitCallId,
@@ -40,6 +53,7 @@ export function chatToolEventFromPayload(
     ...(emoji ? { emoji } : {}),
     ...(preview ? { preview } : {}),
     ...(result ? { result } : {}),
+    ...(images && images.length > 0 ? { images } : {}),
   };
 }
 

@@ -1,5 +1,7 @@
 import { ChildProcess, spawn } from "child_process";
 import { createHash, randomUUID } from "crypto";
+import { t } from "../shared/i18n";
+import { getAppLocale } from "./locale";
 import {
   existsSync,
   readFileSync,
@@ -343,7 +345,7 @@ function transcribeAudioViaLocalPython(
 ): Promise<string> {
   if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_REPO)) {
     throw new Error(
-      "Voice input needs a local Hermes Agent install with speech-to-text support.",
+      `Voice input needs a local ${t("common.appName", getAppLocale())} install with speech-to-text support.`,
     );
   }
 
@@ -457,7 +459,7 @@ export async function transcribeAudio(
     setApiCacheFor(resolved, ready);
     if (!ready) {
       throw new Error(
-        "Voice input needs the Hermes API server, but it is not running.",
+        `Voice input needs the ${t("common.appName", getAppLocale())} API server, but it is not running.`,
       );
     }
   }
@@ -3444,13 +3446,13 @@ function getGatewaySpawnError(): string | null {
   if (!existsSync(HERMES_PYTHON)) {
     return (
       `Cannot start the gateway because the Hermes Python interpreter was not found at ${HERMES_PYTHON}. ` +
-      "Install or repair Hermes Agent, then try again."
+      `Install or repair ${t("common.appName", getAppLocale())}, then try again.`
     );
   }
   if (!existsSync(HERMES_REPO)) {
     return (
       `Cannot start the gateway because the hermes-agent repository was not found at ${HERMES_REPO}. ` +
-      "Install or repair Hermes Agent, then try again."
+      `Install or repair ${t("common.appName", getAppLocale())}, then try again.`
     );
   }
   return null;
@@ -3812,7 +3814,7 @@ export function assertLocalGatewayKeyMutationAllowed(
     isExternallyManagedMultiplexGateway(profile ?? "default")
   ) {
     throw new Error(
-      "The API key belongs to a gateway managed outside Hermes One. Change it through that gateway's service manager.",
+      `The API key belongs to a gateway managed outside ${t("common.appName", getAppLocale())}. Change it through that gateway's service manager.`,
     );
   }
 }

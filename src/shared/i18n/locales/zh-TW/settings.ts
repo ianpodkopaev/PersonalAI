@@ -1,36 +1,33 @@
 export default {
   title: "設定",
   sections: {
-    hermesAgent: "Hermes Agent",
+    hermesAgent: "Personal AI Assistant",
     appearance: "外觀",
-    privacy: "隱私",
     credentialPool: "憑證池",
   },
   nav: {
     groups: {
       general: "一般",
-      hermes: "Hermes One",
+      hermes: "Personal AI Assistant",
     },
     appearance: "外觀",
     language: "語言",
-    privacy: "隱私",
     connection: "連線",
     network: "網路",
     data: "資料",
     about: "關於與更新",
-    community: "社群",
     logs: "記錄與診斷",
   },
   analytics: {
     label: "傳送匿名使用情況分析",
-    hint: "透過向專案的分析服務傳送匿名、彙總的使用資料，協助改進 Hermes。您隨時可以關閉此功能。",
+    hint: "透過向專案的分析服務傳送匿名、彙總的使用資料，協助改進 Personal AI Assistant。您隨時可以關閉此功能。",
     disclosure: {
       uuid: "僅儲存在本裝置上、每次安裝的隨機識別碼（不含姓名、電子郵件或帳戶資訊）。",
       platform: "您的作業系統、Electron 版本和 Node.js 版本。",
       navigation:
         "您在應用程式中開啟的畫面（例如聊天、工作階段、設定）。不會收集任何聊天內容、提示、模型回應或檔案內容。",
       endpoint:
-        "資料會傳送至 Hermes 分析服務（analytics.hermesone.org）。工作階段錄製和頁面瀏覽自動擷取均已停用。",
+        "資料會傳送至 Personal AI Assistant 分析服務（analytics.hermesone.org）。工作階段錄製和頁面瀏覽自動擷取均已停用。",
       notCollected:
         "絕不收集：聊天訊息、檔案路徑、API 金鑰、模型設定、帳戶憑證。",
     },
@@ -53,7 +50,7 @@ export default {
   },
   notDetected: "未偵測到",
   updatedSuccessfully: "更新成功！",
-  updateSuccess: "Hermes 更新成功。",
+  updateSuccess: "Personal AI Assistant 更新成功。",
   updateFailed: "更新失敗。",
   version: "v{{version}}",
   proxyPlaceholder: "例如：socks5://127.0.0.1:1080 或 http://proxy:8080",
@@ -70,13 +67,13 @@ export default {
   modelHint: "預設模型名(留空則使用供應商預設值)",
   customBaseUrlHint: "相容 OpenAI 的 API 位址",
   poolHint:
-    "為同一供應商新增多個 API Key，以便自動輪換和負載均衡。Hermes 會在它們之間輪流使用。",
+    "為同一供應商新增多個 API Key，以便自動輪換和負載均衡。Personal AI Assistant 會在它們之間輪流使用。",
   add: "新增",
   remove: "移除",
   keyLabel: "金鑰",
   empty: "(空)",
   dataSection: "資料",
-  dataHint: "匯出或匯入你的 Hermes 設定、工作階段、技能和記憶。",
+  dataHint: "匯出或匯入你的 Personal AI Assistant 設定、工作階段、技能和記憶。",
   backingUp: "正在備份...",
   exportBackup: "匯出備份",
   importing: "正在匯入...",
@@ -93,10 +90,10 @@ export default {
   debugDump: "偵錯傾印",
   migrationDetected: "偵測到 OpenClaw 安裝",
   migrationDesc:
-    "在 <code>{{path}}</code> 發現 OpenClaw。你可以將設定、API Key、工作階段和技能遷移到 Hermes。",
+    "在 <code>{{path}}</code> 發現 OpenClaw。你可以將設定、API Key、工作階段和技能遷移到 Personal AI Assistant。",
   migrationDismiss: "不再顯示",
   migrating: "遷移中...",
-  migrateToHermes: "遷移到 Hermes",
+  migrateToHermes: "遷移到 Personal AI Assistant",
   skip: "跳過",
   appearanceHint: "選擇你偏好的介面外觀",
   apiKeyPlaceholder: "API Key",
@@ -104,11 +101,11 @@ export default {
   connectionSection: "連線",
   modeLocal: "本機",
   modeRemote: "遠端",
-  modeLocalHint: "使用本機安裝的 Hermes",
-  modeRemoteHint: "連線到網路或雲伺服器上的 Hermes API",
+  modeLocalHint: "使用本機安裝的 Personal AI Assistant",
+  modeRemoteHint: "連線到網路或雲伺服器上的 Personal AI Assistant API",
   remoteUrl: "遠端伺服器位址",
   remoteUrlHint:
-    "Hermes API 伺服器位址（需開放 /health 和 /v1/chat/completions）",
+    "Personal AI Assistant API 伺服器位址（需開放 /health 和 /v1/chat/completions）",
   remoteApiKey: "API 金鑰",
   remoteApiKeyHint:
     "與遠端主機上的 API_SERVER_KEY 符合。如果伺服器接受未驗證的請求，可以留空。",
@@ -117,7 +114,7 @@ export default {
   save: "儲存",
   serverConfigTitle: "伺服器設定",
   serverConfigHint:
-    "你已連線到遠端 Hermes 伺服器。模型選擇、供應商 API Key 和憑證均在伺服器的 <code>~/.hermes/.env</code> 和 <code>config.yaml</code> 中管理。請在主機上編輯（例如 <code>docker exec -it hermes vi /opt/data/.env</code>）然後重新啟動容器。",
+    "你已連線到遠端 Personal AI Assistant 伺服器。模型選擇、供應商 API Key 和憑證均在伺服器的 <code>~/.hermes/.env</code> 和 <code>config.yaml</code> 中管理。請在主機上編輯（例如 <code>docker exec -it hermes vi /opt/data/.env</code>）然後重新啟動容器。",
   connectionMode: "模式",
   switchedToLocal: "已切換到本機模式",
 } as const;

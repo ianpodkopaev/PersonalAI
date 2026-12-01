@@ -6,10 +6,7 @@ import {
   Info,
   Languages,
   Palette,
-  PawPrint,
   Plug,
-  ShieldCheck,
-  Users,
   X,
 } from "lucide-react";
 import { useI18n } from "../useI18n";
@@ -18,25 +15,20 @@ import { useSettingsData } from "./useSettingsData";
 import { SettingsDataContext } from "./SettingsDataContext";
 import AppearancePane from "./AppearancePane";
 import LanguagePane from "./LanguagePane";
-import PrivacyPane from "./PrivacyPane";
 import ConnectionPane from "./ConnectionPane";
 import DataPane from "./DataPane";
 import AboutPane from "./AboutPane";
-import CommunityPane from "./CommunityPane";
 import LogsPane from "./LogsPane";
 import NotificationsPane from "./NotificationsPane";
-import PetSettings from "../pet/PetSettings";
 
 export type SettingsSection =
   | "appearance"
-  | "pets"
+
   | "language"
   | "notifications"
-  | "privacy"
   | "connection"
   | "data"
   | "about"
-  | "community"
   | "logs";
 
 type NavGroup = "general" | "hermes";
@@ -56,12 +48,6 @@ const SETTINGS_NAV: ReadonlyArray<{
   },
   {
     group: "general",
-    id: "pets",
-    labelKey: "settings.nav.pets",
-    Icon: PawPrint,
-  },
-  {
-    group: "general",
     id: "language",
     labelKey: "settings.nav.language",
     Icon: Languages,
@@ -71,12 +57,6 @@ const SETTINGS_NAV: ReadonlyArray<{
     id: "notifications",
     labelKey: "settings.nav.notifications",
     Icon: Bell,
-  },
-  {
-    group: "general",
-    id: "privacy",
-    labelKey: "settings.nav.privacy",
-    Icon: ShieldCheck,
   },
   {
     group: "general",
@@ -91,12 +71,6 @@ const SETTINGS_NAV: ReadonlyArray<{
     Icon: Database,
   },
   { group: "hermes", id: "about", labelKey: "settings.nav.about", Icon: Info },
-  {
-    group: "hermes",
-    id: "community",
-    labelKey: "settings.nav.community",
-    Icon: Users,
-  },
   {
     group: "hermes",
     id: "logs",
@@ -138,7 +112,6 @@ interface SettingsModalProps {
 export default function SettingsModal({
   open,
   profile,
-  connectionId,
   initialSection,
   onClose,
   onExited,
@@ -214,16 +187,8 @@ export default function SettingsModal({
         <div className="settings-modal-content">
           <SettingsDataContext.Provider value={data}>
             {section === "appearance" && <AppearancePane />}
-            {section === "pets" && (
-              <PetSettings
-                key={`${connectionId ?? data.connectionId}:${profile ?? "default"}`}
-                profile={profile ?? "default"}
-                connectionId={connectionId ?? data.connectionId}
-              />
-            )}
             {section === "language" && <LanguagePane />}
             {section === "notifications" && <NotificationsPane />}
-            {section === "privacy" && <PrivacyPane />}
             {section === "connection" && <ConnectionPane />}
             {section === "data" && <DataPane />}
             {section === "about" && (
@@ -234,7 +199,6 @@ export default function SettingsModal({
                 }
               />
             )}
-            {section === "community" && <CommunityPane />}
             {section === "logs" && <LogsPane />}
           </SettingsDataContext.Provider>
         </div>

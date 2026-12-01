@@ -18,16 +18,16 @@ function updatePreferencesPath(): string {
 function getAutoUpgradeEnabled(): boolean {
   const file = updatePreferencesPath();
   if (!existsSync(file)) {
-    return true;
+    return false;
   }
 
   try {
     const parsed = JSON.parse(readFileSync(file, "utf8")) as {
       autoUpgrade?: unknown;
     };
-    return parsed.autoUpgrade !== false;
+    return parsed.autoUpgrade === true;
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -111,7 +111,11 @@ export function setupUpdater({ getMainWindow }: UpdaterDeps): void {
     autoUpdater.quitAndInstall(false, true);
   });
 
-  setTimeout(() => {
-    autoUpdater.checkForUpdates().catch(() => {});
-  }, 5000);
+  // Only auto-check at startup when auto-upgrade is enabled; otherwise the
+  // app stays quiet until the user checks for updates manually.
+  if (getAutoUpgradeEnabled()) {
+    setTimeout(() => {
+      autoUpdater.checkForUpdates().catch(() => {});
+    }, 5000);
+  }
 }

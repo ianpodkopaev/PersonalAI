@@ -1,5 +1,5 @@
 export default {
-  appName: "Hermes One",
+  appName: "Personal AI Assistant",
   continue: "متابعة",
   cancel: "إلغاء",
   retry: "إعادة المحاولة",

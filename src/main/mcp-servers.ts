@@ -1,4 +1,6 @@
 import type { ProfileEditorTarget } from "../shared/profile-editor-target";
+import { t } from "../shared/i18n";
+import { getAppLocale } from "./locale";
 import { resolveProfileEditorTarget } from "./profile-editor-target";
 import { execFile } from "child_process";
 import { load as loadYaml } from "js-yaml";
@@ -706,12 +708,12 @@ function unsupportedMcpApiMessage(
   feature: "catalog" | "install" | "test",
 ): string {
   if (feature === "catalog") {
-    return "MCP catalog is not available from this Hermes Agent gateway yet. Add a custom MCP server manually.";
+    return `MCP catalog is not available from this ${t("common.appName", getAppLocale())} gateway yet. Add a custom MCP server manually.`;
   }
   if (feature === "install") {
-    return "MCP catalog install is not available from this Hermes Agent gateway yet. Add a custom MCP server manually.";
+    return `MCP catalog install is not available from this ${t("common.appName", getAppLocale())} gateway yet. Add a custom MCP server manually.`;
   }
-  return "MCP server testing is not available from this Hermes Agent gateway yet.";
+  return `MCP server testing is not available from this ${t("common.appName", getAppLocale())} gateway yet.`;
 }
 
 export async function listMcpServers(

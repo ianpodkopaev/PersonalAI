@@ -1,6 +1,6 @@
 export default {
   title: "זיכרון",
-  subtitle: "מה ש-Hermes זוכר עליכם ועל הסביבה שלכם לאורך הסשנים.",
+  subtitle: "מה ש-Personal AI Assistant זוכר עליכם ועל הסביבה שלכם לאורך הסשנים.",
   sessions: "סשנים",
   messages: "הודעות",
   memories: "זיכרונות",
@@ -19,13 +19,13 @@ export default {
   noProvidersFound: "לא נמצאו ספקי זיכרון בהתקנה זו.",
   openProviderWebsite: "פתיחת אתר הספק",
   noMemoriesYet:
-    "אין זיכרונות עדיין. ‏Hermes ישמור עובדות חשובות תוך כדי השיחה.",
+    "אין זיכרונות עדיין. ‏Personal AI Assistant ישמור עובדות חשובות תוך כדי השיחה.",
   noMemoryEntries: "אין רשומות זיכרון עדיין.",
   noToolsetsFound: "לא נמצאו ערכות כלים.",
   addManuallyHint: "ניתן גם להוסיף זיכרונות ידנית באמצעות הכפתור למעלה.",
-  userProfileHint: "ספרו ל-Hermes על עצמכם - שם, תפקיד, העדפות, סגנון תקשורת.",
+  userProfileHint: "ספרו ל-Personal AI Assistant על עצמכם - שם, תפקיד, העדפות, סגנון תקשורת.",
   providersHint:
-    "ספקי זיכרון מתחברים מעניקים ל-Hermes זיכרון ארוך-טווח מתקדם. הזיכרון המובנה (למעלה) פעיל תמיד לצד הספק שנבחר.",
+    "ספקי זיכרון מתחברים מעניקים ל-Personal AI Assistant זיכרון ארוך-טווח מתקדם. הזיכרון המובנה (למעלה) פעיל תמיד לצד הספק שנבחר.",
   providersHintActive: "פעיל: <strong>{{provider}}</strong>",
   providersHintInactive: "אין ספק חיצוני פעיל - שימוש במובנה בלבד.",
   enterEnvKey: "הזינו {{key}}",

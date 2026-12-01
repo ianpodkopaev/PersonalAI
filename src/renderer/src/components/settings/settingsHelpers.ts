@@ -1,11 +1,5 @@
 import type { AppLocale } from "../../../../shared/i18n";
 
-/** Community + support links shown in the Community pane. */
-export const DISCORD_COMMUNITY_URL = "https://discord.gg/HtZNeyJjJ";
-export const HERMES_WEBSITE_URL = "https://www.hermesone.org";
-export const HERMES_X_URL = "https://x.com/HermesOneAPp";
-export const HERMES_TELEGRAM_URL = "https://t.me/hermes_agent_desktop";
-export const KOFI_SUPPORT_URL = "https://ko-fi.com/fathah";
 
 export type RemoteChatTransport = "auto" | "dashboard" | "legacy";
 export const CHAT_TRANSPORT_OPTIONS: RemoteChatTransport[] = [
@@ -30,6 +24,7 @@ export const LANGUAGE_NATIVE_NAMES: Record<AppLocale, string> = {
   id: "Bahasa Indonesia",
   ja: "日本語",
   pl: "Polski",
+  ru: "Русский",
   "pt-BR": "Português (BR)",
   "pt-PT": "Português (PT)",
   tr: "Türkçe",

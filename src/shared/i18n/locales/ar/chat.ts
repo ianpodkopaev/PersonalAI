@@ -14,7 +14,7 @@ export default {
   reasoningEffort: {
     title: "مستوى التفكير",
     auto: "تلقائي",
-    autoDescription: "دع Hermes والنموذج يقرران.",
+    autoDescription: "دع Personal AI Assistant والنموذج يقرران.",
     hint: "التلقائي هو الأكثر أماناً. المستويات اليدوية قد يتم تجاهلها أو رفضها من قبل النماذج التي لا تدعم مستوى التفكير.",
     saveError: "تعذر حفظ مستوى التفكير. تمت استعادة التحديد السابق.",
     minimal: "أدنى",
@@ -39,11 +39,11 @@ export default {
   approve: "موافقة",
   deny: "رفض",
   clarify: {
-    defaultQuestion: "يحتاج Hermes إلى مدخلاتك.",
+    defaultQuestion: "يحتاج Personal AI Assistant إلى مدخلاتك.",
     placeholder: "اكتب إجابتك… (Ctrl+Enter للإرسال)",
     send: "إرسال",
-    skip: "تخطي — دع Hermes يقرر",
-    skipped: "تم التخطي — قرر Hermes",
+    skip: "تخطي — دع Personal AI Assistant يقرر",
+    skipped: "تم التخطي — قرر Personal AI Assistant",
     error: "تعذر تسليم إجابتك — ربما انتهت الجولة. حاول مرة أخرى.",
   },
   thinking: "جارٍ التفكير...",
@@ -128,7 +128,7 @@ export default {
     model: "عرض أو تبديل النموذج الحالي",
     memory: "عرض ذاكرة الوكيل",
     persona: "عرض الشخصية الحالية",
-    version: "عرض إصدار Hermes",
+    version: "عرض إصدار Personal AI Assistant",
   },
   queued: "{{count}} رسالة في قائمة الانتظار — سيتم الإرسال عندما ينتهي الوكيل",
   queuedCount: "{{count}} في الانتظار",
@@ -159,11 +159,4 @@ export default {
   },
   showWorktree: "إظهار مستكشف الملفات",
   hideWorktree: "إخفاء مستكشف الملفات",
-  followUs: {
-    title: "تابعنا على X",
-    description:
-      "ابق على اطلاع بآخر ميزات ونصائح وتحديثات Hermes One. تابعنا على X!",
-    follow: "متابعة",
-    notNow: "ليس الآن",
-  },
 } as const;

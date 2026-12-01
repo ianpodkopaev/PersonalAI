@@ -183,6 +183,9 @@ function upsertToolResultAfterCall(
     name: event.name || call?.name || "tool",
     content: result,
   };
+  if (event.images) {
+    row.images = event.images;
+  }
 
   if (existingIndex >= 0) {
     return [

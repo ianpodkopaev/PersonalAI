@@ -1,3 +1,4 @@
+import { t } from "../../shared/i18n";
 import { registerManagedQuit } from "./managed-quit";
 import { app, BrowserWindow, nativeTheme, session, shell } from "electron";
 import { join } from "path";
@@ -21,8 +22,11 @@ import { setGatewayPromptParent } from "../gatewayPrompt";
 import { showChatContextMenu } from "./context-menu";
 import { buildMenu } from "./menu";
 import { setupUpdater } from "./updater";
+import { getAppLocale } from "../locale";
 
-const APP_NAME = process.env.HERMES_DESKTOP_APP_NAME?.trim() || "Hermes One";
+const APP_NAME =
+  process.env.HERMES_DESKTOP_APP_NAME?.trim() ||
+  t("common.appName", getAppLocale());
 const OPEN_DEVTOOLS_ON_START =
   process.env.HERMES_OPEN_DEVTOOLS === "1" ||
   process.env.HERMES_DESKTOP_OPEN_DEVTOOLS === "1";

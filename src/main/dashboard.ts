@@ -23,6 +23,8 @@ import { buildLocalDashboardCliArgs } from "./dashboard-launch";
 import { dashboardWebSocketUrlForRenderer } from "./dashboard-websocket-relay";
 import { ensureLocalDashboardCompatibility } from "./hermes-agent-compat";
 import { HIDDEN_SUBPROCESS_OPTIONS } from "./process-options";
+import { t } from "../shared/i18n";
+import { getAppLocale } from "./locale";
 import {
   buildRemoteOAuthWsUrl,
   mintRemoteOAuthWsTicket,
@@ -584,7 +586,7 @@ async function getSshDashboardStatusForConfig(
         running: false,
         connection,
         error:
-          "SSH dashboard requires OAuth browser authentication. Token-based dashboard over SSH is supported now; OAuth ticket flow is not wired in Hermes One yet.",
+          `SSH dashboard requires OAuth browser authentication. Token-based dashboard over SSH is supported now; OAuth ticket flow is not wired in ${t("common.appName", getAppLocale())} yet.`,
       };
     }
 

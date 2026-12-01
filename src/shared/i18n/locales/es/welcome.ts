@@ -1,5 +1,5 @@
 export default {
-  title: "Bienvenido a Hermes",
+  title: "Bienvenido a Personal AI Assistant",
   subtitle:
     "Tu asistente de IA autoevolutivo que se ejecuta localmente en tu equipo. Privado, potente y siempre aprendiendo.",
   installIssueTitle: "Problema de instalación",
@@ -11,10 +11,10 @@ export default {
   installSizeHint: "Esto instalará los componentes necesarios (~2 GB)",
   copyInstallCommand: "Copiar comando de instalación",
   dividerOr: "o",
-  connectRemote: "Conectarse a Hermes remoto",
-  connectRemoteTitle: "Conectarse a Hermes remoto",
+  connectRemote: "Conectarse a Personal AI Assistant remoto",
+  connectRemoteTitle: "Conectarse a Personal AI Assistant remoto",
   connectRemoteSubtitle:
-    "Introduce la URL de un servidor de API de Hermes en ejecución.",
+    "Introduce la URL de un servidor de API de Personal AI Assistant en ejecución.",
   remoteServerUrl: "URL del servidor",
   remoteApiKey: "API key (opcional)",
   remoteApiKeyPlaceholder: "Token Bearer (API_SERVER_KEY)",

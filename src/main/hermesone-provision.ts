@@ -7,6 +7,8 @@ import {
 } from "./account-store";
 import { apiHeaders } from "./hermes-account";
 import { readEnv, setEnvValue } from "./config";
+import { t } from "../shared/i18n";
+import { getAppLocale } from "./locale";
 
 /**
  * Convenience layer over the signed-in Hermes One account: users get model
@@ -94,7 +96,7 @@ async function doEnsure(profile?: string): Promise<EnsureHermesOneKeyResult> {
   } catch (err) {
     return {
       status: "error",
-      error: `Couldn't reach the Hermes One backend: ${(err as Error).message}`,
+      error: `Couldn't reach the ${t("common.appName", getAppLocale())} backend: ${(err as Error).message}`,
     };
   }
   if (!res.ok) {

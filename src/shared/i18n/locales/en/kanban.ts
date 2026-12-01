@@ -19,13 +19,13 @@ export default {
 
   // Remote-mode unsupported notice
   remoteUnsupportedTitle:
-    "Kanban requires a local Hermes install or SSH tunnel mode.",
+    "Kanban requires a local Personal AI Assistant install or SSH tunnel mode.",
   remoteUnsupportedHint:
     "Plain remote (HTTP + API key) mode does not yet expose the kanban API. Switch to local or SSH tunnel mode in Settings to manage the board.",
 
   // Column / task statuses
   status: {
-    triage: "Triage",
+    triage: "Backlog",
     todo: "To-do",
     scheduled: "Scheduled",
     ready: "Ready",
@@ -51,7 +51,7 @@ export default {
   fieldBody: "Body (optional)",
   bodyPlaceholder: "Context, acceptance criteria, links…",
   fieldAssignee: "Assignee profile",
-  assigneeNone: "— Triage (no assignee)",
+  assigneeNone: "— Backlog (no assignee)",
   fieldPriority: "Priority",
   priorityNormal: "Normal (0)",
   priorityLow: "Low (P2)",
@@ -65,7 +65,7 @@ export default {
   workspaceServerPath: "Absolute path on the server",
   browse: "Browse…",
   triageCheckbox:
-    "Park in triage (a specifier expands the spec before promoting to to-do)",
+    "Park in backlog (a specifier expands the spec before promoting to to-do)",
   create: "Create task",
   creating: "Creating…",
 

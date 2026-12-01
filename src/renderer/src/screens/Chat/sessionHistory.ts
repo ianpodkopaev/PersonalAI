@@ -23,6 +23,7 @@ export interface DbHistoryItem {
   args?: string;
   timestamp?: number;
   attachments?: Attachment[];
+  images?: string[];
 }
 
 /**
@@ -97,6 +98,9 @@ export function dbItemsToChatMessages(
             content: it.content || "",
             ...(it.attachments && it.attachments.length > 0
               ? { attachments: it.attachments }
+              : {}),
+            ...(it.images && it.images.length > 0
+              ? { images: it.images }
               : {}),
           };
         default:

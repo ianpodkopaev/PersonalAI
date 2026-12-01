@@ -637,8 +637,8 @@ export function dashboardModelMatches(
   if (liveModel !== model) return false;
   if (liveProvider === provider) return true;
 
-  // Named custom providers can be reported by Hermes Agent as custom:<slug>
-  // while Hermes One's older model config still treats them as custom rows.
+  // Named custom providers can be reported by ÐÐ²Ð¸Ð¶Ð¾Ðº ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½Ð¾Ð³Ð¾ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½ÑÐ° as custom:<slug>
+  // while ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ's older model config still treats them as custom rows.
   if (provider === "custom" && liveProvider.startsWith("custom:")) return true;
 
   // The reverse direction: a named providers: entry (e.g. "omlx") comes
@@ -712,12 +712,12 @@ function logDashboardEvent(
   const events = window.__HERMES_DASHBOARD_EVENTS__ ?? [];
   events.push(summary);
   window.__HERMES_DASHBOARD_EVENTS__ = events.slice(-200);
-  console.info("[Hermes dashboard event]", summary);
+  console.info("[ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ dashboard event]", summary);
 }
 
 export function usageFromPayload(payload: unknown): Partial<UsageState> | null {
   const usage = asRecord(asRecord(payload).usage);
-  // The Hermes gateway (`_get_usage` in tui_gateway/server.py) emits
+  // The ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ gateway (`_get_usage` in tui_gateway/server.py) emits
   // snake-case, non-`_tokens` keys: input/output/prompt/completion/total plus
   // context_used/context_max/context_percent when the context compressor is
   // active. Older OpenAI-style payloads use prompt_tokens/promptTokens. Read
@@ -767,7 +767,7 @@ function cumulativeUsagePayload(payload: unknown): boolean {
   return "input" in record || "output" in record;
 }
 
-/** Native Hermes counters are runtime-session snapshots; OpenAI counts are turn deltas. */
+/** Native ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ counters are runtime-session snapshots; OpenAI counts are turn deltas. */
 export function dashboardUsageDelta(
   payload: unknown,
   sessionId: string,
@@ -862,7 +862,7 @@ export function completionFailed(payload: unknown): boolean {
 function completionErrorMessage(payload: unknown): string {
   const row = asRecord(payload);
   const raw = String(row.error || row.text || row.rendered || "").trim();
-  return raw.replace(/^error\s*:\s*/i, "") || "Hermes reported an error";
+  return raw.replace(/^error\s*:\s*/i, "") || "ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ reported an error";
 }
 
 function userContentById(
@@ -1002,6 +1002,9 @@ export function dashboardContinuationItemsFromTranscript(
         content,
         ...(message.attachments?.length
           ? { attachments: message.attachments }
+          : {}),
+        ...(message.images?.length
+          ? { images: message.images }
           : {}),
       });
     }
@@ -1574,7 +1577,7 @@ export function useDashboardChatTransport({
       // Already known unavailable on this remote/SSH connection — fail fast so the
       // caller falls back to legacy without re-running the slow status+probe.
       if (dashboardUnavailableRef.current) {
-        throw new Error("Hermes dashboard transport is unavailable");
+        throw new Error("ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ dashboard transport is unavailable");
       }
       if (connectingRef.current) return connectingRef.current;
 
@@ -1596,7 +1599,7 @@ export function useDashboardChatTransport({
               (!authority || currentAuthority !== authority))
           ) {
             const error = new Error(
-              "Hermes dashboard connection authority changed. Retry on the current chat.",
+              "ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ dashboard connection authority changed. Retry on the current chat.",
             ) as Error & { dashboardWasReachable?: boolean };
             error.dashboardWasReachable = true;
             throw error;
@@ -1618,7 +1621,7 @@ export function useDashboardChatTransport({
             connectionId,
           );
           if (clientGenerationRef.current !== generation) {
-            throw new Error("Hermes dashboard connection was superseded");
+            throw new Error("ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ dashboard connection was superseded");
           }
           if (!status.running || !status.connection) {
             if (status.needsOAuthLogin) {
@@ -1637,11 +1640,11 @@ export function useDashboardChatTransport({
             ) {
               dashboardUnavailableRef.current = true;
               onDashboardUnavailable?.(
-                status.error || "Hermes dashboard transport is unavailable",
+                status.error || "ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ dashboard transport is unavailable",
               );
             }
             throw new Error(
-              status.error || "Hermes dashboard transport is unavailable",
+              status.error || "ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ dashboard transport is unavailable",
             );
           }
           let clientClosed = false;
@@ -1694,7 +1697,7 @@ export function useDashboardChatTransport({
                 )
               : status.connection.wsUrl;
             if (!freshUrl) {
-              throw new Error("Hermes dashboard WebSocket URL is unavailable");
+              throw new Error("ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ dashboard WebSocket URL is unavailable");
             }
             if (getConnectionAuthority)
               await assertAuthority(() => clientClosed);
@@ -1714,7 +1717,7 @@ export function useDashboardChatTransport({
             lastConnectErr = err;
             client.close();
             if (clientGenerationRef.current !== generation) {
-              throw new Error("Hermes dashboard connection was superseded");
+              throw new Error("ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ dashboard connection was superseded");
             }
             // Transient connect failure while the dashboard IS up — back off and
             // retry (the tunnel may be re-establishing).
@@ -1723,7 +1726,7 @@ export function useDashboardChatTransport({
           }
           if (clientGenerationRef.current !== generation) {
             client.close();
-            throw new Error("Hermes dashboard connection was superseded");
+            throw new Error("ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ dashboard connection was superseded");
           }
           clientRef.current = client;
           return client;
@@ -1733,8 +1736,8 @@ export function useDashboardChatTransport({
         // /v1 to the dashboard tunnel (which 405s).
         const err = new Error(
           lastConnectErr instanceof Error
-            ? `Hermes dashboard chat connection failed: ${lastConnectErr.message}`
-            : "Hermes dashboard chat connection failed",
+            ? `ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ dashboard chat connection failed: ${lastConnectErr.message}`
+            : "ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ dashboard chat connection failed",
         ) as Error & { dashboardWasReachable?: boolean };
         err.dashboardWasReachable = true;
         throw err;
@@ -1962,7 +1965,7 @@ export function useDashboardChatTransport({
             ? `; /model output: ${slashResponse.output}`
             : "";
           throw new Error(
-            `Hermes dashboard did not switch to ${dashboardProvider}/${model}; live model is ${live.provider || "unknown"}/${live.model || "unknown"}${warning}${output}; custom inventory: ${modelOptionsSummary(before)}`,
+            `ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ dashboard did not switch to ${dashboardProvider}/${model}; live model is ${live.provider || "unknown"}/${live.model || "unknown"}${warning}${output}; custom inventory: ${modelOptionsSummary(before)}`,
           );
         }
         appliedModelRef.current = key;
@@ -2105,7 +2108,7 @@ export function useDashboardChatTransport({
       };
       const assertSubmission = (): void => {
         if (!ownsSubmission())
-          throw new Error("Hermes dashboard submission was superseded");
+          throw new Error("ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ dashboard submission was superseded");
       };
       const pendingClarifyRequestId = pendingClarifyRef.current?.requestId;
       if (pendingClarifyRequestId) {
@@ -2307,7 +2310,7 @@ export function useDashboardChatTransport({
           if (!ownsSubmission()) return retireSupersededSubmission();
           if (fallbackOnUnavailable) return handoffToLegacy();
           return failActiveTurn(
-            "Hermes dashboard could not attach the selected file. Use Auto or Legacy to fall back to the legacy attachment path.",
+            "ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ dashboard could not attach the selected file. Use Auto or Legacy to fall back to the legacy attachment path.",
           );
         }
         const submitText = dashboardPromptTextWithAttachmentRefs(

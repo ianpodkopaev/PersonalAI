@@ -1,5 +1,5 @@
 export default {
-  title: "مرحباً بك في Hermes One",
+  title: "مرحباً بك في Personal AI Assistant",
   subtitle:
     "مساعد الذكاء الاصطناعي المتطور الذي يعمل محلياً على جهازك. خاص، قوي، ويتعلم دائماً.",
   installIssueTitle: "مشكلة في التثبيت",
@@ -11,9 +11,9 @@ export default {
   installSizeHint: "سيؤدي هذا إلى تثبيت المكونات المطلوبة (~2 جيجابايت)",
   copyInstallCommand: "نسخ أمر التثبيت",
   dividerOr: "أو",
-  connectRemote: "الاتصال بـ Hermes عن بُعد",
-  connectRemoteTitle: "الاتصال بـ Hermes عن بُعد",
-  connectRemoteSubtitle: "أدخل رابط خادم Hermes API قيد التشغيل.",
+  connectRemote: "الاتصال بـ Personal AI Assistant عن بُعد",
+  connectRemoteTitle: "الاتصال بـ Personal AI Assistant عن بُعد",
+  connectRemoteSubtitle: "أدخل رابط خادم Personal AI Assistant API قيد التشغيل.",
   remoteServerUrl: "رابط الخادم",
   remoteApiKey: "مفتاح API (اختياري)",
   remoteApiKeyPlaceholder: "رمز Bearer (API_SERVER_KEY)",

@@ -1,5 +1,6 @@
 import { createHash } from "crypto";
 import { posix } from "path";
+import { createProxiedFetch } from "./proxy";
 
 export const REGISTRY_COMMIT = "9eac45a2beba230414b9bcf2041b5ff407d3c935";
 export const REGISTRY_TREE = "a6cd718e31c378760832f9a5980d045fef96cdd4";
@@ -179,4 +180,11 @@ export class VerifiedRegistrySnapshot {
   }
 }
 
-export const registrySnapshot = new VerifiedRegistrySnapshot();
+export const registrySnapshot = new VerifiedRegistrySnapshot(
+  REGISTRY_COMMIT,
+  REGISTRY_TREE,
+  // Route through a corporate proxy when HTTP(S)_PROXY is set — the global
+  // fetch ignores proxy env vars, so the registry would be unreachable on
+  // networks that block direct egress (see proxy.ts).
+  createProxiedFetch(),
+);

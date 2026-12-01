@@ -160,6 +160,18 @@ export function gatewayToolEvent(event: GatewayEvent): ChatToolEvent | null {
   const callId =
     stringValue(payload.tool_id) || `${event.session_id || "gateway"}:${name}`;
   const result = event.type === "tool.complete" ? resultText(payload) : "";
+
+  // Extract inline images from payload (data URIs or file paths).
+  const rawImages = payload.media_images ?? payload.images;
+  let images: string[] | undefined;
+  if (Array.isArray(rawImages) && rawImages.length > 0) {
+    images = [];
+    for (const v of rawImages) {
+      if (typeof v === "string") images.push(v);
+    }
+    if (images.length === 0) images = undefined;
+  }
+
   return {
     callId,
     hasStableCallId: !!payload.tool_id,
@@ -168,5 +180,6 @@ export function gatewayToolEvent(event: GatewayEvent): ChatToolEvent | null {
     label: name,
     preview: previewText(payload),
     ...(result ? { result } : {}),
+    ...(images && images.length > 0 ? { images } : {}),
   };
 }

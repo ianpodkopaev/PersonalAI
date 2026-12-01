@@ -61,6 +61,8 @@ export interface ToolResultMessage {
   name: string;
   content: string;
   attachments?: Attachment[];
+  /** Inline image data URIs to display alongside the result. */
+  images?: string[];
 }
 
 /**

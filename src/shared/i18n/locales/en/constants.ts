@@ -59,8 +59,10 @@ export default {
   // Settings field labels
   aimlapiApiKey: "AIML API Key",
   aimlapiHint: "API key for AIML API",
-  hermesoneApiKey: "Hermes One API Key",
-  hermesoneHint: "Hermes One Inference — fast, credit-based gateway",
+  hermesoneName: "Personal AI Assistant",
+  hermesoneDesc: "Personal AI Assistant Inference — pay-per-token with AI Credits",
+  hermesoneApiKey: "Personal AI Assistant API Key",
+  hermesoneHint: "Personal AI Assistant Inference — fast, credit-based gateway",
   openrouterApiKey: "OpenRouter API Key",
   openrouterHint: "200+ models via OpenRouter (recommended)",
   openaiApiKey: "OpenAI API Key",

@@ -37,6 +37,7 @@ import type { Attachment } from "../../shared/attachments";
 import type { SessionModelOverride } from "../../shared/model-override";
 import type { SessionLocation } from "../../shared/session-location";
 import type { AppLocale } from "../../shared/i18n/types";
+import { t } from "../../shared/i18n";
 import { normalizeModelEndpointUrl } from "../../shared/model-endpoint";
 import type {
   DesktopSessionContinuationItem,
@@ -508,7 +509,9 @@ export interface IpcContext {
   openExternalUrl: (rawUrl: unknown) => void;
 }
 
-const APP_NAME = process.env.HERMES_DESKTOP_APP_NAME?.trim() || "Hermes One";
+const APP_NAME =
+  process.env.HERMES_DESKTOP_APP_NAME?.trim() ||
+  t("common.appName", getAppLocale());
 
 type RemoteSessionBridgeConfig = RemoteSessionConfig;
 
@@ -937,12 +940,12 @@ export function registerIpcHandlers(context: IpcContext): void {
         return {
           success: false,
           error:
-            "Update this Hermes Agent on its remote host, then reconnect the desktop.",
+            `Update ${t("common.appName", getAppLocale())} on its remote host, then reconnect the desktop.`,
         };
       }
       if (conn.mode === "ssh" && conn.ssh) {
         phase(
-          "Updating remote Hermes Agent",
+          `Updating ${t("common.appName", getAppLocale())}`,
           "Running hermes update over SSH...",
         );
         await sshRunUpdate(conn.ssh);
@@ -2185,7 +2188,16 @@ export function registerIpcHandlers(context: IpcContext): void {
   // Routed through the main process so it doesn't depend on the renderer's
   // document being focused, which the navigator.clipboard API requires.
   ipcMain.handle("copy-to-clipboard", (_event, text: string) => {
-    clipboard.writeText(typeof text === "string" ? text : "");
+    const plain = typeof text === "string" ? text : "";
+    // On Linux/Wayland `writeText()` loses UTF-8 charset metadata — Cyrillic
+    // text arrives garbled in the destination.  Force explicit utf8_string type.
+    if (process.platform === "linux") {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- clipboard API type varies by Electron version
+      const clp = clipboard as any;
+      try { clp.setText(plain, "utf8_string"); } catch { clipboard.writeText(plain); }
+    } else {
+      clipboard.writeText(plain);
+    }
   });
 
   // Media — render agent-generated images and save them to disk (#299).
@@ -2391,7 +2403,7 @@ export function registerIpcHandlers(context: IpcContext): void {
     // other profiles' gateways running.
     if (!stopGateway(undefined, true)) {
       throw new Error(
-        "This gateway is managed outside Hermes One. Stop it with the Hermes CLI or its service manager.",
+        `This gateway is managed outside ${t("common.appName", getAppLocale())}. Stop it with the CLI or its service manager.`,
       );
     }
     return true;

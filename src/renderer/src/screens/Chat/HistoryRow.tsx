@@ -189,6 +189,12 @@ const ToolActivityItem = memo(function ToolActivityItem({
   const hasAttachments =
     !call && !!msg.attachments && msg.attachments.length > 0;
 
+  // Inline images from `images` array (data URIs or file paths).
+  const inlineImages: string[] | undefined = (!call && (msg as any).images) as
+    | string[]
+    | undefined;
+  const hasInlineImages = !!(inlineImages && inlineImages.length > 0);
+
   return (
     <div className="chat-tool-item">
       <button
@@ -224,6 +230,19 @@ const ToolActivityItem = memo(function ToolActivityItem({
               <div className="chat-history-attachments">
                 {msg.attachments!.map((att: Attachment) => (
                   <AttachmentChip key={att.id} attachment={att} />
+                ))}
+              </div>
+            )}
+            {hasInlineImages && (
+              <div className="chat-history-inline-images">
+                {inlineImages!.map((src, i) => (
+                  <img
+                    key={i}
+                    src={src}
+                    alt=""
+                    className="chat-history-inline-image"
+                    style={{ maxWidth: "100%", maxHeight: 300, objectFit: "contain", borderRadius: 6 }}
+                  />
                 ))}
               </div>
             )}

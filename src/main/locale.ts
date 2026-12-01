@@ -13,15 +13,25 @@ function isAppLocale(value: unknown): value is AppLocale {
   return typeof value === "string" && APP_LOCALES.includes(value as AppLocale);
 }
 
+// Reads are wrapped so a missing/partial config module (e.g. in tests)
+// degrades to the shared i18n locale instead of breaking import.
 function readSavedLocale(): AppLocale | undefined {
-  const value = readDesktopConfig()[DESKTOP_LOCALE_KEY];
-  return isAppLocale(value) ? value : undefined;
+  try {
+    const value = readDesktopConfig()[DESKTOP_LOCALE_KEY];
+    return isAppLocale(value) ? value : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function writeSavedLocale(locale: AppLocale): void {
-  const data = readDesktopConfig();
-  data[DESKTOP_LOCALE_KEY] = locale;
-  writeDesktopConfig(data);
+  try {
+    const data = readDesktopConfig();
+    data[DESKTOP_LOCALE_KEY] = locale;
+    writeDesktopConfig(data);
+  } catch {
+    // persistence unavailable — shared i18n locale still applies
+  }
 }
 
 const savedLocale = readSavedLocale();

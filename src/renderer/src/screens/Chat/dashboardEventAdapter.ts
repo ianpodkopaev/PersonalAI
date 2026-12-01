@@ -429,14 +429,18 @@ function appendToolEvent(
     if (hasMatchingToolResult(next, event.callId, event.result)) {
       return next;
     }
-    next.push({
+    const msg: Record<string, unknown> = {
       id: `tool-result-${event.callId}-${next.length}`,
       kind: "tool_result",
-      role: "agent",
+      role: "agent" as const,
       callId: event.callId,
       name: event.name || "tool",
       content: event.result,
-    });
+    };
+    if (event.images) {
+      msg.images = event.images;
+    }
+    next.push(msg as unknown as ChatMessage);
   }
 
   return next;

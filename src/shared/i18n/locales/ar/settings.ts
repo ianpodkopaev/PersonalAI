@@ -1,28 +1,25 @@
 export default {
   title: "الإعدادات",
   sections: {
-    hermesAgent: "Hermes Agent",
+    hermesAgent: "Personal AI Assistant",
     appearance: "المظهر",
-    privacy: "الخصوصية",
     credentialPool: "مجموعة بيانات الاعتماد",
   },
   nav: {
     groups: {
       general: "عام",
-      hermes: "Hermes One",
+      hermes: "Personal AI Assistant",
     },
     appearance: "المظهر",
     language: "اللغة",
-    privacy: "الخصوصية",
     connection: "الاتصال",
     network: "الشبكة",
     data: "البيانات",
     about: "حول والتحديثات",
-    community: "المجتمع",
     logs: "السجلات والتشخيص",
   },
   agentSubtitle: "محرك الذكاء الاصطناعي المحلي",
-  desktopTitle: "Hermes One Desktop",
+  desktopTitle: "Personal AI Assistant Desktop",
   desktopSubtitle: "تطبيق سطح المكتب هذا",
   statusUpToDate: "محدث",
   statusUpdateAvailable: "تحديث متاح",
@@ -61,11 +58,11 @@ export default {
   },
   analytics: {
     label: "إرسال إحصائيات استخدام مجهولة",
-    hint: "تُجمع بشكل مجهول وتُستخدم فقط لتحسين Hermes One — أبداً محادثاتك أو ملفاتك أو أوامرك أو أي بيانات شخصية.",
+    hint: "تُجمع بشكل مجهول وتُستخدم فقط لتحسين Personal AI Assistant — أبداً محادثاتك أو ملفاتك أو أوامرك أو أي بيانات شخصية.",
   },
   notDetected: "لم يتم الكشف",
   updatedSuccessfully: "تم التحديث بنجاح!",
-  updateSuccess: "تم تحديث Hermes بنجاح.",
+  updateSuccess: "تم تحديث Personal AI Assistant بنجاح.",
   updateFailed: "فشل التحديث.",
   version: "v{{version}}",
   proxyPlaceholder: "مثال: socks5://127.0.0.1:1080 أو http://proxy:8080",
@@ -93,13 +90,13 @@ export default {
   compatApiKeyHint:
     "مخزّن كـ {{envVar}} — مطلوب لنقاط النهاية البعيدة، اختياري للنطاق المحلي.",
   poolHint:
-    "أضف مفاتيح API متعددة لنفس المزوّد للتدوير التلقائي وتوزيع الحمل. سيتنقل Hermes بينها.",
+    "أضف مفاتيح API متعددة لنفس المزوّد للتدوير التلقائي وتوزيع الحمل. سيتنقل Personal AI Assistant بينها.",
   add: "إضافة",
   remove: "إزالة",
   keyLabel: "المفتاح",
   empty: "(فارغ)",
   dataSection: "البيانات",
-  dataHint: "تصدير أو استيراد إعدادات Hermes وجلساته ومهاراته وذاكرته.",
+  dataHint: "تصدير أو استيراد إعدادات Personal AI Assistant وجلساته ومهاراته وذاكرته.",
   backingUp: "جارٍ النسخ الاحتياطي...",
   exportBackup: "تصدير نسخة احتياطية",
   importing: "جارٍ الاستيراد...",
@@ -112,17 +109,17 @@ export default {
   latestVersion: "محدث بالفعل",
   autoUpgradeDesktop: "الترقية التلقائية لتطبيق سطح المكتب",
   autoUpgradeDesktopHint:
-    "تنزيل إصدارات Hermes One الجديدة من GitHub تلقائياً عند بدء التطبيق. أوقف هذا لإظهار زر الترقية عند بدء التشغيل دون تنزيل حتى تنقر عليه.",
+    "تنزيل إصدارات Personal AI Assistant الجديدة من GitHub تلقائياً عند بدء التطبيق. أوقف هذا لإظهار زر الترقية عند بدء التشغيل دون تنزيل حتى تنقر عليه.",
   runningDiagnosis: "جارٍ تشغيل التشخيص...",
   runDiagnosis: "تشغيل التشخيص",
   running: "جارٍ التشغيل...",
   debugDump: "تفريغ التصحيح",
   migrationDetected: "تم اكتشاف تثبيت OpenClaw",
   migrationDesc:
-    "تم العثور على OpenClaw في <code>{{path}}</code>. يمكنك ترحيل إعداداتك ومفاتيح API وجلساتك ومهاراتك إلى Hermes.",
+    "تم العثور على OpenClaw في <code>{{path}}</code>. يمكنك ترحيل إعداداتك ومفاتيح API وجلساتك ومهاراتك إلى Personal AI Assistant.",
   migrationDismiss: "عدم الإظهار مرة أخرى",
   migrating: "جارٍ الترحيل...",
-  migrateToHermes: "الترحيل إلى Hermes",
+  migrateToHermes: "الترحيل إلى Personal AI Assistant",
   skip: "تخطي",
   appearanceHint: "اختر مظهر الواجهة المفضل",
   apiKeyPlaceholder: "مفتاح API",
@@ -130,11 +127,11 @@ export default {
   connectionSection: "الاتصال",
   modeLocal: "محلي",
   modeRemote: "عن بُعد",
-  modeLocalHint: "استخدام Hermes المثبت على هذا الجهاز",
-  modeRemoteHint: "الاتصال بخادم Hermes API على شبكتك أو السحابة",
+  modeLocalHint: "استخدام Personal AI Assistant المثبت على هذا الجهاز",
+  modeRemoteHint: "الاتصال بخادم Personal AI Assistant API على شبكتك أو السحابة",
   remoteUrl: "الرابط البعيد",
   remoteUrlHint:
-    "رابط خادم Hermes API (يجب أن يعرض /health و /v1/chat/completions)",
+    "رابط خادم Personal AI Assistant API (يجب أن يعرض /health و /v1/chat/completions)",
   remoteApiKey: "*** البعيد",
   remoteApiKeyHint:
     "يطابق API_SERVER_KEY على المضيف البعيد. اتركه فارغاً إذا كان الخادم يقبل الطلبات غير الموثقة.",
@@ -143,30 +140,20 @@ export default {
   save: "حفظ",
   serverConfigTitle: "إعدادات الخادم",
   serverConfigHint:
-    "أنت متصل بخادم Hermes عن بُعد. اختيار النموذج ومفاتيح API للمزوّدين وبيانات الاعتماد تُدار في <code>~/.hermes/.env</code> و <code>config.yaml</code> على الخادم. حرّرها على المضيف (مثال: <code>docker exec -it hermes vi /opt/data/.env</code>) وأعد تشغيل الحاوية.",
+    "أنت متصل بخادم Personal AI Assistant عن بُعد. اختيار النموذج ومفاتيح API للمزوّدين وبيانات الاعتماد تُدار في <code>~/.hermes/.env</code> و <code>config.yaml</code> على الخادم. حرّرها على المضيف (مثال: <code>docker exec -it hermes vi /opt/data/.env</code>) وأعد تشغيل الحاوية.",
   connectionMode: "وضع الاتصال",
   switchedToLocal: "تم التبديل إلى الوضع المحلي",
 
   // Community
-  communityTitle: "المجتمع",
-  communityHint:
-    "انضم إلى قناة Discord لدينا لطرح الأسئلة والإبلاغ عن المشكلات والتحدث مع مستخدمي Hermes الآخرين.",
-  joinDiscord: "الانضمام إلى قناة Discord",
-  communityLinksHint:
-    "تواصل مع مجتمع Hermes One، واحصل على المساعدة، وابق على اطلاع.",
-  linkWebsite: "الموقع",
-  linkDiscord: "Discord",
-  linkX: "X",
-  linkTelegram: "Telegram",
   supportTitle: "دعم المطور",
   supportHint:
-    "Hermes One مجاني ومفتوح المصدر — إذا كان مفيداً لك، فكر في دعم تطويره.",
+    "Personal AI Assistant مجاني ومفتوح المصدر — إذا كان مفيداً لك، فكر في دعم تطويره.",
   supportKofi: "الدعم على Ko-fi",
 
   // SSH & Server Config
   modeSsh: "نفق SSH",
   modeSshHint:
-    "نفق إلى Hermes عن بُعد عبر SSH — بدون منافذ مكشوفة أو مفاتيح API مطلوبة.",
+    "نفق إلى Personal AI Assistant عن بُعد عبر SSH — بدون منافذ مكشوفة أو مفاتيح API مطلوبة.",
   sessionDisabledTitle: "سجل الجلسات معطل — API_SERVER_KEY غير معيّن",
   sessionDisabledDesc:
     "بدون مفتاح خادم API، لا تستطيع البوابة مصادقة طلبات استمرار الجلسة. ستظل الرسائل تُرسل، لكن سجل المحادثة لن يُحفظ عبر عمليات إعادة التشغيل.",
@@ -176,13 +163,13 @@ export default {
   remoteEnvSshDesc:
     "وضع SSH: أضف API_SERVER_KEY=<مفتاحك> إلى ~/.hermes/profiles/<profile>/.env على المضيف البعيد، ثم أعد تشغيل البوابة هناك.",
   remoteEnvDesc:
-    "الوضع البعيد: أضف API_SERVER_KEY=<مفتاحك> إلى ملف .env على خادم Hermes البعيد، ثم أعد تشغيل البوابة.",
+    "الوضع البعيد: أضف API_SERVER_KEY=<مفتاحك> إلى ملف .env على خادم Personal AI Assistant البعيد، ثم أعد تشغيل البوابة.",
   sshHost: "مضيف SSH",
   sshPort: "منفذ SSH",
   sshUsername: "اسم المستخدم",
   sshKeyPath: "مسار المفتاح الخاص",
   sshKeyPathOptional: "(اختياري، الافتراضي ~/.ssh/id_rsa)",
-  sshRemotePort: "منفذ Hermes البعيد",
+  sshRemotePort: "منفذ Personal AI Assistant البعيد",
   sshRemotePortDefault: "(الافتراضي 8642)",
   sshHint:
     "تأكد من أنك تستطيع تشغيل ssh {{cmd}} بدون طلب كلمة مرور. الاتصال الأول يثق بمفتاح المضيف ويخزنه في ~/.ssh/known_hosts؛ سيفشل SSH إذا تغير هذا المفتاح لاحقاً.",
@@ -193,17 +180,17 @@ export default {
   connectSsh: "الاتصال عبر SSH",
   sshTitle: "الاتصال عبر SSH",
   sshSubtitle:
-    "نفق إلى Hermes عن بُعد عبر SSH — بدون منافذ مكشوفة أو مفاتيح API مطلوبة.",
+    "نفق إلى Personal AI Assistant عن بُعد عبر SSH — بدون منافذ مكشوفة أو مفاتيح API مطلوبة.",
   sshHostPlaceholder: "192.168.1.100 أو myserver.local",
   sshUsernamePlaceholder: "hermes",
   sshErrorRequired: "المضيف واسم المستخدم مطلوبان.",
   sshErrorConnection:
-    "تعذر الاتصال عبر SSH أو الوصول إلى Hermes عن بُعد. تأكد من:\\n• مفتاح SSH صحيح (أو ~/.ssh/id_rsa الافتراضي يعمل)\\n• بوابة Hermes تعمل على الجهاز البعيد\\n• المنفذ البعيد صحيح (الافتراضي 8642)",
+    "تعذر الاتصال عبر SSH أو الوصول إلى Personal AI Assistant عن بُعد. تأكد من:\\n• مفتاح SSH صحيح (أو ~/.ssh/id_rsa الافتراضي يعمل)\\n• بوابة Personal AI Assistant تعمل على الجهاز البعيد\\n• المنفذ البعيد صحيح (الافتراضي 8642)",
   sshErrorFailed: "فشل اختبار اتصال SSH: {{msg}}",
   sshErrorFailedSimple: "فشل اختبار اتصال SSH.",
   remoteErrorUrl: "يرجى إدخال رابط.",
   remoteErrorConnection:
-    "تعذر الوصول إلى Hermes على هذا الرابط. تحقق من الرابط ومفتاح API.\\n\\nاترك المفتاح فارغاً إذا كان الخادم يقبل الطلبات غير الموثقة (مثل عبر نفق SSH إلى localhost).",
+    "تعذر الوصول إلى Personal AI Assistant على هذا الرابط. تحقق من الرابط ومفتاح API.\\n\\nاترك المفتاح فارغاً إذا كان الخادم يقبل الطلبات غير الموثقة (مثل عبر نفق SSH إلى localhost).",
   remoteErrorFailed: "فشل اختبار الاتصال.",
   sshSuccess: "اتصال SSH隧道 متصل!",
   sshErrorRequiredSimple: "المضيف واسم المستخدم مطلوبان",

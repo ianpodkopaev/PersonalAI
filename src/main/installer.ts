@@ -39,6 +39,8 @@ import { setupAskpass, AskpassHandle } from "./askpass";
 import { precacheSudoCredentials } from "./sudoCreds";
 import { HIDDEN_SUBPROCESS_OPTIONS } from "./process-options";
 import { matchesProviderUrl } from "../shared/url-key-map";
+import { t } from "../shared/i18n";
+import { getAppLocale } from "./locale";
 import {
   INSTALLER_VERIFICATION_FAILED,
   verifiedInstallerCommand,
@@ -821,7 +823,7 @@ export async function runHermesUpdate(
       operation: "update",
       step: 0,
       totalSteps: 0,
-      title: "Updating Hermes Agent",
+      title: `Updating ${t("common.appName", getAppLocale())}`,
       detail: text.trim().slice(0, 120),
       log,
     });
@@ -902,7 +904,7 @@ const STAGE_MARKERS: { pattern: RegExp; step: number; title: string }[] = [
     pattern:
       /Cloning|cloning|Updating.*repository|Repository|Installing to .*hermes-agent|Downloading PortableGit/i,
     step: 4,
-    title: "Downloading Hermes Agent",
+    title: `Downloading ${t("common.appName", getAppLocale())}`,
   },
   {
     pattern: /Creating virtual|virtual environment|uv venv|\bvenv\b/i,

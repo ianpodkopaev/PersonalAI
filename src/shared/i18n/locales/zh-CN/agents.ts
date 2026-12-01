@@ -1,6 +1,6 @@
 export default {
   title: "档案",
-  subtitle: "每个档案都是独立的 Hermes 工作区，拥有自己的配置、记忆和技能",
+  subtitle: "每个档案都是独立的 Personal AI Assistant 工作区，拥有自己的配置、记忆和技能",
   newAgent: "新建代理",
   namePlaceholder: "代理名称（例如 coder）",
   createTitle: "新建档案",
@@ -51,7 +51,7 @@ export default {
   walletCreateFailed: "Couldn't add wallet",
   walletRecoveryTitle: "Recovery phrase",
   walletRecoveryInfo:
-    "Save this phrase now. Hermes will not show it again after this modal closes.",
+    "Save this phrase now. Personal AI Assistant will not show it again after this modal closes.",
   walletCopyRecovery: "Copy phrase",
   walletDone: "I've saved it",
   walletBalanceLoading: "Loading…",
@@ -59,6 +59,6 @@ export default {
   walletBalanceRefresh: "Refresh",
   walletDeleteTitle: "Remove wallet",
   walletDeleteWarning:
-    "This will permanently remove this wallet from Hermes. Make sure you have backed up the recovery phrase — you won't be able to recover the wallet without it.",
+    "This will permanently remove this wallet from Personal AI Assistant. Make sure you have backed up the recovery phrase — you won't be able to recover the wallet without it.",
   walletDeleteConfirmLabel: "Remove wallet",
 } as const;

@@ -57,6 +57,7 @@
     "thinking-orbs": "^0.1.1",
     "three": "^0.183.2",
     "troika-three-text": "^0.52.4",
+    "undici": "^6.28.0",
     "ws": "^8.20.0"
   },
   "devDependencies": {

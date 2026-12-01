@@ -119,7 +119,7 @@ export function useLocalCommands({
             window.hermesAPI.getAppVersion(),
           ]);
           addAgentMessage(
-            `**Hermes Agent:** ${hermesVer || "unknown"}\n**Hermes One:** v${appVer}`,
+            `**Personal AI Assistant engine:** ${hermesVer || "unknown"}\n**Personal AI Assistant:** v${appVer}`,
           );
           return true;
         }

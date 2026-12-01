@@ -173,7 +173,7 @@ export default function AboutPane({
                   canUpdateEngine
                     ? undefined
                     : agentCapabilities?.updateCommand ||
-                      "Update this Hermes Agent on its remote host."
+                      "Update Personal AI Assistant on its remote host."
                 }
               >
                 {updating ? (

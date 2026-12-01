@@ -1,29 +1,26 @@
 export default {
   title: "Configuración",
   sections: {
-    hermesAgent: "Hermes Agent",
+    hermesAgent: "Personal AI Assistant",
     appearance: "Apariencia",
-    privacy: "Privacidad",
     credentialPool: "Grupo de credenciales",
   },
   nav: {
     groups: {
       general: "General",
-      hermes: "Hermes One",
+      hermes: "Personal AI Assistant",
     },
     appearance: "Apariencia",
     language: "Idioma",
-    privacy: "Privacidad",
     connection: "Conexión",
     network: "Red",
     data: "Datos",
     about: "Acerca de y actualizaciones",
-    community: "Comunidad",
     logs: "Registros y diagnósticos",
   },
   analytics: {
     label: "Enviar analíticas de uso anónimas",
-    hint: "Ayuda a mejorar Hermes enviando datos de uso anónimos y agregados al servicio de analítica del proyecto. Puedes desactivarlo en cualquier momento.",
+    hint: "Ayuda a mejorar Personal AI Assistant enviando datos de uso anónimos y agregados al servicio de analítica del proyecto. Puedes desactivarlo en cualquier momento.",
     disclosure: {
       uuid: "Un identificador aleatorio por instalación almacenado únicamente en este dispositivo (sin nombre, correo electrónico ni datos de cuenta).",
       platform:
@@ -31,7 +28,7 @@ export default {
       navigation:
         "Qué pantallas visitas dentro de la aplicación (p. ej. Chat, Sesiones, Configuración). No se recopila contenido de chats, prompts, respuestas del modelo ni contenido de archivos.",
       endpoint:
-        "Los datos se envían al servicio de analítica de Hermes (analytics.hermesone.org). Las grabaciones de sesión y la captura automática de páginas vistas están desactivadas.",
+        "Los datos se envían al servicio de analítica de Personal AI Assistant (analytics.hermesone.org). Las grabaciones de sesión y la captura automática de páginas vistas están desactivadas.",
       notCollected:
         "Nunca se recopila: mensajes de chat, rutas de archivos, claves de API, configuración del modelo, credenciales de cuenta.",
     },
@@ -54,7 +51,7 @@ export default {
   },
   notDetected: "No detectado",
   updatedSuccessfully: "¡Actualizado correctamente!",
-  updateSuccess: "Hermes se actualizó correctamente.",
+  updateSuccess: "Personal AI Assistant se actualizó correctamente.",
   updateFailed: "La actualización falló.",
   version: "v{{version}}",
   proxyPlaceholder: "p. ej. socks5://127.0.0.1:1080 o http://proxy:8080",
@@ -84,14 +81,14 @@ export default {
     "No se pudo acceder a la lista de modelos del proveedor — aún puedes escribir un nombre de modelo",
   customBaseUrlHint: "Endpoint de API compatible con OpenAI",
   poolHint:
-    "Agrega varias API keys para el mismo proveedor para la rotación automática y el equilibrio de carga. Hermes alternará entre ellas.",
+    "Agrega varias API keys para el mismo proveedor para la rotación automática y el equilibrio de carga. Personal AI Assistant alternará entre ellas.",
   add: "Agregar",
   remove: "Quitar",
   keyLabel: "Clave",
   empty: "(vacío)",
   dataSection: "Datos",
   dataHint:
-    "Exporta o importa tu configuración de Hermes, sesiones, habilidades y memoria.",
+    "Exporta o importa tu configuración de Personal AI Assistant, sesiones, habilidades y memoria.",
   backingUp: "Creando copia de seguridad...",
   exportBackup: "Exportar copia de seguridad",
   importing: "Importando...",
@@ -108,10 +105,10 @@ export default {
   debugDump: "Volcado de depuración",
   migrationDetected: "Se detectó una instalación de OpenClaw",
   migrationDesc:
-    "Se encontró OpenClaw en <code>{{path}}</code>. Puedes migrar tu configuración, API keys, sesiones y habilidades a Hermes.",
+    "Se encontró OpenClaw en <code>{{path}}</code>. Puedes migrar tu configuración, API keys, sesiones y habilidades a Personal AI Assistant.",
   migrationDismiss: "No volver a mostrar",
   migrating: "Migrando...",
-  migrateToHermes: "Migrar a Hermes",
+  migrateToHermes: "Migrar a Personal AI Assistant",
   skip: "Omitir",
   appearanceHint: "Elige la apariencia de interfaz que prefieras",
   apiKeyPlaceholder: "API key",
@@ -119,12 +116,12 @@ export default {
   connectionSection: "Conexión",
   modeLocal: "Local",
   modeRemote: "Remoto",
-  modeLocalHint: "Usando Hermes instalado en este dispositivo",
+  modeLocalHint: "Usando Personal AI Assistant instalado en este dispositivo",
   modeRemoteHint:
-    "Conectarse a un servidor de API de Hermes en tu red o en la nube",
+    "Conectarse a un servidor de API de Personal AI Assistant en tu red o en la nube",
   remoteUrl: "URL remota",
   remoteUrlHint:
-    "La URL del servidor de API de Hermes (debe exponer /health y /v1/chat/completions)",
+    "La URL del servidor de API de Personal AI Assistant (debe exponer /health y /v1/chat/completions)",
   remoteApiKey: "API key",
   remoteApiKeyHint:
     "Coincide con API_SERVER_KEY en el host remoto. Déjalo vacío si el servidor acepta solicitudes no autenticadas.",
@@ -133,7 +130,7 @@ export default {
   save: "Guardar",
   serverConfigTitle: "Configuración del servidor",
   serverConfigHint:
-    "Estás conectado a un servidor remoto de Hermes. La selección de modelos, las API keys de proveedores y las credenciales se administran en <code>~/.hermes/.env</code> y <code>config.yaml</code> del servidor. Edítalos en el host (por ejemplo, <code>docker exec -it hermes vi /opt/data/.env</code>) y reinicia el contenedor.",
+    "Estás conectado a un servidor remoto de Personal AI Assistant. La selección de modelos, las API keys de proveedores y las credenciales se administran en <code>~/.hermes/.env</code> y <code>config.yaml</code> del servidor. Edítalos en el host (por ejemplo, <code>docker exec -it hermes vi /opt/data/.env</code>) y reinicia el contenedor.",
   connectionMode: "Modo",
   switchedToLocal: "Se cambió al modo local",
 } as const;

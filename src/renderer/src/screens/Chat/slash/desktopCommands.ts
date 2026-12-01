@@ -65,7 +65,6 @@ export const DESKTOP_SLASH_COMMANDS: SlashCommandDefinition[] = [
   ...(
     [
       ["agents", "Open Agents page"],
-      ["office", "Open Office 3D page"],
       ["discover", "Open Discover page"],
       ["providers", "Open Providers page"],
       ["schedules", "Open Schedules page"],
@@ -103,7 +102,7 @@ const LOCAL_COMMANDS: ReadonlyArray<
   ["memory", "Show agent memory"],
   ["tools", "Show available toolsets"],
   ["skills", "Show installed skills"],
-  ["version", "Show Hermes version"],
+  ["version", "Show ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ version"],
   ["fast", "Toggle fast mode", true],
   ["usage", "Show token usage"],
 ];

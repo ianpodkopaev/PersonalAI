@@ -7,6 +7,7 @@ export type AppLocale =
   | "id"
   | "ja"
   | "pl"
+  | "ru"
   | "pt-BR"
   | "pt-PT"
   | "tr"

@@ -1,24 +1,21 @@
 export default {
   title: "הגדרות",
   sections: {
-    hermesAgent: "Hermes Agent",
+    hermesAgent: "Personal AI Assistant",
     appearance: "מראה",
-    privacy: "פרטיות",
     credentialPool: "מאגר אישורים",
   },
   nav: {
     groups: {
       general: "כללי",
-      hermes: "Hermes One",
+      hermes: "Personal AI Assistant",
     },
     appearance: "מראה",
     language: "שפה",
-    privacy: "פרטיות",
     connection: "חיבור",
     network: "רשת",
     data: "נתונים",
     about: "אודות ועדכונים",
-    community: "קהילה",
     logs: "יומנים ואבחון",
   },
   theme: {
@@ -50,21 +47,21 @@ export default {
   },
   analytics: {
     label: "שליחת נתוני שימוש אנונימיים",
-    hint: "עוזר לשפר את Hermes Desktop באמצעות שליחת נתוני שימוש אנונימיים ומצרפיים לשירות הניתוח של הפרויקט. ניתן לכבות זאת בכל עת.",
+    hint: "עוזר לשפר את Personal AI Assistant Desktop באמצעות שליחת נתוני שימוש אנונימיים ומצרפיים לשירות הניתוח של הפרויקט. ניתן לכבות זאת בכל עת.",
     disclosure: {
       uuid: "מזהה אקראי לכל התקנה, השמור רק במכשיר זה (ללא שם, אימייל או פרטי חשבון).",
       platform: "מערכת ההפעלה שלכם, גרסת Electron וגרסת Node.js.",
       navigation:
         "אילו מסכים אתם מבקרים בתוך האפליקציה (לדוגמה, צ'אט, סשנים, הגדרות). לא נאסף תוכן צ'אט, הנחיות, תגובות מודל או תוכן קבצים.",
       endpoint:
-        "הנתונים נשלחים אל שירות הניתוח של Hermes (analytics.hermesone.org). הקלטות סשן ולכידה אוטומטית של צפיות בדפים מושבתות.",
+        "הנתונים נשלחים אל שירות הניתוח של Personal AI Assistant (analytics.hermesone.org). הקלטות סשן ולכידה אוטומטית של צפיות בדפים מושבתות.",
       notCollected:
         "לעולם לא נאסף: הודעות צ'אט, נתיבי קבצים, מפתחות API, הגדרות מודל, אישורי חשבון.",
     },
   },
   notDetected: "לא זוהה",
   updatedSuccessfully: "עודכן בהצלחה!",
-  updateSuccess: "‏Hermes עודכן בהצלחה.",
+  updateSuccess: "‏Personal AI Assistant עודכן בהצלחה.",
   updateFailed: "העדכון נכשל.",
   version: "v{{version}}",
   proxyPlaceholder: "לדוגמה: socks5://127.0.0.1:1080 או http://proxy:8080",
@@ -90,13 +87,13 @@ export default {
     "לא ניתן היה להגיע לרשימת המודלים של הספק - עדיין ניתן להקליד שם מודל ידנית",
   customBaseUrlHint: "נקודת קצה של API תואם OpenAI",
   poolHint:
-    "הוסיפו מספר מפתחות API לאותו ספק כדי לאפשר רוטציה אוטומטית ואיזון עומסים. ‏Hermes יעבור ביניהם במחזוריות.",
+    "הוסיפו מספר מפתחות API לאותו ספק כדי לאפשר רוטציה אוטומטית ואיזון עומסים. ‏Personal AI Assistant יעבור ביניהם במחזוריות.",
   add: "הוספה",
   remove: "הסרה",
   keyLabel: "מפתח",
   empty: "(ריק)",
   dataSection: "נתונים",
-  dataHint: "ייצוא או ייבוא של ההגדרות, הסשנים, המיומנויות והזיכרון של Hermes.",
+  dataHint: "ייצוא או ייבוא של ההגדרות, הסשנים, המיומנויות והזיכרון של Personal AI Assistant.",
   backingUp: "מגבה...",
   exportBackup: "ייצוא גיבוי",
   importing: "מייבא...",
@@ -113,10 +110,10 @@ export default {
   debugDump: "פלט ניפוי באגים",
   migrationDetected: "זוהתה התקנת OpenClaw",
   migrationDesc:
-    "נמצא OpenClaw בנתיב <code>{{path}}</code>. תוכלו להעביר ל-Hermes את ההגדרות, מפתחות ה-API, הסשנים והמיומנויות שלכם.",
+    "נמצא OpenClaw בנתיב <code>{{path}}</code>. תוכלו להעביר ל-Personal AI Assistant את ההגדרות, מפתחות ה-API, הסשנים והמיומנויות שלכם.",
   migrationDismiss: "אל תציג שוב",
   migrating: "מעביר...",
-  migrateToHermes: "העברה ל-Hermes",
+  migrateToHermes: "העברה ל-Personal AI Assistant",
   skip: "דלג",
   appearanceHint: "בחרו את מראה הממשק המועדף עליכם",
   apiKeyPlaceholder: "מפתח API",
@@ -124,11 +121,11 @@ export default {
   connectionSection: "חיבור",
   modeLocal: "מקומי",
   modeRemote: "מרוחק",
-  modeLocalHint: "שימוש ב-Hermes המותקן על מכשיר זה",
-  modeRemoteHint: "התחברו לשרת Hermes API ברשת שלכם או בענן",
+  modeLocalHint: "שימוש ב-Personal AI Assistant המותקן על מכשיר זה",
+  modeRemoteHint: "התחברו לשרת Personal AI Assistant API ברשת שלכם או בענן",
   remoteUrl: "כתובת מרוחקת",
   remoteUrlHint:
-    "כתובת שרת Hermes API ‏(חייבת לחשוף את /health ואת /v1/chat/completions)",
+    "כתובת שרת Personal AI Assistant API ‏(חייבת לחשוף את /health ואת /v1/chat/completions)",
   remoteApiKey: "מפתח API",
   remoteApiKeyHint:
     "תואם ל-API_SERVER_KEY במארח המרוחק. השאירו ריק אם השרת מקבל בקשות ללא אימות.",
@@ -137,20 +134,16 @@ export default {
   save: "שמירה",
   serverConfigTitle: "הגדרת השרת",
   serverConfigHint:
-    "אתם מחוברים לשרת Hermes מרוחק. בחירת המודל, מפתחות ה-API של הספקים והאישורים מנוהלים בקבצים <code>~/.hermes/.env</code> ו-<code>config.yaml</code> של השרת. ערכו אותם במארח (לדוגמה <code>docker exec -it hermes vi /opt/data/.env</code>) והפעילו מחדש את הקונטיינר.",
+    "אתם מחוברים לשרת Personal AI Assistant מרוחק. בחירת המודל, מפתחות ה-API של הספקים והאישורים מנוהלים בקבצים <code>~/.hermes/.env</code> ו-<code>config.yaml</code> של השרת. ערכו אותם במארח (לדוגמה <code>docker exec -it hermes vi /opt/data/.env</code>) והפעילו מחדש את הקונטיינר.",
   connectionMode: "מצב",
   switchedToLocal: "עברתם למצב מקומי",
 
   // Community
-  communityTitle: "קהילה",
-  communityHint:
-    "הצטרפו לערוץ ה-Discord שלנו כדי לשאול שאלות, לדווח על בעיות ולשוחח עם משתמשי Hermes אחרים.",
-  joinDiscord: "הצטרפות לערוץ Discord",
 
   // SSH & Server Config
   modeSsh: "מנהרת SSH",
   modeSshHint:
-    "מנהרה ל-Hermes מרוחק דרך SSH — ללא פורטים חשופים או מפתחות API.",
+    "מנהרה ל-Personal AI Assistant מרוחק דרך SSH — ללא פורטים חשופים או מפתחות API.",
   sessionDisabledTitle: "היסטוריית הסשנים מושבתת — ‏API_SERVER_KEY לא הוגדר",
   sessionDisabledDesc:
     "ללא מפתח שרת API, השער אינו יכול לאמת בקשות להמשך סשן. הודעות עדיין יישלחו, אך היסטוריית השיחה לא תישמר בין הפעלות מחדש.",
@@ -160,13 +153,13 @@ export default {
   remoteEnvSshDesc:
     "מצב SSH: הוסיפו ‏API_SERVER_KEY=<your-key>‏ אל ‏~/.hermes/profiles/<profile>/.env‏ במארח המרוחק, ואז הפעילו שם מחדש את השער.",
   remoteEnvDesc:
-    "מצב מרוחק: הוסיפו ‏API_SERVER_KEY=<your-key>‏ אל קובץ ה-.env בשרת ה-Hermes המרוחק שלכם, ואז הפעילו מחדש את השער.",
+    "מצב מרוחק: הוסיפו ‏API_SERVER_KEY=<your-key>‏ אל קובץ ה-.env בשרת ה-Personal AI Assistant המרוחק שלכם, ואז הפעילו מחדש את השער.",
   sshHost: "מארח SSH",
   sshPort: "פורט SSH",
   sshUsername: "שם משתמש",
   sshKeyPath: "נתיב למפתח הפרטי",
   sshKeyPathOptional: "(אופציונלי, ברירת המחדל ~/.ssh/id_rsa)",
-  sshRemotePort: "פורט Hermes מרוחק",
+  sshRemotePort: "פורט Personal AI Assistant מרוחק",
   sshRemotePortDefault: "(ברירת מחדל 8642)",
   sshHint:
     "ודאו שאתם יכולים להריץ ssh {{cmd}} ללא בקשת סיסמה. החיבור הראשון נותן אמון במפתח המארח ושומר אותו ב-~/.ssh/known_hosts; חיבור SSH ייכשל אם המפתח ישתנה מאוחר יותר.",
@@ -177,17 +170,17 @@ export default {
   connectSsh: "התחברות דרך SSH",
   sshTitle: "התחברות דרך SSH",
   sshSubtitle:
-    "מנהרה ל-Hermes מרוחק דרך SSH — ללא פורטים חשופים או מפתחות API.",
+    "מנהרה ל-Personal AI Assistant מרוחק דרך SSH — ללא פורטים חשופים או מפתחות API.",
   sshHostPlaceholder: "192.168.1.100 או myserver.local",
   sshUsernamePlaceholder: "hermes",
   sshErrorRequired: "נדרשים מארח ושם משתמש.",
   sshErrorConnection:
-    "לא ניתן היה להתחבר דרך SSH או להגיע ל-Hermes במרוחק. ודאו:\n• מפתח ה-SSH נכון (או שברירת המחדל ~/.ssh/id_rsa עובדת)\n• שער ה-Hermes פועל במרוחק\n• הפורט המרוחק נכון (ברירת מחדל 8642)",
+    "לא ניתן היה להתחבר דרך SSH או להגיע ל-Personal AI Assistant במרוחק. ודאו:\n• מפתח ה-SSH נכון (או שברירת המחדל ~/.ssh/id_rsa עובדת)\n• שער ה-Personal AI Assistant פועל במרוחק\n• הפורט המרוחק נכון (ברירת מחדל 8642)",
   sshErrorFailed: "בדיקת חיבור ה-SSH נכשלה: {{msg}}",
   sshErrorFailedSimple: "בדיקת חיבור ה-SSH נכשלה.",
   remoteErrorUrl: "אנא הזינו כתובת URL.",
   remoteErrorConnection:
-    "לא ניתן היה להגיע ל-Hermes בכתובת זו. בדקו את הכתובת ואת מפתח ה-API.\n\nהשאירו את המפתח ריק אם השרת מקבל בקשות לא מאומתות (לדוגמה, דרך מנהרת SSH אל localhost).",
+    "לא ניתן היה להגיע ל-Personal AI Assistant בכתובת זו. בדקו את הכתובת ואת מפתח ה-API.\n\nהשאירו את המפתח ריק אם השרת מקבל בקשות לא מאומתות (לדוגמה, דרך מנהרת SSH אל localhost).",
   remoteErrorFailed: "בדיקת החיבור נכשלה.",
   sshSuccess: "מנהרת ה-SSH מחוברת!",
   sshErrorRequiredSimple: "נדרשים מארח ושם משתמש",

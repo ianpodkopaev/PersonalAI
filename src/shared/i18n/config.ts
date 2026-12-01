@@ -12,6 +12,7 @@ export const APP_LOCALES: AppLocale[] = [
   "id",
   "ja",
   "pl",
+  "ru",
   "pt-BR",
   "pt-PT",
   "tr",
