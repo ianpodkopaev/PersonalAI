@@ -394,15 +394,18 @@ jobs:
     name: Rebuild landing page
     needs: [prepare, publish]
     # Only after a real release that actually published a new tag.
-    if: needs.prepare.outputs.is_dry_run == 'false' && needs.prepare.outputs.tag_exists == 'false' && secrets.SITE_DEPLOY_TOKEN != ''
+    if: needs.prepare.outputs.is_dry_run == 'false' && needs.prepare.outputs.tag_exists == 'false'
     runs-on: ubuntu-latest
     steps:
+      # secrets context is only available in step-level if: conditionals.
       - name: Wait for release to propagate
+        if: ${{ secrets.SITE_DEPLOY_TOKEN != '' }}
         # Give GitHub's releases/latest API time to settle before the landing
         # page rebuilds and re-fetches the latest version.
         run: sleep 300
 
       - name: Trigger landing page deploy
+        if: ${{ secrets.SITE_DEPLOY_TOKEN != '' }}
         # SITE_DEPLOY_TOKEN is a fine-grained PAT with "Actions: read and write"
         # on fathah/hermes-landing-page. The default GITHUB_TOKEN cannot dispatch
         # workflows in another repository.
