@@ -3,7 +3,7 @@ import { useI18n } from "../../components/useI18n";
 import type { ClarifyMessage } from "./types";
 
 /**
- * Sentinel answer for "skip — let ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ decide". Mirrors the gateway's
+ * Sentinel answer for "skip — let Персональный ИИ Ассистент decide". Mirrors the gateway's
  * autonomous-proceed convention: an empty answer tells the agent to choose a
  * reasonable default rather than block.
  */

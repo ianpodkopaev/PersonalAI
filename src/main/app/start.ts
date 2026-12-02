@@ -80,7 +80,8 @@ export function startMainProcess(): void {
         ...details.responseHeaders,
         "Content-Security-Policy": [
           "default-src 'self'; " +
-            "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; " +
+            "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; " +
+            "worker-src 'self' blob: 'unsafe-inline'; " +
             "style-src 'self' 'unsafe-inline'; " +
             "img-src 'self' data: blob: file: https:; " +
             "media-src 'self' data: blob: file: https:; " +

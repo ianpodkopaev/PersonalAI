@@ -15,23 +15,14 @@ import {
 import { useI18n } from "../../components/useI18n";
 import BrandLogo from "../../components/common/BrandLogo";
 import OAuthLoginModal from "../../components/OAuthLoginModal";
-import HermesAccountModal from "../../components/HermesAccountModal";
 import ProviderKeysSection from "../../components/ProviderKeysSection";
 import RegistryBrowserModal from "../../components/RegistryBrowserModal";
 import AuxiliaryTasksSection from "../../components/AuxiliaryTasksSection";
 import { useDiscoveredModels } from "../../hooks/useDiscoveredModels";
 import MiniMaxSpeechSettings from "./MiniMaxSpeechSettings";
 import { useConnectionTargetRevision } from "../../hooks/useConnectionTargetRevision";
-import { KeyRound, Workflow, User } from "../../assets/icons";
-import {
-  ChevronDown,
-  X,
-  LayoutGrid,
-  RefreshCw,
-  Eye,
-  EyeOff,
-  Coins,
-} from "lucide-react";
+import { KeyRound, Workflow } from "../../assets/icons";
+import { ChevronDown, X, LayoutGrid, Eye, EyeOff } from "lucide-react";
 import { customProviderEnvKey } from "../../../../shared/url-key-map";
 import type { HermesAccount } from "../../../../shared/account";
 
@@ -208,9 +199,6 @@ function ProvidersScreen({
 
   // Hermes account (device login). `account` is the signed-in profile or null.
   const [account, setAccount] = useState<HermesAccount | null>(null);
-  const [showAccountModal, setShowAccountModal] = useState(false);
-  // AI-credit balance for the account card (null = signed out / unavailable).
-  const [credits, setCredits] = useState<number | null>(null);
   useEffect(() => {
     let cancelled = false;
     void window.hermesAPI.getAccount(profile).then((a) => {
@@ -221,24 +209,14 @@ function ProvidersScreen({
     };
   }, [profile]);
 
-  // Hermes One convenience layer: with a signed-in account, surface the
-  // credit balance and make sure the profile has an auto-provisioned
-  // HERMESONE_API_KEY (no-op when one exists; the main process guards
-  // remote/SSH modes). A freshly created key means the env just changed
-  // under us — re-read it so the Hermes One card + picker appear now, not
-  // on the next visit.
+  // Hermes One convenience layer: with a signed-in account, make sure the
+  // profile has an auto-provisioned HERMESONE_API_KEY (no-op when one
+  // exists; the main process guards remote/SSH modes). A freshly created
+  // key means the env just changed under us — re-read it so the Hermes One
+  // card + picker appear now, not on the next visit.
   useEffect(() => {
     let cancelled = false;
-    if (!account) {
-      setCredits(null);
-      return;
-    }
-    void window.hermesAPI
-      .getHermesOneCredits()
-      .then((r) => {
-        if (!cancelled) setCredits(r.balance);
-      })
-      .catch(() => {});
+    if (!account) return;
     void window.hermesAPI
       .ensureHermesOneKey(profile)
       .then(async (r) => {
@@ -741,88 +719,6 @@ function ProvidersScreen({
       {activeTab === "providers" && (
         <>
           <div className="settings-section">
-            <div className="settings-section-title">
-              {t("providers.hermesAccount.sectionTitle")}
-            </div>
-            {!account && (
-              <p className="settings-section-hint">
-                {t("providers.hermesAccount.sectionHint")}
-              </p>
-            )}
-            {account ? (
-              <div className="hermes-account-card">
-                {account.user.avatarUrl ? (
-                  <img
-                    className="hermes-account-avatar"
-                    src={account.user.avatarUrl}
-                    alt=""
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <span
-                    className="hermes-account-avatar hermes-account-avatar-letter"
-                    aria-hidden="true"
-                  >
-                    {(account.user.name || account.user.email || "?")
-                      .charAt(0)
-                      .toUpperCase()}
-                  </span>
-                )}
-                <span className="hermes-account-who">
-                  <span className="hermes-account-name">
-                    {account.user.name || account.user.email || account.user.id}
-                  </span>
-                  {account.user.name && account.user.email && (
-                    <span className="hermes-account-email">
-                      {account.user.email}
-                    </span>
-                  )}
-                  <span className="hermes-account-chips">
-                    <span className="hermes-account-chip is-connected">
-                      <span className="hermes-account-dot" aria-hidden="true" />
-                      {t("providers.hermesAccount.connected")}
-                    </span>
-                    <span className="hermes-account-chip">
-                      <RefreshCw size={11} aria-hidden="true" />
-                      {t("providers.hermesAccount.syncOn")}
-                    </span>
-                    {credits !== null && (
-                      <span
-                        className="hermes-account-chip"
-                        title={t("providers.hermesAccount.creditsTitle")}
-                      >
-                        <Coins size={11} aria-hidden="true" />
-                        {t("providers.hermesAccount.credits", {
-                          amount: credits.toFixed(2),
-                        })}
-                      </span>
-                    )}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={async () => {
-                    await window.hermesAPI.accountLogout(profile);
-                    setAccount(null);
-                  }}
-                >
-                  {t("providers.hermesAccount.signOut")}
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => setShowAccountModal(true)}
-              >
-                <User size={14} />
-                {t("providers.hermesAccount.signIn")}
-              </button>
-            )}
-          </div>
-
-          <div className="settings-section">
             <div className="settings-section-title settings-section-title-row">
               <span>
                 {t("common.activeModel")}
@@ -1165,17 +1061,6 @@ function ProvidersScreen({
               providerLabel={oauthModal.name}
               profile={profile}
               onClose={() => setOauthModal(null)}
-            />
-          )}
-
-          {showAccountModal && (
-            <HermesAccountModal
-              profile={profile}
-              onClose={() => setShowAccountModal(false)}
-              onSignedIn={() => {
-                // Refetch to get the full stored account (apiUrl + user).
-                void window.hermesAPI.getAccount(profile).then(setAccount);
-              }}
             />
           )}
 

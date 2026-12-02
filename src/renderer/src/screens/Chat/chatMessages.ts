@@ -39,7 +39,7 @@ export function displayTextForTranscript(m: ChatBubbleMessage): string {
 
 function formatErrorMessage(error: string): string {
   const text = error.trim();
-  return text || "ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ reported an error";
+  return text || "Персональный ИИ Ассистент reported an error";
 }
 
 function findActiveUserIndex(

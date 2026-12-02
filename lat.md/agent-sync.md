@@ -48,7 +48,7 @@ The main process exposes `agent-sync-run`, `agent-sync-status`, and `agent-sync-
 
 The preload bridge surfaces these as `syncAgents`, `getAgentSyncStatus`, `getLinkedAgentId`, and `onAgentSyncUpdated` on `window.hermesAPI`, typed by the shared shapes in [[src/shared/agent-sync.ts]].
 
-[[src/renderer/src/screens/Agents/Agents.tsx]] (sync controls in Local mode only; Remote/SSH profile management has no desktop/cloud sync controls) renders the sync affordance in the header: a signed-out hint pointing at the Providers account card, or a Sync button with the last pass's summary (warnings in the tooltip). It auto-runs one pass per visit when signed in, and reloads the profile list when a pass pull-created profiles. [[src/renderer/src/components/HermesAccountModal.tsx]] kicks off the first sync right after a successful sign-in.
+[[src/renderer/src/screens/Agents/Agents.tsx]] (sync controls in Local mode only; Remote/SSH profile management has no desktop/cloud sync controls) renders the sync affordance in the header: a signed-out hint pointing at the Providers account card, or a Sync button with the last pass's summary (warnings in the tooltip). It auto-runs one pass per visit when signed in, and reloads the profile list when a pass pull-created profiles. (The Providers account card and its modal, which kicked off the first sync right after sign-in, were removed as part of the Personal-AI rebrand; the auto-pass and per-profile Sync tab remain the sync entry points.)
 
 Main rejects non-Local sync admission, including stale UI calls. Captured profile authority and Remote capability rules are documented in [[remote-profiles#Remote profiles#Local cloud sync boundary]].
 

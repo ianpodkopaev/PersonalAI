@@ -1,9 +1,8 @@
 import type { InstallProgress } from "../../../../shared/update-progress";
 import { useEffect, useState, useRef } from "react";
-import { ArrowRight, Copy, Send, Folder } from "../../assets/icons";
+import { ArrowRight, Copy, Folder } from "../../assets/icons";
 import OnboardHero from "../../components/common/OnboardHero";
 
-const TELEGRAM_COMMUNITY_URL = "https://t.me/hermes_agent_desktop";
 import { useI18n } from "../../components/useI18n";
 
 // Small info glyph for the confirmation note card (no Info icon in the set).
@@ -317,16 +316,6 @@ function Install({
           >
             <Copy size={15} />
             {copied ? t("install.copied") : t("install.copyLogs")}
-          </button>
-          <button
-            className="onboard-btn onboard-btn-glass"
-            onClick={() =>
-              window.hermesAPI.openExternal(TELEGRAM_COMMUNITY_URL)
-            }
-            title={TELEGRAM_COMMUNITY_URL}
-          >
-            <Send size={15} />
-            Join Community
           </button>
         </div>
       )}

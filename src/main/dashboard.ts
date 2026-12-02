@@ -756,6 +756,16 @@ async function startLocalDashboard(
     skipBuild: hasPrebuiltWebDist,
   });
 
+  // Dev renderer origin (Vite, e.g. http://localhost:5173) for a dev build, else "".
+  // The spawned dashboard rejects a browser WS Origin it doesn't trust
+  // (hermes-agent web_server_boundary.is_trusted_local_origin), so we hand the dev
+  // origin down as HERMES_DESKTOP_DEV_SERVER — the contract the backend documents
+  // ("Electron hands its HERMES_DESKTOP_DEV_SERVER down to the backend it spawns").
+  // Packaged builds have a non-web origin (file://) the backend already trusts, so
+  // this is empty there.
+  const devServerOrigin =
+    process.env.HERMES_DESKTOP_DEV_SERVER || process.env.ELECTRON_RENDERER_URL || "";
+
   let proc: ChildProcess;
   try {
     proc = spawn(HERMES_PYTHON, hermesCliArgs(cliArgs), {
@@ -767,6 +777,9 @@ async function startLocalDashboard(
         HERMES_HOME,
         HERMES_DASHBOARD_SESSION_TOKEN: token,
         HERMES_DESKTOP: "1",
+        ...(devServerOrigin
+          ? { HERMES_DESKTOP_DEV_SERVER: devServerOrigin }
+          : {}),
         ...(hasPrebuiltWebDist
           ? { HERMES_WEB_DIST: join(HERMES_REPO, "hermes_cli", "web_dist") }
           : {}),

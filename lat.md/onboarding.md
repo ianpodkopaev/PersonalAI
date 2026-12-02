@@ -1,12 +1,12 @@
 # Onboarding Chrome
 
-The first-run screens (Welcome, Install) share one cinematic shell — a dark aurora backdrop, twinkling starfield, and an animated Hermes emblem — provided by [[src/renderer/src/components/common/OnboardHero.tsx#OnboardHero]]. Titles are upright sans; the design intentionally runs dark regardless of theme.
+The first-run screens (Welcome, Install) share one cinematic shell — a dark aurora backdrop, twinkling starfield, and the БелВЭБ wordmark ([[src/renderer/src/assets/belveb-wordmark-white.svg]]) — provided by [[src/renderer/src/components/common/OnboardHero.tsx#OnboardHero]]. Titles are upright sans; the design intentionally runs dark regardless of theme.
 
 The `.onboard-screen` CSS scope owns `color-scheme: dark`, its dark surface and text tokens, and its background colour. It never inherits saved light-theme tokens, so the first frame and every onboarding child retain the designed contrast. [[tests/onboarding-theme.test.ts]] protects that scope.
 
 ## OnboardHero
 
-[[src/renderer/src/components/common/OnboardHero.tsx#OnboardHero]] renders the shared `onboard-*` chrome: aurora + vignette + starfield backdrop, a glowing emblem, an uppercase `eyebrow` label, an upright `title`, and page-specific `children` inside a reveal-on-settle body.
+[[src/renderer/src/components/common/OnboardHero.tsx#OnboardHero]] renders the shared `onboard-*` chrome: aurora + vignette + starfield backdrop, a glowing wordmark (74:48, wider than the old square emblem slot), an uppercase `eyebrow` label, an upright `title`, and page-specific `children` inside a reveal-on-settle body.
 
 Props: `eyebrow`, `title`, `children`, `intro` (play the full intro), `wide` (widen the column for the installing terminal). All visual tokens live under the `ONBOARDING HERO (shared)` block in `main.css`.
 
@@ -14,17 +14,17 @@ The screens are `user-select: none` chrome; only `input`, `textarea`, `code`, an
 
 ### Intro choreography
 
-When `intro` is set (the Welcome screen), the emblem draws itself **big in the centre**, then flies up and shrinks into its settled slot before the content cascades in.
+When `intro` is set (the Welcome screen), the wordmark fades/scales in **big in the centre**, then flies up and shrinks into its settled slot before the content cascades in.
 
-The component holds a `phase` of `draw → settle → done`. On mount a timer at `DRAW_MS` (the stroke-draw + fill completes) measures the settled emblem's `getBoundingClientRect`, sets the flying logo's transform to translate/scale into that slot, and switches to `settle`; a second timer at `DRAW_MS + SETTLE_MS` switches to `done`, which removes the flying overlay and runs the reveal cascade via the `[data-phase="done"]` CSS rules. `prefers-reduced-motion` skips straight to `done` with no fly.
+The component holds a `phase` of `draw → settle → done`. On mount a timer at `DRAW_MS` (the `onboardEntrance` fade/scale-in finishes) measures the settled emblem slot's `getBoundingClientRect`, sets the flying logo's transform to translate/scale into that slot (slot width ÷ the flying box's 277.5px width), and switches to `settle`; a second timer at `DRAW_MS + SETTLE_MS` switches to `done`, which removes the flying overlay and runs the reveal cascade via the `[data-phase="done"]` CSS rules. `prefers-reduced-motion` skips straight to `done` with no fly.
 
-The stroke-draw itself is pure CSS: each emblem path animates `onboardDraw` (dash offset) → `onboardFill` (fill-opacity) → `onboardStrokeOut`, staggered per path via the `.onboard-fp{1..4}` classes.
+The entrance itself is pure CSS: the flying `<img>` runs `onboardEntrance` (opacity 0 → 1, scale 0.86 → 1). The wordmark is an `<img>` of [[src/renderer/src/assets/belveb-wordmark-white.svg]] (bank asset: keep its 74:48 ratio and white fill), so it cannot be stroke-drawn like the previous inline SVG emblem.
 
 ## Welcome
 
 [[src/renderer/src/screens/Welcome/Welcome.tsx#Welcome]] is the default first-run view. Its no-error state renders through `OnboardHero intro`.
 
-The hero carries the "HERMES ONE" eyebrow, subtitle, a gradient "Get Started" pill, and glass "Connect via SSH" / "Connect to Remote Hermes" pills. The install-error state and the SSH / remote connect panels keep the legacy `.welcome-screen` layout.
+The hero carries a localized eyebrow (`welcome.eyebrow` — "HERMES ONE" in English, "Персональный ИИ Ассистент" in Russian), subtitle, a gradient "Get Started" pill, and glass "Connect via SSH" / "Connect to Remote Personal AI Assistant" pills. The install-error state and the SSH / remote connect panels keep the legacy `.welcome-screen` layout.
 
 ## Install confirm + progress
 

@@ -403,7 +403,11 @@ function Welcome({
   }
 
   return (
-    <OnboardHero intro eyebrow="HERMES ONE" title={t("welcome.title")}>
+    <OnboardHero
+      intro
+      eyebrow={t("welcome.eyebrow")}
+      title={t("welcome.title")}
+    >
       <p className="onboard-subtitle">{t("welcome.subtitle")}</p>
 
       <div className="onboard-cta-row">

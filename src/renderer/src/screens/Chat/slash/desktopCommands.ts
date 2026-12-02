@@ -102,7 +102,7 @@ const LOCAL_COMMANDS: ReadonlyArray<
   ["memory", "Show agent memory"],
   ["tools", "Show available toolsets"],
   ["skills", "Show installed skills"],
-  ["version", "Show ÐÐµÑÑÐ¾Ð½Ð°Ð»ÑÐ½ÑÐ¹ ÐÐ ÐÑÑÐ¸ÑÑÐµÐ½Ñ version"],
+  ["version", "Show Персональный ИИ Ассистент version"],
   ["fast", "Toggle fast mode", true],
   ["usage", "Show token usage"],
 ];
