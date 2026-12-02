@@ -1,0 +1,2 @@
+v6:981904a1f25d426df6f5241e6ade7074a6796594
+{"path":"src/renderer/src/components/settings/SettingsDataContext.ts","symbols":[{"name":"SettingsDataContext","kind":"const","startLine":9,"endLine":9,"signature":"const SettingsDataContext = createContext<SettingsData | null>(null);"},{"name":"useSettings","kind":"function","startLine":12,"endLine":18,"signature":"function useSettings(): SettingsData {"}],"timings":{"readMs":0.017621000000076492,"hashMs":0.006476000000020576,"cacheReadMs":0.4917480000000296,"cacheStatus":"miss","cacheWriteMs":0,"parseMs":0.10759800000005271}}

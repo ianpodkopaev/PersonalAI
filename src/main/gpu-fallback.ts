@@ -192,6 +192,19 @@ export function applyGpuPreferences(): void {
     clearGpuFlag("Persisted flag expired, retrying hardware acceleration");
   }
   if (!isGpuDisabled()) return;
+  if (
+    process.platform === "linux" &&
+    process.env.ELECTRON_OZONE_PLATFORM_HINT !== "x11"
+  ) {
+    // SwiftShader over Wayland EGL deadlocks before the first frame, so the
+    // window never maps. The ozone platform is fixed before this script runs
+    // (appendSwitch is too late — children inherit wayland), so set the hint
+    // and relaunch once; the env guard makes the relaunch idempotent.
+    process.env.ELECTRON_OZONE_PLATFORM_HINT = "x11";
+    app.relaunch();
+    app.exit(0);
+    return;
+  }
   console.warn(
     "[GPU] Hardware acceleration disabled (software rendering). " +
       "Set HERMES_DISABLE_GPU=0 or delete the disable-gpu.flag file to re-enable.",
@@ -199,6 +212,10 @@ export function applyGpuPreferences(): void {
   app.disableHardwareAcceleration();
   app.commandLine.appendSwitch("disable-gpu");
   app.commandLine.appendSwitch("disable-gpu-compositing");
+  // Some Linux kernels cannot spawn the sandboxed GPU process (launch
+  // error_code=1002, zygote comm failure); without this the software path
+  // FATALs ("GPU process isn't usable. Goodbye.") before first paint.
+  app.commandLine.appendSwitch("disable-gpu-sandbox");
   // Keep the software (SwiftShader) rasterizer available so WebGL surfaces — the
   // Office 3D tab — still render when hardware acceleration is off (VMs, headless
   // GPUs, machines whose GPU process crashes). We deliberately do NOT pass

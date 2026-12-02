@@ -1,0 +1,2 @@
+v6:6d8962b7a49aaa19fe04e3b19ac5b2ee89772567
+{"path":"src/renderer/src/screens/Chat/chatNotifications.ts","symbols":[{"name":"shouldPlayCompletionSound","kind":"function","startLine":2,"endLine":8,"signature":"function shouldPlayCompletionSound("}],"timings":{"readMs":0.01620100000002367,"hashMs":0.006979000000001179,"cacheReadMs":0.04575199999999313,"cacheStatus":"miss","cacheWriteMs":0,"parseMs":0.07670599999994465}}

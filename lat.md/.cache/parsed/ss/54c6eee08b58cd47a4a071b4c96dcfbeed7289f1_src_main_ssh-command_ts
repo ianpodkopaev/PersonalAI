@@ -1,0 +1,2 @@
+v6:518b628e303ed1d81988bba9458d47773d782cff
+{"path":"src/main/ssh-command.ts","symbols":[{"name":"buildSshRemoteCommand","kind":"function","startLine":2,"endLine":8,"signature":"function buildSshRemoteCommand(command: string): string {"}],"timings":{"readMs":0.012077999999974054,"hashMs":0.006357999999977437,"cacheReadMs":0.016160000000013497,"cacheStatus":"miss","cacheWriteMs":0,"parseMs":0.06833400000004985}}

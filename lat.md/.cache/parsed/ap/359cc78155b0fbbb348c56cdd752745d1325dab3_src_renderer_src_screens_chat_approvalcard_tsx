@@ -1,0 +1,2 @@
+v6:6726845ce3ffea9a313814bec4c573ecb56804c7
+{"path":"src/renderer/src/screens/Chat/ApprovalCard.tsx","symbols":[{"name":"ApprovalCardProps","kind":"interface","startLine":9,"endLine":14,"signature":"interface ApprovalCardProps {"},{"name":"ApprovalCard","kind":"const","startLine":16,"endLine":143,"signature":"const ApprovalCard = memo(function ApprovalCard({"}],"timings":{"readMs":0.03578200000004017,"hashMs":0.009819999999990614,"cacheReadMs":0.02032500000007076,"cacheStatus":"miss","cacheWriteMs":0,"parseMs":0.5405399999999645}}

@@ -1,0 +1,2 @@
+v6:1831959e4ea1114f448235616d136b834f02630e
+{"path":"src/renderer/src/screens/Providers/MiniMaxSpeechSettings.tsx","symbols":[{"name":"MiniMaxSpeechSettings","kind":"function","startLine":11,"endLine":160,"signature":"function MiniMaxSpeechSettings({"}],"timings":{"readMs":0.016986000000088097,"hashMs":0.008698999999978696,"cacheReadMs":0.01574300000004314,"cacheStatus":"miss","cacheWriteMs":0,"parseMs":0.6593909999999141}}

@@ -1,0 +1,2 @@
+v6:f282a106a2112e7c2e2293e2c9c651de05349e9e
+{"path":"src/renderer/src/hooks/useLightboxClose.ts","symbols":[{"name":"useLightboxClose","kind":"function","startLine":14,"endLine":27,"signature":"function useLightboxClose(active: boolean, close: () => void): void {"}],"timings":{"readMs":0.02493200000003526,"hashMs":0.00745900000003985,"cacheReadMs":0.023439999999936845,"cacheStatus":"miss","cacheWriteMs":0,"parseMs":0.14482599999996637}}

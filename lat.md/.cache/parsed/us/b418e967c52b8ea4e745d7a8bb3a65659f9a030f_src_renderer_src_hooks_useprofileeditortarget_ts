@@ -1,0 +1,2 @@
+v6:d7837fcb9080ae488e570bf8c48fac586303cee4
+{"path":"src/renderer/src/hooks/useProfileEditorTarget.ts","symbols":[{"name":"useProfileEditorTarget","kind":"function","startLine":4,"endLine":63,"signature":"function useProfileEditorTarget("}],"timings":{"readMs":0.01791800000000876,"hashMs":0.0075339999999641805,"cacheReadMs":0.016185000000064065,"cacheStatus":"miss","cacheWriteMs":0,"parseMs":0.34031499999991865}}

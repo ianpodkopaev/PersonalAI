@@ -1,0 +1,2 @@
+v6:e42c3a2594c2608b4d4b363b9b3479b915677b09
+{"path":"src/main/yaml-document.ts","symbols":[{"name":"splitSingleYamlDocument","kind":"function","startLine":2,"endLine":39,"signature":"function splitSingleYamlDocument(content: string): {"}],"timings":{"readMs":0.020941999999990912,"hashMs":0.008863000000019383,"cacheReadMs":0.015721999999982472,"cacheStatus":"miss","cacheWriteMs":0,"parseMs":0.22055199999999786}}

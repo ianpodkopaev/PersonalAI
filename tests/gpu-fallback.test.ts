@@ -196,6 +196,29 @@ describe("gpu-fallback", () => {
     applyGpuPreferences();
     expect(h.state.hwAccelDisabled).toBe(true);
     expect(h.state.switches).toContain("disable-gpu");
+    expect(h.state.switches).toContain("disable-gpu-sandbox");
+  });
+
+  it("software mode on Linux relaunches once to composite over X11", async () => {
+    vi.spyOn(process, "platform", "get").mockReturnValue("linux");
+    writeFileSync(flagFile(), new Date().toISOString());
+    const { applyGpuPreferences } = await load();
+    try {
+      applyGpuPreferences();
+      expect(h.state.relaunchCount).toBe(1);
+      expect(h.state.exited).toBe(true);
+      expect(process.env.ELECTRON_OZONE_PLATFORM_HINT).toBe("x11");
+      // The relaunch carries the hint, so it must not relaunch again.
+      h.state.relaunchCount = 0;
+      h.state.exited = false;
+      vi.resetModules();
+      const again = await import("../src/main/gpu-fallback");
+      again.applyGpuPreferences();
+      expect(h.state.relaunchCount).toBe(0);
+      expect(h.state.switches).toContain("disable-gpu-sandbox");
+    } finally {
+      delete process.env.ELECTRON_OZONE_PLATFORM_HINT;
+    }
   });
 
   it("the crash guard persists the flag and relaunches with the sentinel arg", async () => {
