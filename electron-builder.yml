@@ -1,3 +1,4 @@
+afterPack: build/afterPack.js
 appId: com.nousresearch.hermes
 # productName is now space-free so the Linux .deb installs to
 # /opt/HermesOne/hermes-agent instead of `/opt/Hermes One/hermes-agent`.

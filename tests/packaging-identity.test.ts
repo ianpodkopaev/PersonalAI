@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { join } from "path";
 import { load } from "js-yaml";
 import { DebugLogger } from "builder-util";
@@ -23,6 +23,11 @@ describe("platform packaging identity", () => {
     await expect(
       validateConfiguration(config, new DebugLogger()),
     ).resolves.toBeUndefined();
+  });
+
+  it("ad-hoc signs macOS builds so an unsigned bundle still opens", () => {
+    expect(config.afterPack).toBe("build/afterPack.js");
+    expect(existsSync(join(root, "build/afterPack.js"))).toBe(true);
   });
 
   // @lat: [[desktop-updates#Desktop Updates#Stable and beta release channels#Platform package identity]]
