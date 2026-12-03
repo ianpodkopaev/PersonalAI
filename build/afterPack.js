@@ -1,52 +1,48 @@
 const { execSync } = require("child_process");
 const path = require("path");
 
-// Sign a single path, ignoring "not an Mach-O" errors for non-binary files.
-function sign(target) {
-  try {
-    execSync(`codesign --force --sign - "${target}"`, { stdio: "pipe" });
-  } catch (e) {
-    // Ignore files that aren't signable (scripts, plists, etc.)
-    const msg = (e.stderr || e.stdout || "").toString();
-    if (
-      !msg.includes("is not an Mach-O file") &&
-      !msg.includes("bundle format unrecognized")
-    ) {
-      throw e;
-    }
-  }
+function run(command, appPath) {
+  execSync(command, {
+    stdio: "inherit",
+    shell: "/bin/bash",
+    env: { ...process.env, APP: appPath },
+  });
 }
 
 exports.default = async function afterPack(context) {
   if (context.electronPlatformName !== "darwin") return;
+  // Real signing happens after this hook; don't touch it when a certificate is set.
+  if (process.env.CSC_LINK || process.env.CSC_NAME) return;
 
   const appPath = path.join(
     context.appOutDir,
     `${context.packager.appInfo.productFilename}.app`,
   );
 
-  console.log(`Ad-hoc re-signing (inside-out): ${appPath}`);
+  console.log(`Ad-hoc signing (inside-out): ${appPath}`);
 
-  // Step 1: sign .dylib files (deepest leaves first)
-  execSync(
-    `find "${appPath}" -name "*.dylib" | while IFS= read -r f; do codesign --force --sign - "$f" 2>/dev/null || true; done`,
-    { stdio: "inherit", shell: "/bin/bash" },
+  // Every Mach-O must be signed: Apple Silicon refuses unsigned code, and an
+  // unsigned nested binary makes the outer bundle signature fail verification.
+  // Intel Electron builds ship unsigned binaries, so leaves come first.
+  run(
+    `find "$APP" -type f -print0 | while IFS= read -r -d '' f; do ` +
+      `if file -b "$f" | grep -q 'Mach-O'; then codesign --force --sign - "$f" || exit 1; fi; ` +
+      `done`,
+    appPath,
   );
 
-  // Step 2: sign XPC services and nested .app bundles inside Frameworks
-  execSync(
-    `find "${appPath}/Contents/Frameworks" -mindepth 1 -maxdepth 4 \\( -name "*.xpc" -o -name "*.app" \\) -prune | while IFS= read -r f; do codesign --force --sign - "$f" 2>/dev/null || true; done`,
-    { stdio: "inherit", shell: "/bin/bash" },
+  // Then the bundles wrapping those binaries, then the app itself.
+  run(
+    `find "$APP/Contents/Frameworks" -mindepth 1 -maxdepth 4 \\( -name "*.xpc" -o -name "*.app" \\) -prune | ` +
+      `while IFS= read -r b; do codesign --force --sign - "$b" || exit 1; done`,
+    appPath,
   );
-
-  // Step 3: sign each .framework (the versioned bundle, not through symlinks)
-  execSync(
-    `find "${appPath}/Contents/Frameworks" -mindepth 1 -maxdepth 1 -name "*.framework" | while IFS= read -r f; do codesign --force --sign - "$f" 2>/dev/null || true; done`,
-    { stdio: "inherit", shell: "/bin/bash" },
+  run(
+    `find "$APP/Contents/Frameworks" -mindepth 1 -maxdepth 1 -name "*.framework" | ` +
+      `while IFS= read -r b; do codesign --force --sign - "$b" || exit 1; done`,
+    appPath,
   );
+  run(`codesign --force --sign - "$APP"`, appPath);
 
-  // Step 4: sign the outer .app
-  execSync(`codesign --force --sign - "${appPath}"`, { stdio: "inherit" });
-
-  console.log("Ad-hoc re-signing complete.");
+  console.log("Ad-hoc signing complete.");
 };
