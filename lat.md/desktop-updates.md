@@ -144,6 +144,8 @@ HTTP 5xx responses, DNS failures, resets, timeouts, and unreachable-registry err
 
 Stable and beta release jobs import the Developer ID certificate into a workflow-owned temporary keychain before packaging, making signing reliable across GitHub runner updates.
 
+Signing and notarization are conditional on the Apple credentials being present as repository secrets: the staging, keychain import, and signed-packaging steps skip when `ASC_API_KEY` or `CSC_LINK` is unset, and the mac job then packages unsigned with `--config.mac.notarize=false`. `secrets` is unavailable in `if:` conditionals, so credential presence is flagged through job/step `env`. The landing-page rebuild steps likewise skip without `SITE_DEPLOY_TOKEN`.
+
 `scripts/import-macos-certificate.sh` creates a random keychain password, adds the keychain to the user search list, imports the `.p12` with `CSC_KEY_PASSWORD`, and grants `codesign` access with the distinct keychain password required by macOS 26.6. Electron Builder receives only `CSC_KEYCHAIN`, so it cannot recreate the password mix-up. Both architecture jobs run even if one fails, verify that a Developer ID Application identity exists before packaging, and delete the temporary keychain afterward. [[tests/macos-signing.test.ts]] exercises keychain discovery, password separation, and credential cleanup; [[tests/release-artifacts.test.ts]] prevents either release channel from bypassing the staging flow.
 
 #### Identity output consumption
@@ -160,9 +162,9 @@ Electron Builder explicitly unpacks `node_modules/better-sqlite3/prebuilds/*.nod
 
 ### Platform package identity
 
-Linux packages use the space-free `/opt/HermesOne` directory while macOS keeps the existing `Hermes One.app` bundle and executable name. RPM filenames retain the `.rpm` extension expected by release uploads.
+Linux packages use the space-free `/opt/PersonalAi` directory while macOS keeps the existing `Hermes One.app` bundle and executable name. The Linux application-menu label is `PersonalAI`, distinct from the `PersonalAi` product name that still drives the install directory and window class. RPM filenames retain the `.rpm` extension expected by release uploads.
 
-The global packaging product name supplies Electron Builder's Linux install-directory component. The explicit macOS `executableName` preserves its bundle path, and platform display labels retain Hermes One. Linux package setup uses the builder's default hooks. [[tests/packaging-identity.test.ts]] validates the configuration with the installed Electron Builder schema and evaluates its real application metadata and artifact macros.
+The global packaging product name supplies Electron Builder's Linux install-directory component. The explicit macOS `executableName` preserves its bundle path. All platforms ship the same robot icon: Windows uses `build/icon.ico`, Linux `build/icon.png`, and macOS `build/icon.icns` generated from that artwork. Linux package setup uses the builder's default hooks. [[tests/packaging-identity.test.ts]] validates the configuration with the installed Electron Builder schema, the desktop display name, and its real application metadata and artifact macros.
 
 ### Linux package sandbox and AppArmor
 

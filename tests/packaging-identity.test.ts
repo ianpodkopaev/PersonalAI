@@ -36,6 +36,10 @@ describe("platform packaging identity", () => {
     expect(verifier).toContain(`${app.productFilename}.app`);
   });
 
+  it("shows PersonalAI in the Linux application menu", () => {
+    expect(config.linux?.desktop?.entry?.Name).toBe("PersonalAI");
+  });
+
   it("keeps the Linux install path space-free and delegates package setup to the builder", () => {
     const app = new AppInfo(packager, undefined, config.linux);
     const installPath = `${installPrefix}/${app.sanitizedProductName}`;

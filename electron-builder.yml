@@ -72,7 +72,7 @@ linux:
   # "HermesOne" since productName is space-free). See issue #877.
   desktop:
     entry:
-      Name: PersonalAi
+      Name: PersonalAI
       Comment: Само-улучшающийся ИИ-Ассистент
 appImage:
   artifactName: ${name}-${version}-${arch}.${ext}
