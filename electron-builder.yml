@@ -32,24 +32,26 @@ nsis:
   artifactName: ${name}-${version}-setup.${ext}
   # Restore user-facing installer / shortcut name now that productName is
   # space-free.
-  shortcutName: Hermes One
-  uninstallDisplayName: Hermes One
+  shortcutName: PersonalAI
+  uninstallDisplayName: PersonalAI
   createDesktopShortcut: always
   oneClick: true
   perMachine: false
 mac:
-  # Keep the existing bundle/executable name used by updates and release checks.
-  executableName: Hermes One
+  # User-facing bundle/executable name. Renaming it means an existing
+  # "Hermes One.app" install is not replaced in place; users remove the old
+  # copy once.
+  executableName: PersonalAI
   artifactName: ${name}-${version}-${arch}-${os}.${ext}
   icon: build/icon.icns
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.inherit.plist
   extendInfo:
-    - NSCameraUsageDescription: Application requests access to the device's camera.
-    - NSMicrophoneUsageDescription: Application requests access to the device's microphone.
-    - NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
-    - NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
-    - CFBundleDisplayName: Hermes One
+    NSCameraUsageDescription: Application requests access to the device's camera.
+    NSMicrophoneUsageDescription: Application requests access to the device's microphone.
+    NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
+    NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
+    CFBundleDisplayName: PersonalAI
   hardenedRuntime: true
   gatekeeperAssess: false
   notarize: true

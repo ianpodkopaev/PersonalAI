@@ -28,7 +28,7 @@ describe("platform packaging identity", () => {
   // @lat: [[desktop-updates#Desktop Updates#Stable and beta release channels#Platform package identity]]
   it("retains the macOS bundle name used by release verification", () => {
     const app = new AppInfo(packager, undefined, config.mac);
-    expect(`${app.productFilename}.app`).toBe("Hermes One.app");
+    expect(`${app.productFilename}.app`).toBe("PersonalAI.app");
     const verifier = readFileSync(
       join(root, "scripts/verify-native-module-architecture.sh"),
       "utf8",

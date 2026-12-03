@@ -103,9 +103,9 @@ npm run build            # out/main, out/preload, out/renderer
 ```bash
 npm run build:unpack     # electron-builder --dir → dist/mac-arm64/ или dist/mac-x64/
 ```
-- [ ] Существует `dist/mac-arm64/Hermes One.app` (Mac на arm64). Запустить:
+- [ ] Существует `dist/mac-arm64/PersonalAI.app` (Mac на arm64). Запустить:
   ```bash
-  open "dist/mac-arm64/Hermes One.app"
+  open "dist/mac-arm64/PersonalAI.app"
   ```
 - [ ] При первом запуске: правый клик → **Открыть** (сборка без нотаризации; ожидание сообщения Gatekeeper «неизвестный разработчик» — нормальная ситуация).
 
@@ -119,7 +119,7 @@ npm run build:mac        # electron-vite build + electron-builder --mac
 - [ ] При успехе: `dist/hermes-desktop-<ver>-arm64.dmg`. Монтировать, перетащить app в /Applications, запустить, выйти, запустить снова из /Applications.
 
 ### 4.5 Приёмка установки
-- [ ] Приложение запускается из /Applications; имя иконки — «Hermes One».
+- [ ] Приложение запускается из /Applications; имя иконки — «PersonalAI».
 - [ ] Запросы разрешений на камеру/микрофон появляются **только** при использовании функции (строки entitlement находятся в `extendInfo`).
 - [ ] Выход через меню; при повторном запуске нет повторной установки при первом запуске.
 
@@ -164,13 +164,13 @@ node scripts/drive-live-regression-suite.js \
 Выполнить всю цепочку за одну сессию, сохраняя вывод каждого гейта:
 ```bash
 npm install && npm run audit:prod && npm run typecheck && npm test && npm run lint \
-  && npm run build:unpack && open "dist/mac-arm64/Hermes One.app" \
+  && npm run build:unpack && open "dist/mac-arm64/PersonalAI.app" \
   && ENABLE_CDP=1 CDP_PORT=19333 npm run dev & \
      node scripts/drive-live-regression-suite.js --modes=local
 ```
 - [ ] Все гейты зелёные; к отчёту прикреплён регрессионный отчёт `latest.json`.
 - [ ] Записать: версию macOS, архитектуру, версию Node, собран ли DMG или использован `--dir`, и какой использован обход Gatekeeper.
-- [ ] Артефакты на диске: `/Applications/Hermes One.app`, артефакты в `dist/`, регрессионный отчёт и демо-файлы офисных документов (report.docx, budget.xlsx, slides.pptx).
+- [ ] Артефакты на диске: `/Applications/PersonalAI.app`, артефакты в `dist/`, регрессионный отчёт и демо-файлы офисных документов (report.docx, budget.xlsx, slides.pptx).
 
 ## Известные риски
 - **Нотаризация строго падает** без учётных данных Apple → по умолчанию использовать артефакты `build:unpack` для локального подписания (4.4).

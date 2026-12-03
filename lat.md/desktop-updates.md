@@ -162,7 +162,7 @@ Electron Builder explicitly unpacks `node_modules/better-sqlite3/prebuilds/*.nod
 
 ### Platform package identity
 
-Linux packages use the space-free `/opt/PersonalAi` directory while macOS keeps the existing `Hermes One.app` bundle and executable name. The Linux application-menu label is `PersonalAI`, distinct from the `PersonalAi` product name that still drives the install directory and window class. RPM filenames retain the `.rpm` extension expected by release uploads.
+Linux packages use the space-free `/opt/PersonalAi` directory. macOS ships `PersonalAI.app` with a matching executable and display name, and Windows shortcuts install as PersonalAI. The Linux application-menu label is `PersonalAI`, distinct from the `PersonalAi` product name that still drives the install directory and window class. RPM filenames retain the `.rpm` extension expected by release uploads.
 
 The global packaging product name supplies Electron Builder's Linux install-directory component. The explicit macOS `executableName` preserves its bundle path. All platforms ship the same robot icon: Windows uses `build/icon.ico`, Linux `build/icon.png`, and macOS `build/icon.icns` generated from that artwork. Linux package setup uses the builder's default hooks. [[tests/packaging-identity.test.ts]] validates the configuration with the installed Electron Builder schema, the desktop display name, and its real application metadata and artifact macros.
 
