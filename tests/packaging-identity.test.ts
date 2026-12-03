@@ -29,6 +29,9 @@ describe("platform packaging identity", () => {
   it("retains the macOS bundle name used by release verification", () => {
     const app = new AppInfo(packager, undefined, config.mac);
     expect(`${app.productFilename}.app`).toBe("PersonalAI.app");
+    const extendInfo = config.mac?.extendInfo as Record<string, string>;
+    expect(extendInfo.CFBundleName).toBe("PersonalAI");
+    expect(extendInfo.CFBundleDisplayName).toBe("PersonalAI");
     const verifier = readFileSync(
       join(root, "scripts/verify-native-module-architecture.sh"),
       "utf8",
