@@ -61,7 +61,7 @@ jobs:
           fi
 
   release_mac:
-    name: Build macOS (${{ matrix.arch }})
+    name: Build macOS
     needs: prepare
     if: needs.prepare.outputs.tag_exists == 'false'
     runs-on: macos-latest
@@ -69,10 +69,6 @@ jobs:
     env:
       HAS_ASC_KEY: ${{ secrets.ASC_API_KEY != '' }}
       HAS_CSC_CERT: ${{ secrets.CSC_LINK != '' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: [x64, arm64]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -85,9 +81,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Rebuild native dependencies for target arch
-        run: npx electron-builder install-app-deps --arch=${{ matrix.arch }}
 
       - name: Build app
         env:
@@ -129,7 +122,13 @@ jobs:
           HAS_CSC_CERT: ${{ secrets.CSC_LINK != '' }}
           APPLE_API_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.ASC_ISSUER_ID }}
-        run: npx electron-builder --mac dmg zip --${{ matrix.arch }} --publish never
+        run: |
+          set -euo pipefail
+          for arch in x64 arm64; do
+            npx electron-builder install-app-deps --arch=$arch
+            npx electron-builder --mac dmg zip --$arch --publish never
+            bash scripts/verify-native-module-architecture.sh "$arch"
+          done
 
       # No Apple credentials configured — build unsigned, skip notarization.
       - name: Package macOS artifacts (unsigned)
@@ -137,7 +136,13 @@ jobs:
         env:
           HAS_ASC_KEY: ${{ secrets.ASC_API_KEY != '' }}
           HAS_CSC_CERT: ${{ secrets.CSC_LINK != '' }}
-        run: npx electron-builder --mac dmg zip --${{ matrix.arch }} --publish never --config.mac.notarize=false
+        run: |
+          set -euo pipefail
+          for arch in x64 arm64; do
+            npx electron-builder install-app-deps --arch=$arch
+            npx electron-builder --mac dmg zip --$arch --publish never --config.mac.notarize=false
+            bash scripts/verify-native-module-architecture.sh "$arch"
+          done
 
       - name: Remove macOS signing keychain
         if: always()
@@ -146,13 +151,10 @@ jobs:
             security delete-keychain "$CSC_KEYCHAIN" || true
           fi
 
-      - name: Verify native module architecture
-        run: bash scripts/verify-native-module-architecture.sh "${{ matrix.arch }}"
-
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: mac-${{ matrix.arch }}-artifacts
+          name: mac-artifacts
           path: |
             dist/*.dmg
             dist/*.zip
