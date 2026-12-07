@@ -936,6 +936,14 @@ function ProvidersScreen({
             // The LLM-providers section is rendered as a standalone section
             // above the credential pool.
             if (section.title === "constants.sectionLlmProviders") return null;
+            // Local-only build: the tool and browser-automation key sections
+            // are hidden (Voice & STT stays). Definitions remain in
+            // SETTINGS_SECTIONS for routing/tests; unhide by deleting this.
+            if (
+              section.title === "constants.sectionToolApiKeys" ||
+              section.title === "constants.sectionBrowserAutomation"
+            )
+              return null;
             return (
               <div key={section.title} className="settings-section">
                 <div className="settings-section-title">{t(section.title)}</div>
