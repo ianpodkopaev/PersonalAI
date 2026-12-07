@@ -332,11 +332,9 @@ export const LOCAL_PROVIDER_VALUES = new Set([
 // need no API key, so no other key survives the filter.
 export const LOCAL_PROVIDER_ENV_KEYS = new Set(["CUSTOM_API_KEY"]);
 
-// Individual key rows hidden from the Providers tab while their section still
-// renders (local-only build). VOICE_TOOLS_OPENAI_KEY is the "OpenAI Voice —
-// Whisper STT/TTS" row; the Голос и STT section keeps its MiniMax speech
-// settings. Delete entries to restore rows.
-export const HIDDEN_ENV_KEYS = new Set(["VOICE_TOOLS_OPENAI_KEY"]);
+// Local-only build: no individual rows are hidden — the Voice & STT and
+// Research / Training sections themselves are deleted from SETTINGS_SECTIONS.
+export const HIDDEN_ENV_KEYS = new Set<string>();
 
 // Subscription / OAuth-plan providers — these authenticate through an
 // interactive browser login (`hermes auth add <id> --type oauth`) rather
@@ -1076,34 +1074,6 @@ export const SETTINGS_SECTIONS: SectionDef[] = [
         label: "constants.browserbaseProjectId",
         type: "text",
         hint: "constants.browserbaseProjectHint",
-      },
-    ],
-  },
-  {
-    title: "constants.sectionVoiceStt",
-    items: [
-      {
-        key: "VOICE_TOOLS_OPENAI_KEY",
-        label: "constants.voiceOpenaiKey",
-        type: "password",
-        hint: "constants.voiceOpenaiHint",
-      },
-    ],
-  },
-  {
-    title: "constants.sectionResearchTraining",
-    items: [
-      {
-        key: "TINKER_API_KEY",
-        label: "constants.tinkerApiKey",
-        type: "password",
-        hint: "constants.tinkerHint",
-      },
-      {
-        key: "WANDB_API_KEY",
-        label: "constants.wandbKey",
-        type: "password",
-        hint: "constants.wandbHint",
       },
     ],
   },

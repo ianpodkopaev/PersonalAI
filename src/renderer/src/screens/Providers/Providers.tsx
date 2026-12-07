@@ -21,7 +21,6 @@ import OAuthLoginModal from "../../components/OAuthLoginModal";
 import ProviderKeysSection from "../../components/ProviderKeysSection";
 import AuxiliaryTasksSection from "../../components/AuxiliaryTasksSection";
 import { useDiscoveredModels } from "../../hooks/useDiscoveredModels";
-import MiniMaxSpeechSettings from "./MiniMaxSpeechSettings";
 import { useConnectionTargetRevision } from "../../hooks/useConnectionTargetRevision";
 import { KeyRound, Workflow } from "../../assets/icons";
 import { ChevronDown, X, Eye, EyeOff } from "lucide-react";
@@ -1038,9 +1037,6 @@ function ProvidersScreen({
                       );
                     })}
                 </div>
-                {section.title === "constants.sectionVoiceStt" && (
-                  <MiniMaxSpeechSettings profile={profile} />
-                )}
               </div>
             );
           })}
