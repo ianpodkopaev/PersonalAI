@@ -7,6 +7,7 @@ import {
   providerRouteForEnvKey,
   LOCAL_PROVIDER_VALUES,
   LOCAL_PROVIDER_ENV_KEYS,
+  HIDDEN_ENV_KEYS,
 } from "../../constants";
 import {
   buildAuthenticatedOAuthPickerProviders,
@@ -18,13 +19,12 @@ import { useI18n } from "../../components/useI18n";
 import BrandLogo from "../../components/common/BrandLogo";
 import OAuthLoginModal from "../../components/OAuthLoginModal";
 import ProviderKeysSection from "../../components/ProviderKeysSection";
-import RegistryBrowserModal from "../../components/RegistryBrowserModal";
 import AuxiliaryTasksSection from "../../components/AuxiliaryTasksSection";
 import { useDiscoveredModels } from "../../hooks/useDiscoveredModels";
 import MiniMaxSpeechSettings from "./MiniMaxSpeechSettings";
 import { useConnectionTargetRevision } from "../../hooks/useConnectionTargetRevision";
 import { KeyRound, Workflow } from "../../assets/icons";
-import { ChevronDown, X, LayoutGrid, Eye, EyeOff } from "lucide-react";
+import { ChevronDown, X, Eye, EyeOff } from "lucide-react";
 import { customProviderEnvKey } from "../../../../shared/url-key-map";
 import type { HermesAccount } from "../../../../shared/account";
 
@@ -148,8 +148,9 @@ function ProvidersScreen({
   const [activeTab, setActiveTab] = useState<"providers" | "auxiliary">(
     "providers",
   );
-  // Curated-registry browser (relocated from the removed Models screen).
-  const [registryOpen, setRegistryOpen] = useState(false);
+  // The curated-registry browser ("Каталог моделей" / Browse Models) is
+  // removed from the local-only build; the modal component stays on disk
+  // for a one-line revert.
 
   // Env / API keys
   const [env, setEnv] = useState<Record<string, string>>({});
@@ -741,14 +742,6 @@ function ProvidersScreen({
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
-                  onClick={() => setRegistryOpen(true)}
-                >
-                  <LayoutGrid size={14} />
-                  {t("models.browseRegistry")}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
                   onClick={() => void openModelPicker()}
                 >
                   {isConfigured
@@ -948,100 +941,102 @@ function ProvidersScreen({
               <div key={section.title} className="settings-section">
                 <div className="settings-section-title">{t(section.title)}</div>
                 <div className="settings-key-list">
-                  {section.items.map((field) => {
-                    const value = env[field.key] || "";
-                    const hasValue = value.trim().length > 0;
-                    const isEditing = editingKey === field.key;
-                    const revealed = visibleKeys.has(field.key);
-                    // Short name: drop a trailing "… API Key" / "… Key" so the
-                    // row reads as the tool, not "X API Key".
-                    const name = t(field.label).replace(
-                      /\s+(API\s+)?Key$/i,
-                      "",
-                    );
-                    return (
-                      <div key={field.key} className="settings-key-row">
-                        <div className="settings-key-info">
-                          <span className="settings-key-name">
-                            {name}
-                            {savedKey === field.key && (
-                              <span className="settings-saved">
-                                {t("common.saved")}
-                              </span>
-                            )}
-                          </span>
-                          <span className="settings-key-desc">
-                            {t(field.hint)}
-                          </span>
-                        </div>
-                        <div className="settings-key-action">
-                          {isEditing ? (
-                            <input
-                              className="input settings-key-input"
-                              autoFocus
-                              type={
-                                field.type === "password" && !revealed
-                                  ? "password"
-                                  : "text"
-                              }
-                              value={value}
-                              onChange={(e) =>
-                                handleChange(field.key, e.target.value)
-                              }
-                              onBlur={() => {
-                                handleBlur(field.key);
-                                setEditingKey(null);
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter" || e.key === "Escape") {
-                                  e.preventDefault();
-                                  e.currentTarget.blur();
+                  {section.items
+                    .filter((field) => !HIDDEN_ENV_KEYS.has(field.key))
+                    .map((field) => {
+                      const value = env[field.key] || "";
+                      const hasValue = value.trim().length > 0;
+                      const isEditing = editingKey === field.key;
+                      const revealed = visibleKeys.has(field.key);
+                      // Short name: drop a trailing "… API Key" / "… Key" so the
+                      // row reads as the tool, not "X API Key".
+                      const name = t(field.label).replace(
+                        /\s+(API\s+)?Key$/i,
+                        "",
+                      );
+                      return (
+                        <div key={field.key} className="settings-key-row">
+                          <div className="settings-key-info">
+                            <span className="settings-key-name">
+                              {name}
+                              {savedKey === field.key && (
+                                <span className="settings-saved">
+                                  {t("common.saved")}
+                                </span>
+                              )}
+                            </span>
+                            <span className="settings-key-desc">
+                              {t(field.hint)}
+                            </span>
+                          </div>
+                          <div className="settings-key-action">
+                            {isEditing ? (
+                              <input
+                                className="input settings-key-input"
+                                autoFocus
+                                type={
+                                  field.type === "password" && !revealed
+                                    ? "password"
+                                    : "text"
                                 }
-                              }}
-                              placeholder={t(field.label)}
-                            />
-                          ) : hasValue ? (
-                            <>
-                              <button
-                                type="button"
-                                className="settings-key-masked"
-                                onClick={() => setEditingKey(field.key)}
-                                title={t("common.edit")}
-                              >
-                                {revealed ? value : maskKey(value)}
-                              </button>
-                              {field.type === "password" && (
+                                value={value}
+                                onChange={(e) =>
+                                  handleChange(field.key, e.target.value)
+                                }
+                                onBlur={() => {
+                                  handleBlur(field.key);
+                                  setEditingKey(null);
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" || e.key === "Escape") {
+                                    e.preventDefault();
+                                    e.currentTarget.blur();
+                                  }
+                                }}
+                                placeholder={t(field.label)}
+                              />
+                            ) : hasValue ? (
+                              <>
                                 <button
                                   type="button"
-                                  className="settings-key-eye"
-                                  onClick={() => toggleVisibility(field.key)}
-                                  aria-label={
-                                    revealed
-                                      ? t("common.hide")
-                                      : t("common.show")
-                                  }
+                                  className="settings-key-masked"
+                                  onClick={() => setEditingKey(field.key)}
+                                  title={t("common.edit")}
                                 >
-                                  {revealed ? (
-                                    <EyeOff size={15} />
-                                  ) : (
-                                    <Eye size={15} />
-                                  )}
+                                  {revealed ? value : maskKey(value)}
                                 </button>
-                              )}
-                            </>
-                          ) : (
-                            <button
-                              type="button"
-                              className="settings-key-add"
-                              onClick={() => setEditingKey(field.key)}
-                            >
-                              {t("common.addKey")}
-                            </button>
-                          )}
+                                {field.type === "password" && (
+                                  <button
+                                    type="button"
+                                    className="settings-key-eye"
+                                    onClick={() => toggleVisibility(field.key)}
+                                    aria-label={
+                                      revealed
+                                        ? t("common.hide")
+                                        : t("common.show")
+                                    }
+                                  >
+                                    {revealed ? (
+                                      <EyeOff size={15} />
+                                    ) : (
+                                      <Eye size={15} />
+                                    )}
+                                  </button>
+                                )}
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                className="settings-key-add"
+                                onClick={() => setEditingKey(field.key)}
+                              >
+                                {t("common.addKey")}
+                              </button>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
                 </div>
                 {section.title === "constants.sectionVoiceStt" && (
                   <MiniMaxSpeechSettings profile={profile} />
@@ -1180,10 +1175,6 @@ function ProvidersScreen({
       )}
 
       {activeTab === "auxiliary" && <AuxiliaryTasksSection visible={visible} />}
-
-      {registryOpen && (
-        <RegistryBrowserModal onClose={() => setRegistryOpen(false)} />
-      )}
     </div>
   );
 }

@@ -332,6 +332,12 @@ export const LOCAL_PROVIDER_VALUES = new Set([
 // need no API key, so no other key survives the filter.
 export const LOCAL_PROVIDER_ENV_KEYS = new Set(["CUSTOM_API_KEY"]);
 
+// Individual key rows hidden from the Providers tab while their section still
+// renders (local-only build). VOICE_TOOLS_OPENAI_KEY is the "OpenAI Voice —
+// Whisper STT/TTS" row; the Голос и STT section keeps its MiniMax speech
+// settings. Delete entries to restore rows.
+export const HIDDEN_ENV_KEYS = new Set(["VOICE_TOOLS_OPENAI_KEY"]);
+
 // Subscription / OAuth-plan providers — these authenticate through an
 // interactive browser login (`hermes auth add <id> --type oauth`) rather
 // than a static API key. The Providers screen renders a "Sign in" card
