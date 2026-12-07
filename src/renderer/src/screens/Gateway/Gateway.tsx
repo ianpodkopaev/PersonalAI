@@ -178,7 +178,13 @@ function GatewayContent({
     };
   }, [profile, remoteMode]);
 
-  const platforms = useMemo(() => catalog?.platforms ?? [], [catalog]);
+  // Local-only build: the Gateway screen offers just the API server platform;
+  // messaging platforms (Telegram, Discord, …) stay defined in the shared
+  // catalog but are filtered out of this screen.
+  const platforms = useMemo(
+    () => (catalog?.platforms ?? []).filter((p) => p.id === "api_server"),
+    [catalog],
+  );
   const filteredPlatforms = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return platforms;

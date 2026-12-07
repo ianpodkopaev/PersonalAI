@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useConnectionTargetRevision } from "../../hooks/useConnectionTargetRevision";
-import { SETTINGS_SECTIONS, PROVIDERS } from "../../constants";
+import {
+  SETTINGS_SECTIONS,
+  PROVIDERS,
+  LOCAL_PROVIDER_VALUES,
+} from "../../constants";
 import { useI18n } from "../../components/useI18n";
 import type { ProviderRequestTarget } from "../../../../shared/provider-target";
 
@@ -211,7 +215,11 @@ function RemoteProvidersView({
                   >
                     <option value="">{t("common.provider")}</option>
                     {PROVIDERS.options
-                      .filter((provider) => provider.value !== "auto")
+                      .filter(
+                        (provider) =>
+                          provider.value !== "auto" &&
+                          LOCAL_PROVIDER_VALUES.has(provider.value),
+                      )
                       .map((provider) => (
                         <option key={provider.value} value={provider.value}>
                           {t(provider.label)}

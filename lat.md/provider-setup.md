@@ -358,3 +358,11 @@ API Route CLI fallback forwards the selected profile's resolved key from its vau
 The real Setup form saves API Route credentials and the chosen custom model to its selected profile, then real config readers reopen the files without changing another profile.
 
 An isolated fixture selects the preset and enters a model ID and fake key. Actual config writers persist `custom`, the unchanged model ID, the endpoint and `API_ROUTE_API_KEY`; fresh readers recover them and reverse branding remains API Route.
+
+## Local-only provider and platform surfaces
+
+A render-time filter hides cloud providers and messaging platforms; the definitions stay in constants, so routing, tests and i18n keep working.
+
+`LOCAL_PROVIDER_VALUES` and `LOCAL_PROVIDER_ENV_KEYS` in [[src/renderer/src/constants.ts]] gate the Providers tab of [[src/renderer/src/screens/Providers/Providers.tsx#Providers]]: the LLM-keys section keeps only the `CUSTOM_API_KEY` field, the credential-pool dropdown offers the local OpenAI-compatible servers (`lmstudio`, `atomicchat`, `ollama`, `vllm`, `llamacpp`) plus `custom`, and the OAuth section renders nothing because every OAuth plan is cloud. Remote mode applies the same dropdown filter in [[src/renderer/src/screens/Providers/RemoteProviders.tsx#RemoteProviders]]. The Setup onboarding screen, the active-model picker and the auxiliary-tasks tab are untouched — they are data-driven from whatever configuration already exists, so keys set out-of-band still route.
+
+The Gateway screen keeps only the `api_server` platform: [[src/renderer/src/screens/Gateway/Gateway.tsx#Gateway]] filters the agent catalog's platform list to `id === "api_server"` before search and render, so Telegram, Discord, Slack, WhatsApp and the rest never appear. Removing the two constant sets (and the Gateway filter line) restores the full lists.

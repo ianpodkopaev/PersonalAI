@@ -313,6 +313,25 @@ export const PROVIDERS = {
   ],
 };
 
+// Local-only UI filter: the Providers tab offers local OpenAI-compatible
+// servers plus the `custom` catch-all. Cloud providers stay defined in
+// PROVIDERS.options / SETTINGS_SECTIONS (routing, tests, i18n keep working)
+// but are filtered out of the rendered surfaces. Delete these sets to restore
+// the full lists.
+export const LOCAL_PROVIDER_VALUES = new Set([
+  "lmstudio",
+  "atomicchat",
+  "ollama",
+  "vllm",
+  "llamacpp",
+  "custom",
+]);
+
+// Env-key FieldDefs the Providers tab keeps visible: the custom
+// OpenAI-compatible slot. Local servers (Ollama, LM Studio, vLLM, llama.cpp)
+// need no API key, so no other key survives the filter.
+export const LOCAL_PROVIDER_ENV_KEYS = new Set(["CUSTOM_API_KEY"]);
+
 // Subscription / OAuth-plan providers — these authenticate through an
 // interactive browser login (`hermes auth add <id> --type oauth`) rather
 // than a static API key. The Providers screen renders a "Sign in" card

@@ -124,7 +124,7 @@ it("keeps a rejected Local pool addition visible without clearing the typed key"
     await Promise.resolve();
   });
   fireEvent.change(view.container.querySelector(".settings-pool-add select")!, {
-    target: { value: "openai" },
+    target: { value: "ollama" },
   });
   const key = view.container.querySelector(
     ".settings-pool-add input[type=password]",
@@ -136,7 +136,7 @@ it("keeps a rejected Local pool addition visible without clearing the typed key"
   expect(screen.getByRole("alert").textContent).toBe("pool save refused");
   expect((key as HTMLInputElement).value).toBe("local-pool-key");
   expect(window.hermesAPI.addCredentialPoolEntry).toHaveBeenCalledWith(
-    "openai",
+    "ollama",
     "local-pool-key",
     "",
     "work",

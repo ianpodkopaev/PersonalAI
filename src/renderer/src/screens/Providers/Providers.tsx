@@ -5,6 +5,8 @@ import {
   OAUTH_PROVIDERS,
   OPENAI_COMPATIBLE_BASE_URLS,
   providerRouteForEnvKey,
+  LOCAL_PROVIDER_VALUES,
+  LOCAL_PROVIDER_ENV_KEYS,
 } from "../../constants";
 import {
   buildAuthenticatedOAuthPickerProviders,
@@ -697,6 +699,13 @@ function ProvidersScreen({
     setModelPickerOpen(false);
   }
 
+  // Local-only build: cloud OAuth plans (all of OAUTH_PROVIDERS) are hidden
+  // from the Providers tab. The modal plumbing below stays wired so this is a
+  // one-set change to revert.
+  const oauthProviders = OAUTH_PROVIDERS.filter((p) =>
+    LOCAL_PROVIDER_VALUES.has(p.id),
+  );
+
   return (
     <div className="settings-container">
       <div className="models-tabs">
@@ -785,7 +794,9 @@ function ProvidersScreen({
               <div className="settings-section">
                 <div className="settings-section-title">{t(llm.title)}</div>
                 <ProviderKeysSection
-                  items={llm.items}
+                  items={llm.items.filter((item) =>
+                    LOCAL_PROVIDER_ENV_KEYS.has(item.key),
+                  )}
                   env={env}
                   savedKey={savedKey}
                   visibleKeys={visibleKeys}
@@ -827,7 +838,11 @@ function ProvidersScreen({
                   >
                     <option value="">{t("common.provider")}</option>
                     {PROVIDERS.options
-                      .filter((p) => p.value !== "auto")
+                      .filter(
+                        (p) =>
+                          p.value !== "auto" &&
+                          LOCAL_PROVIDER_VALUES.has(p.value),
+                      )
                       .map((p) => (
                         <option key={p.value} value={p.value}>
                           {t(p.label)}
@@ -1027,33 +1042,35 @@ function ProvidersScreen({
             );
           })}
 
-          <div className="settings-section">
-            <div className="settings-section-title">
-              {t("providers.oauth.sectionTitle")}
-            </div>
-            <div className="settings-field-hint" style={{ marginBottom: 10 }}>
-              {t("providers.oauth.sectionHint")}
-            </div>
-            <div className="provider-keys-grid">
-              {OAUTH_PROVIDERS.map((p) => (
-                <div key={p.id} className="provider-key-card">
-                  <div className="provider-key-card-head">
-                    <BrandLogo provider={p.id} size={22} />
-                    <span className="provider-key-card-title">{p.name}</span>
+          {oauthProviders.length > 0 && (
+            <div className="settings-section">
+              <div className="settings-section-title">
+                {t("providers.oauth.sectionTitle")}
+              </div>
+              <div className="settings-field-hint" style={{ marginBottom: 10 }}>
+                {t("providers.oauth.sectionHint")}
+              </div>
+              <div className="provider-keys-grid">
+                {oauthProviders.map((p) => (
+                  <div key={p.id} className="provider-key-card">
+                    <div className="provider-key-card-head">
+                      <BrandLogo provider={p.id} size={22} />
+                      <span className="provider-key-card-title">{p.name}</span>
+                    </div>
+                    <div className="settings-field-hint">{t(p.desc)}</div>
+                    <button
+                      className="btn btn-secondary btn-sm oauth-signin-btn"
+                      aria-label={`${t("providers.oauth.signIn")} — ${p.name}`}
+                      onClick={() => setOauthModal(p)}
+                    >
+                      <KeyRound size={14} />
+                      {t("providers.oauth.signIn")}
+                    </button>
                   </div>
-                  <div className="settings-field-hint">{t(p.desc)}</div>
-                  <button
-                    className="btn btn-secondary btn-sm oauth-signin-btn"
-                    aria-label={`${t("providers.oauth.signIn")} — ${p.name}`}
-                    onClick={() => setOauthModal(p)}
-                  >
-                    <KeyRound size={14} />
-                    {t("providers.oauth.signIn")}
-                  </button>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {oauthModal && (
             <OAuthLoginModal
