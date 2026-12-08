@@ -47,7 +47,6 @@ import Kanban from "../Kanban/Kanban";
 import VerifyWarningBanner from "../../components/VerifyWarningBanner";
 import { useSettingsModal } from "../../components/settings/SettingsModalContext";
 import {
-  Compass,
   Settings as SettingsIcon,
   Brain,
   Workflow,
@@ -81,7 +80,8 @@ type View =
 
 const PINNED_NAV_ITEMS: { view: View; icon: LucideIcon; labelKey: string }[] = [
   { view: "botGroups", icon: Users, labelKey: "botGroups.title" },
-  { view: "discover", icon: Compass, labelKey: "navigation.discover" },
+  // "discover" (Обзор) nav tab removed in the local-only build; the view is
+  // still reachable programmatically via focusDiscover from the browse actions.
   // "agents" (Profiles) is reached from the sidebar-footer ProfileSwitcher's
   // "Manage profiles" action rather than a top-level nav item.
   { view: "kanban", icon: KanbanIcon, labelKey: "navigation.kanban" },
@@ -1156,7 +1156,6 @@ function Layout({
                 remoteMode={remoteMode}
                 visible={view === "tools"}
                 onBrowseSkills={() => focusDiscover("skills")}
-                onBrowseMcps={() => focusDiscover("mcps")}
               />
             </div>
           )}

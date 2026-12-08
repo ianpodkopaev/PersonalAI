@@ -70,9 +70,9 @@ Messaging platform availability combines credentials from `.env` with an optiona
 
 ## Toolset definitions (local-only build)
 
-The Tools screen's toolset list comes from `TOOLSET_DEFS` in [[src/main/tools.ts]]; the local-only build removed the `web` entry from it.
+The Tools screen's toolset list comes from `TOOLSET_DEFS` in [[src/main/tools.ts]]; the local-only build removed the `web` and `x_search` entries from it.
 
-The `web` ("Веб-поиск" / web search) entry was removed so no toggle row renders; the i18n keys, `setToolsetEnabled("web", …)` config round-trips, and `DEFAULT_MESSAGING_PLATFORM_TOOLSETS`'s `"web"` default stay on disk as revert paths and keep the config-layer tests green. The chat empty state's "Поискать в интернете" suggestion button was removed from `SUGGESTIONS` in [[src/renderer/src/screens/Chat/ChatEmptyState.tsx]] the same way (the `chat.suggestionSearch` i18n keys remain).
+The `web` ("Веб-поиск" / web search) and `x_search` ("Поиск в X") entries were removed so no toggle rows render; the i18n keys, `setToolsetEnabled` config round-trips, and `DEFAULT_MESSAGING_PLATFORM_TOOLSETS`'s `"web"` default stay on disk as revert paths and keep the config-layer tests green. The chat empty state's "Поискать в интернете" suggestion button was removed from `SUGGESTIONS` in [[src/renderer/src/screens/Chat/ChatEmptyState.tsx]] the same way (the `chat.suggestionSearch` i18n keys remain). The MCP tab's "Просмотр каталога" (Browse catalog) button and its `onBrowseMcps` prop were removed from [[src/renderer/src/screens/Tools/Tools.tsx]], and the "Обзор" (Discover) entry was dropped from `PINNED_NAV_ITEMS` in [[src/renderer/src/screens/Layout/Layout.tsx]] — the Discover screen itself still renders when reached via the Skills tab's browse action.
 
 ## Remote Gateway management
 

@@ -131,16 +131,16 @@ describe("setToolsetEnabled — platform_toolsets without cli subsection", () =>
   it("reads back the enabled toolset after writing (round-trip)", () => {
     writeConfig("model:\n  default: gpt-4o\nplatform_toolsets:\n");
 
-    setToolsetEnabled("x_search", true);
+    setToolsetEnabled("browser", true);
     setToolsetEnabled("file", true);
 
     // Reimport so getToolsets reads the freshly-written file (no cache pollution)
     const toolsets = getToolsets();
-    const xSearchTs = toolsets.find((t) => t.key === "x_search");
+    const browserTs = toolsets.find((t) => t.key === "browser");
     const fileTs = toolsets.find((t) => t.key === "file");
     const memTs = toolsets.find((t) => t.key === "memory");
 
-    expect(xSearchTs?.enabled).toBe(true);
+    expect(browserTs?.enabled).toBe(true);
     expect(fileTs?.enabled).toBe(true);
     expect(memTs?.enabled).toBe(false);
   });
@@ -149,14 +149,14 @@ describe("setToolsetEnabled — platform_toolsets without cli subsection", () =>
     writeConfig("model:\n  default: gpt-4o\nplatform_toolsets:\n");
 
     // Enable → should create cli section
-    setToolsetEnabled("x_search", true);
+    setToolsetEnabled("browser", true);
     let toolsets = getToolsets();
-    expect(toolsets.find((t) => t.key === "x_search")?.enabled).toBe(true);
+    expect(toolsets.find((t) => t.key === "browser")?.enabled).toBe(true);
 
     // Disable → should remove web from cli
-    setToolsetEnabled("x_search", false);
+    setToolsetEnabled("browser", false);
     toolsets = getToolsets();
-    expect(toolsets.find((t) => t.key === "x_search")?.enabled).toBe(false);
+    expect(toolsets.find((t) => t.key === "browser")?.enabled).toBe(false);
   });
 });
 
@@ -250,13 +250,13 @@ describe("setToolsetEnabled — existing cli subsection (C2a)", () => {
   it("round-trips enable after disable on an existing cli list", () => {
     writeConfig(["platform_toolsets:", "  cli:", "      - web", ""].join("\n"));
 
-    setToolsetEnabled("x_search", false);
+    setToolsetEnabled("browser", false);
     let toolsets = getToolsets();
-    expect(toolsets.find((t) => t.key === "x_search")?.enabled).toBe(false);
+    expect(toolsets.find((t) => t.key === "browser")?.enabled).toBe(false);
 
-    setToolsetEnabled("x_search", true);
+    setToolsetEnabled("browser", true);
     toolsets = getToolsets();
-    expect(toolsets.find((t) => t.key === "x_search")?.enabled).toBe(true);
+    expect(toolsets.find((t) => t.key === "browser")?.enabled).toBe(true);
   });
 });
 

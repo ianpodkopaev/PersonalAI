@@ -24,8 +24,6 @@ interface ToolsProps {
   visible?: boolean;
   // Navigate to the Discover → Skills tab (used by the embedded Skills tab).
   onBrowseSkills?: () => void;
-  // Navigate to the Discover → MCPs tab (used by the MCP "Browse catalog").
-  onBrowseMcps?: () => void;
 }
 
 type CapabilityTab = "tools" | "mcp" | "skills";
@@ -315,7 +313,6 @@ function Tools({
   remoteMode = false,
   visible = true,
   onBrowseSkills,
-  onBrowseMcps,
 }: ToolsProps): React.JSX.Element {
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<CapabilityTab>(
@@ -709,16 +706,6 @@ function Tools({
                   )}
                 </div>
                 <div className="tools-header-actions">
-                  {onBrowseMcps && (
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      onClick={onBrowseMcps}
-                    >
-                      <TinyIcon kind="install" />
-                      {t("tools.mcpBrowseCatalog")}
-                    </button>
-                  )}
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
