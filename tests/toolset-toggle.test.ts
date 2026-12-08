@@ -131,16 +131,16 @@ describe("setToolsetEnabled — platform_toolsets without cli subsection", () =>
   it("reads back the enabled toolset after writing (round-trip)", () => {
     writeConfig("model:\n  default: gpt-4o\nplatform_toolsets:\n");
 
-    setToolsetEnabled("web", true);
+    setToolsetEnabled("x_search", true);
     setToolsetEnabled("file", true);
 
     // Reimport so getToolsets reads the freshly-written file (no cache pollution)
     const toolsets = getToolsets();
-    const webTs = toolsets.find((t) => t.key === "web");
+    const xSearchTs = toolsets.find((t) => t.key === "x_search");
     const fileTs = toolsets.find((t) => t.key === "file");
     const memTs = toolsets.find((t) => t.key === "memory");
 
-    expect(webTs?.enabled).toBe(true);
+    expect(xSearchTs?.enabled).toBe(true);
     expect(fileTs?.enabled).toBe(true);
     expect(memTs?.enabled).toBe(false);
   });
@@ -149,14 +149,14 @@ describe("setToolsetEnabled — platform_toolsets without cli subsection", () =>
     writeConfig("model:\n  default: gpt-4o\nplatform_toolsets:\n");
 
     // Enable → should create cli section
-    setToolsetEnabled("web", true);
+    setToolsetEnabled("x_search", true);
     let toolsets = getToolsets();
-    expect(toolsets.find((t) => t.key === "web")?.enabled).toBe(true);
+    expect(toolsets.find((t) => t.key === "x_search")?.enabled).toBe(true);
 
     // Disable → should remove web from cli
-    setToolsetEnabled("web", false);
+    setToolsetEnabled("x_search", false);
     toolsets = getToolsets();
-    expect(toolsets.find((t) => t.key === "web")?.enabled).toBe(false);
+    expect(toolsets.find((t) => t.key === "x_search")?.enabled).toBe(false);
   });
 });
 
@@ -250,13 +250,13 @@ describe("setToolsetEnabled — existing cli subsection (C2a)", () => {
   it("round-trips enable after disable on an existing cli list", () => {
     writeConfig(["platform_toolsets:", "  cli:", "      - web", ""].join("\n"));
 
-    setToolsetEnabled("web", false);
+    setToolsetEnabled("x_search", false);
     let toolsets = getToolsets();
-    expect(toolsets.find((t) => t.key === "web")?.enabled).toBe(false);
+    expect(toolsets.find((t) => t.key === "x_search")?.enabled).toBe(false);
 
-    setToolsetEnabled("web", true);
+    setToolsetEnabled("x_search", true);
     toolsets = getToolsets();
-    expect(toolsets.find((t) => t.key === "web")?.enabled).toBe(true);
+    expect(toolsets.find((t) => t.key === "x_search")?.enabled).toBe(true);
   });
 });
 

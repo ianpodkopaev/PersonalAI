@@ -437,6 +437,11 @@ it("discards late same-ID metadata and keeps connection/profile totals on their 
       "↑40 ↓5",
     ),
   );
+  // The dedicated switch button was removed in the local-only build; the picker
+  // opens only from the collapsed sidebar's compact avatar trigger.
+  fireEvent.click(
+    await screen.findByRole("button", { name: "navigation.collapseSidebar" }),
+  );
   fireEvent.click(
     await screen.findByRole("button", { name: "agents.switchProfile" }),
   );

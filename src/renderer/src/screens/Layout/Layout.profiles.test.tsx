@@ -175,6 +175,13 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
 });
 async function openAgents(): Promise<void> {
+  // The dedicated switch button was removed in the local-only build; the picker
+  // opens only from the collapsed sidebar's compact avatar trigger. Collapse
+  // only when the sidebar is still expanded (tests may call this repeatedly).
+  const collapse = screen.queryByRole("button", {
+    name: "navigation.collapseSidebar",
+  });
+  if (collapse) fireEvent.click(collapse);
   fireEvent.click(
     await screen.findByRole("button", { name: "agents.switchProfile" }),
   );

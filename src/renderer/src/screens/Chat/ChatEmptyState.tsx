@@ -11,7 +11,6 @@ interface Suggestion {
 }
 
 const SUGGESTIONS: Suggestion[] = [
-  { i18nKey: "chat.suggestionSearch", Icon: Search },
   { i18nKey: "chat.suggestionMeeting", Icon: Bell },
   { i18nKey: "chat.suggestionEmail", Icon: Mail },
   { i18nKey: "chat.suggestionScript", Icon: Code },

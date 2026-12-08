@@ -68,6 +68,12 @@ Messaging platform availability combines credentials from `.env` with an optiona
 
 [[src/main/config.ts#setPlatformEnabled]] edits only the platform block's direct `enabled` child. It preserves unrelated YAML and the file's existing LF or CRLF line endings, and leaves the file byte-identical when the requested enabled state is already the default. This matters at application startup, where merely reading and reconciling a configured platform must not rewrite or corrupt a shared Windows `config.yaml`.
 
+## Toolset definitions (local-only build)
+
+The Tools screen's toolset list comes from `TOOLSET_DEFS` in [[src/main/tools.ts]]; the local-only build removed the `web` entry from it.
+
+The `web` ("Веб-поиск" / web search) entry was removed so no toggle row renders; the i18n keys, `setToolsetEnabled("web", …)` config round-trips, and `DEFAULT_MESSAGING_PLATFORM_TOOLSETS`'s `"web"` default stay on disk as revert paths and keep the config-layer tests green. The chat empty state's "Поискать в интернете" suggestion button was removed from `SUGGESTIONS` in [[src/renderer/src/screens/Chat/ChatEmptyState.tsx]] the same way (the `chat.suggestionSearch` i18n keys remain).
+
 ## Remote Gateway management
 
 The Remote Gateway screen controls the server's gateway and messaging platforms through authenticated, profile-scoped dashboard requests.

@@ -118,11 +118,14 @@ it("does not optimistically retarget its parent after a rejected or obsolete sid
     value: api,
   });
   Element.prototype.scrollIntoView = vi.fn();
+  // The dedicated switch button and Ctrl+P binding were removed in the
+  // local-only build; the compact avatar trigger is the picker's only entry.
   render(
     <ProfileSwitcher
       activeProfile="default"
       onSwitch={select}
       onManage={vi.fn()}
+      compact
     />,
   );
   fireEvent.click(

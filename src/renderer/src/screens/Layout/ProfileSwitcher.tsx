@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Settings, Users, Check, Search } from "../../assets/icons";
+import { Settings, Check, Search } from "../../assets/icons";
 import { useI18n } from "../../components/useI18n";
 import ProfileAvatar from "../../components/common/ProfileAvatar";
 import { useProfileEditorTarget } from "../../hooks/useProfileEditorTarget";
@@ -32,12 +32,12 @@ interface ProfileSwitcherProps {
 }
 
 /**
- * Sidebar-footer profile control, split into two affordances: the chip (avatar
- * + name) opens the current profile's edit modal, and a dedicated switch button
- * opens a command-palette-style picker to change the active profile. Collapsed,
- * the single avatar opens the picker. The picker also opens from anywhere via
- * Cmd/Ctrl+P: a fuzzy search field on top, running profiles grouped above a
- * "Stopped" section, each row showing its model in monospace and a running dot.
+ * Sidebar-footer profile control: the chip (avatar + name) opens the current
+ * profile's edit modal. The command-palette-style picker (fuzzy search field,
+ * running profiles grouped above a "Stopped" section, model in monospace and a
+ * running dot per row) is reachable only from the collapsed-sidebar avatar
+ * trigger — the dedicated switch button and the Cmd/Ctrl+P binding were
+ * removed in the local-only build.
  */
 function ProfileSwitcherScreen({
   activeProfile,
@@ -63,9 +63,6 @@ function ProfileSwitcherScreen({
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const isMac = window.electron?.process?.platform === "darwin";
-  const mod = isMac ? "⌘" : "Ctrl";
-
   const load = useCallback(() => {
     if (!live()) return;
     const generation = ++readGeneration.current;
@@ -84,24 +81,9 @@ function ProfileSwitcherScreen({
     load();
   }, [load]);
 
-  // Cmd/Ctrl+P toggles the picker from anywhere. P is unbound in the app menu,
-  // so the renderer reliably receives it; preventDefault keeps the browser
-  // print dialog from stealing it.
-  useEffect(() => {
-    function onKey(e: KeyboardEvent): void {
-      if (
-        (e.metaKey || e.ctrlKey) &&
-        !e.altKey &&
-        !e.shiftKey &&
-        (e.key === "p" || e.key === "P")
-      ) {
-        e.preventDefault();
-        setSwitchOpen((v) => !v);
-      }
-    }
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
+  // The Cmd/Ctrl+P binding that toggled this picker was removed in the
+  // local-only build; the picker now opens only from the collapsed-sidebar
+  // avatar trigger. Restore the keydown effect to bring the binding back.
 
   // Refresh + reset search/focus each time the picker opens — counts and the
   // gateway dot drift while it's closed.
@@ -239,6 +221,7 @@ function ProfileSwitcherScreen({
               ? t("agents.switchProfile")
               : t("agents.editAppearanceFor", { name: label })
           }
+          aria-label={compact ? t("agents.switchProfile") : undefined}
         >
           <ProfileAvatar
             name={activeProfile}
@@ -248,16 +231,6 @@ function ProfileSwitcherScreen({
           />
           {!compact && <span className="profile-switcher-name">{label}</span>}
         </button>
-        {!compact && (
-          <button
-            className="profile-switch-btn"
-            onClick={() => setSwitchOpen(true)}
-            title={`${t("agents.switchProfile")} (${mod}P)`}
-            aria-label={t("agents.switchProfile")}
-          >
-            <Users size={16} />
-          </button>
-        )}
       </div>
 
       {switchOpen && (
@@ -290,7 +263,6 @@ function ProfileSwitcherScreen({
                 placeholder={t("agents.switchProfile")}
                 aria-label={t("agents.switchProfile")}
               />
-              <kbd className="profile-switch-kbd">{mod}P</kbd>
             </div>
 
             <div className="profile-switch-list" ref={listRef}>

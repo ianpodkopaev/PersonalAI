@@ -17,11 +17,7 @@ const TOOLSET_DEFS: {
   labelKey: string;
   descriptionKey: string;
 }[] = [
-  {
-    key: "web",
-    labelKey: "tools.web.label",
-    descriptionKey: "tools.web.description",
-  },
+  // "web" (Веб-поиск) removed in the local-only build — no web search.
   {
     key: "x_search",
     labelKey: "tools.x_search.label",
