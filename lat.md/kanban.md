@@ -2,6 +2,8 @@
 
 The Kanban tab ([[src/renderer/src/screens/Kanban/Kanban.tsx]]) is a JIRA-style board for the hermes-agent multi-agent task queue, presented as "JIRA for AI agents": named agent profiles pick up cards, run them, and hand off through the durable `~/.hermes/kanban.db`.
 
+The local-only build removed the kanban nav tab from `PINNED_NAV_ITEMS`, its Layout pane, and the `/kanban` desktop navigation command; the screen, main-process IPC, and i18n keys stay on disk as revert paths.
+
 Local and SSH modes use the `hermes kanban` CLI through [[src/main/kanban.ts]]. Direct Remote mode uses the authenticated dashboard Kanban plugin through [[src/main/remote-kanban.ts]]. The renderer holds no domain logic; it renders board state and routes actions to the selected target.
 
 ## Remote HTTP board

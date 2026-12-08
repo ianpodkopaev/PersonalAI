@@ -3271,6 +3271,109 @@ body:has(.shell-vibrant),
   color: var(--text-primary);
 }
 
+/* VPN status button — pinned over the right end of the title-bar/tabs strip.
+   It lives in .content (position:relative) and is absolutely positioned, so
+   it overlays the bar (z 1001 → 1002) without joining the bar's scrollable
+   chip flow. no-drag opts it back out of the window drag region. */
+.vpn-control {
+  position: absolute;
+  top: 3px;
+  right: 8px;
+  z-index: 1002;
+  -webkit-app-region: no-drag;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background var(--transition),
+    color var(--transition);
+}
+.vpn-control-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.vpn-control:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+/* Connected: green shield (app success colour). */
+.vpn-control.connected {
+  color: var(--success);
+}
+.vpn-control.connected:hover {
+  color: var(--success);
+}
+
+/* VPN credentials popup — same frosted material as the other modals. */
+.vpn-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+.vpn-modal {
+  background: color-mix(in srgb, var(--bg-secondary) 97%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  width: min(380px, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 16px 48px -12px rgba(0, 0, 0, 0.5);
+}
+.vpn-modal-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.vpn-modal-error {
+  color: var(--error);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.vpn-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+.vpn-modal-actions button {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+}
+.vpn-modal-actions button:hover:not(:disabled) {
+  opacity: 0.9;
+}
+.vpn-modal-actions button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.vpn-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 /* Sidebar footer with theme switcher */
 .sidebar-footer {
   padding: 12px;

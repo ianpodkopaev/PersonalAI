@@ -1,12 +1,6 @@
 import type { DownloadProgress } from "../../../../shared/update-progress";
 import { useUpdateDownloadText } from "../../components/common/useUpdateDownloadText";
-import {
-  useState,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-} from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import Chat from "../Chat/Chat";
 import BotGroups from "../BotGroups/BotGroups";
 import {
@@ -27,6 +21,7 @@ import {
   createdSessionIds as deriveCreatedSessionIds,
 } from "./chatRuns";
 import { ActiveSessionsBar } from "./ActiveSessionsBar";
+import { VpnControl } from "./VpnControl";
 import { StatusBar } from "./StatusBar";
 import { useRemoteOnlyMode } from "./useRemoteOnlyMode";
 import type { SessionUsage } from "./sessionUsage";
@@ -43,7 +38,6 @@ import Gateway from "../Gateway/Gateway";
 import Providers from "../Providers/Providers";
 import RemoteProviders from "../Providers/RemoteProviders";
 import Schedules from "../Schedules/Schedules";
-import Kanban from "../Kanban/Kanban";
 import VerifyWarningBanner from "../../components/VerifyWarningBanner";
 import { useSettingsModal } from "../../components/settings/SettingsModalContext";
 import {
@@ -53,7 +47,6 @@ import {
   Signal,
   KeyRound,
   Timer,
-  Kanban as KanbanIcon,
   Download,
   PanelLeftClose,
   PanelLeftOpen,
@@ -75,7 +68,6 @@ type View =
   | "memory"
   | "tools"
   | "schedules"
-  | "kanban"
   | "gateway";
 
 const PINNED_NAV_ITEMS: { view: View; icon: LucideIcon; labelKey: string }[] = [
@@ -84,7 +76,8 @@ const PINNED_NAV_ITEMS: { view: View; icon: LucideIcon; labelKey: string }[] = [
   // still reachable programmatically via focusDiscover from the browse actions.
   // "agents" (Profiles) is reached from the sidebar-footer ProfileSwitcher's
   // "Manage profiles" action rather than a top-level nav item.
-  { view: "kanban", icon: KanbanIcon, labelKey: "navigation.kanban" },
+  // "kanban" nav tab removed in the local-only build; the Kanban screen,
+  // IPC and i18n keys stay on disk as a revert path.
   // "skills" lives under the Discover tab (installed + community), so it's no
   // longer a top-level nav item.
   { view: "schedules", icon: Timer, labelKey: "navigation.schedules" },
@@ -994,6 +987,9 @@ function Layout({
         </aside>
 
         <main className="content">
+          {/* VPN status button: absolutely positioned over the right end of the
+            title-bar strip (z 1002 > the bar's 1001); no flow impact. */}
+          <VpnControl />
           {/* Doubles as the window drag strip — keep it first so it owns the top
             band; the warning banner (if any) sits just below it. */}
           <ActiveSessionsBar
@@ -1171,17 +1167,6 @@ function Layout({
                 ])}
                 connectionId={connectionId}
                 profile={activeProfile}
-              />
-            </div>
-          )}
-
-          {visitedViews.has("kanban") && (
-            <div style={paneStyle("kanban")}>
-              <Kanban
-                key={connectionId}
-                profile={activeProfile}
-                visible={view === "kanban"}
-                remoteMode={remoteMode}
               />
             </div>
           )}

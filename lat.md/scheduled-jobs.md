@@ -4,6 +4,12 @@ The Schedules screen presents Hermes cron jobs consistently across local files, 
 
 Jobs explicitly marked `completed` keep that terminal state even though Hermes also disables them. Other disabled jobs are normalized as paused by [[src/main/cronjobs.ts#listCronJobs]]. Named-profile SSH lists use [[src/main/cronjobs.ts#parseCronListOutput]] and mark completed jobs disabled too, so active-only lists exclude terminal jobs across transports.
 
+## Local-only build
+
+The create-task form no longer offers a delivery-target picker; new jobs always deliver locally.
+
+The local-only build removed the "Доставка в" (Deliver To) field, its `DELIVER_TARGETS` list, and the `newDeliver` state from [[src/renderer/src/screens/Schedules/Schedules.tsx]]; `handleCreate` now passes `undefined` as the deliver argument. [[src/main/cronjobs.ts#createCronJob]] keeps its existing default behavior: remote mode sends `deliver: "local"`, local and SSH modes omit `--deliver`. The `schedules.deliverTo` / `deliverHint` i18n keys stay on disk as revert paths, and the job-card "Доставлено в" meta line still renders for pre-existing jobs with non-local delivery.
+
 ## Remote dashboard requests
 
 Direct remote schedules use the shared OAuth or token boundary and the selected profile. Legacy gateway fallback keeps the original connection and credentials, with named profiles routed through the gateway profile prefix.

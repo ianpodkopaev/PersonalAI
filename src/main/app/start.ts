@@ -10,6 +10,8 @@ import { beginDashboardShutdown, stopAllDashboards } from "../dashboard";
 import { cleanupTempMediaFiles } from "../media";
 import { closeDbConnection } from "../db";
 import { beginSshTunnelShutdown, stopSshTunnel } from "../ssh-tunnel";
+import { disconnectVpn, setVpnStateListener } from "../vpn";
+import { VPN_STATE_CHANNEL } from "../../shared/vpn";
 import {
   hardenAttachedWebContents,
   hardenWebviewPreferences,
@@ -50,6 +52,12 @@ export function startMainProcess(): void {
     notifyModelLibraryChanged,
     notifyCustomProvidersChanged,
     openExternalUrl,
+  });
+
+  // Push VPN state (button colour) to the renderer whenever openconnect
+  // spawns, exits, or fails to spawn.
+  setVpnStateListener((status) => {
+    mainWindow?.webContents.send(VPN_STATE_CHANNEL, status);
   });
 
   setupUpdater({ getMainWindow: () => mainWindow });
@@ -136,6 +144,9 @@ export function startMainProcess(): void {
         // orphaned (reparented to PID 1) and keeps holding its local port, so each
         // relaunch leaks another tunnel and the port drifts (18642 → 61799 → …).
         stopSshTunnel();
+        // Same orphan-prevention for the VPN: a detached openconnect would
+        // survive quit and keep the tunnel up.
+        disconnectVpn();
         closeDbConnection();
       }
     },

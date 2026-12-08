@@ -14,25 +14,6 @@ import { CronRunHistory } from "./CronRunHistory";
 import { useI18n } from "../../components/useI18n";
 import { OrbLoader } from "../../components/OrbLoader";
 
-const DELIVER_TARGETS = [
-  { value: "local", label: "Local" },
-  { value: "origin", label: "Origin" },
-  { value: "telegram", label: "Telegram" },
-  { value: "discord", label: "Discord" },
-  { value: "slack", label: "Slack" },
-  { value: "whatsapp", label: "WhatsApp" },
-  { value: "signal", label: "Signal" },
-  { value: "matrix", label: "Matrix" },
-  { value: "mattermost", label: "Mattermost" },
-  { value: "email", label: "Email" },
-  { value: "webhook", label: "Webhook" },
-  { value: "sms", label: "SMS" },
-  { value: "homeassistant", label: "Home Assistant" },
-  { value: "dingtalk", label: "DingTalk" },
-  { value: "feishu", label: "Feishu" },
-  { value: "wecom", label: "WeCom" },
-];
-
 interface CronJob {
   id: string;
   name: string;
@@ -73,7 +54,6 @@ function Schedules({
   // Create form state
   const [newName, setNewName] = useState("");
   const [newPrompt, setNewPrompt] = useState("");
-  const [newDeliver, setNewDeliver] = useState("local");
 
   // Schedule builder state
   const [frequency, setFrequency] = useState<FrequencyType>("daily");
@@ -118,7 +98,6 @@ function Schedules({
   function resetForm(): void {
     setNewName("");
     setNewPrompt("");
-    setNewDeliver("local");
     setFrequency("daily");
     setMinutesInterval("30");
     setHourlyInterval("1");
@@ -168,7 +147,8 @@ function Schedules({
         buildSchedule(),
         newPrompt.trim() || undefined,
         newName.trim() || undefined,
-        newDeliver !== "local" ? newDeliver : undefined,
+        // Local-only build: delivery target is always the default (local).
+        undefined,
         profile,
       );
       if (result.success) {
@@ -437,25 +417,6 @@ function Schedules({
                   onChange={(e) => setNewPrompt(e.target.value)}
                   rows={3}
                 />
-              </div>
-              <div className="schedules-field">
-                <label className="schedules-field-label">
-                  {t("schedules.deliverTo")}
-                </label>
-                <select
-                  className="input"
-                  value={newDeliver}
-                  onChange={(e) => setNewDeliver(e.target.value)}
-                >
-                  {DELIVER_TARGETS.map((t) => (
-                    <option key={t.value} value={t.value}>
-                      {t.label}
-                    </option>
-                  ))}
-                </select>
-                <div className="schedules-field-hint">
-                  {t("schedules.deliverHint")}
-                </div>
               </div>
             </div>
             <div className="schedules-modal-footer">

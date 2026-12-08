@@ -14,6 +14,11 @@ import { contextBridge, ipcRenderer, webUtils } from "electron";
 import type { AppLocale } from "../shared/i18n/types";
 import type { BotGroupAPI } from "../shared/bot-groups";
 import type { Attachment } from "../shared/attachments";
+import {
+  VPN_STATE_CHANNEL,
+  type VpnCredentials,
+  type VpnStatus,
+} from "../shared/vpn";
 import type {
   RemoteGatewayAction,
   RemoteGatewayActionResult,
@@ -473,6 +478,23 @@ const hermesAPI = {
     ipcRenderer.on("connection-config-changed", handler);
     return () =>
       ipcRenderer.removeListener("connection-config-changed", handler);
+  },
+
+  // VPN (AnyConnect + 2FA)
+  vpnConnect: (credentials: VpnCredentials): Promise<VpnStatus> =>
+    ipcRenderer.invoke("vpn-connect", credentials),
+
+  vpnDisconnect: (): Promise<VpnStatus> => ipcRenderer.invoke("vpn-disconnect"),
+
+  vpnStatus: (): Promise<VpnStatus> => ipcRenderer.invoke("vpn-status"),
+
+  onVpnStateChanged: (callback: (status: VpnStatus) => void): (() => void) => {
+    const handler = (
+      _event: Electron.IpcRendererEvent,
+      status: unknown,
+    ): void => callback(status as VpnStatus);
+    ipcRenderer.on(VPN_STATE_CHANNEL, handler);
+    return () => ipcRenderer.removeListener(VPN_STATE_CHANNEL, handler);
   },
 
   setSshConfig: (

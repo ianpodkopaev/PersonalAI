@@ -41,3 +41,15 @@ release/
 /*.bat
 /*.ps1
 .mcp.json
+
+# Python (services/rag)
+__pycache__/
+*.egg-info/
+
+# Hermes RAG build output
+services/rag/dist/
+services/rag/build/
+
+# lat.md runtime state (semantic-search DB and locks)
+lat.md/.cache/search.db
+lat.md/.cache/*.lock

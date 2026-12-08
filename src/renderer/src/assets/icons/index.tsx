@@ -56,6 +56,7 @@ export { Minimize2 as CompressionIcon } from "lucide-react";
 export { FileText as TitleIcon } from "lucide-react";
 export { Filter as TriageIcon } from "lucide-react";
 export { Shield as ApprovalIcon } from "lucide-react";
+export { Shield } from "lucide-react";
 export { Folder as CuratorIcon } from "lucide-react";
 export { User as ProfileIcon } from "lucide-react";
 export { MoreHorizontal } from "lucide-react";

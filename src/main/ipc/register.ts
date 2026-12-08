@@ -39,6 +39,12 @@ import type { SessionLocation } from "../../shared/session-location";
 import type { AppLocale } from "../../shared/i18n/types";
 import { t } from "../../shared/i18n";
 import { normalizeModelEndpointUrl } from "../../shared/model-endpoint";
+import {
+  connectVpn,
+  disconnectVpn,
+  getVpnStatus,
+  parseVpnCredentials,
+} from "../vpn";
 import type {
   DesktopSessionContinuationItem,
   DesktopSessionLocalError,
@@ -939,8 +945,7 @@ export function registerIpcHandlers(context: IpcContext): void {
       if (conn.mode === "remote") {
         return {
           success: false,
-          error:
-            `Update ${t("common.appName", getAppLocale())} on its remote host, then reconnect the desktop.`,
+          error: `Update ${t("common.appName", getAppLocale())} on its remote host, then reconnect the desktop.`,
         };
       }
       if (conn.mode === "ssh" && conn.ssh) {
@@ -2194,7 +2199,11 @@ export function registerIpcHandlers(context: IpcContext): void {
     if (process.platform === "linux") {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- clipboard API type varies by Electron version
       const clp = clipboard as any;
-      try { clp.setText(plain, "utf8_string"); } catch { clipboard.writeText(plain); }
+      try {
+        clp.setText(plain, "utf8_string");
+      } catch {
+        clipboard.writeText(plain);
+      }
     } else {
       clipboard.writeText(plain);
     }
@@ -4057,4 +4066,24 @@ export function registerIpcHandlers(context: IpcContext): void {
       return sshReadLogs(conn.ssh, logFile, lines);
     return readLogs(logFile, lines);
   });
+
+  // VPN (AnyConnect + 2FA via sudo openconnect)
+  ipcMain.handle("vpn-connect", async (_event, credentials: unknown) => {
+    try {
+      return await connectVpn(
+        parseVpnCredentials(credentials),
+        context.getMainWindow,
+      );
+    } catch (err) {
+      return {
+        connected: false,
+        error: err instanceof Error ? err.message : String(err),
+      };
+    }
+  });
+  ipcMain.handle("vpn-disconnect", () => {
+    disconnectVpn();
+    return getVpnStatus();
+  });
+  ipcMain.handle("vpn-status", () => getVpnStatus());
 }

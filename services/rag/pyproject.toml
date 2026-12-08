@@ -1,0 +1,21 @@
+[project]
+name = "hermes-rag"
+version = "0.1.0"
+description = "Local RAG index service for Hermes Agent: Ollama embeddings + SQLite chunk store, exposed as an MCP server."
+requires-python = ">=3.11"
+# mcp pins the protocol client/server pair hermes-agent 2.3.0 speaks; numpy keeps
+# brute-force cosine search fast enough for folder-sized corpora.
+dependencies = [
+  "mcp==2.3.0",
+  "numpy>=1.26",
+]
+
+[project.scripts]
+hermes-rag = "hermes_rag.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["hermes_rag*"]

@@ -16,6 +16,7 @@ This directory defines the high-level concepts, business logic, and architecture
 - [[rtl-chat]] — per-block message direction, LTR code isolation, and Persian locale registration with English fallback.
 - [[loading-indicators]] — the thinking-orbs dotted-orb loaders behind every loading state, and the OrbLoader wrapper that pins dark/light from the Hermes theme registry instead of the library's auto-detection.
 - [[window-chrome]] — the browser-style title bar where open-conversation tabs sit on top of the window drag region, clickable while empty space still drags.
+- [[vpn]] — the VPN status button in the tab strip's right corner: grey/green shield, credentials popup, and a detached `sudo openconnect` process group killed on disconnect and on quit.
 - [[desktop-updates]] — GitHub release checks, startup upgrade button behavior, and the Settings auto-upgrade preference.
 - [[desktop-security]] — verified Unix bootstrap execution and safe rendering of runtime provider names.
 - [[agent-capabilities]] — capability-based compatibility between the independent desktop and system-installed Hermes Agent, including bounded runtime evidence and update gating.
@@ -24,6 +25,7 @@ This directory defines the high-level concepts, business logic, and architecture
 - [[session-title-generation]] — Unicode-safe automatic titles for untitled local sessions.
 - [[sidebar-navigation]] — the recent-sessions list under the Chat nav item, capped at five with a "Show more" button that opens the full session list in a modal.
 - [[context-folder]] — the per-session linked working folder, persisted in a desktop-owned state.db table so a re-opened conversation restores its folder.
+- [[rag-pipeline]] — the standalone local RAG service: content-hashed chunk index, Ollama embeddings, and the two MCP tools the agent calls over loopback.
 - [[main-process]] — the Electron main-process entrypoint, app lifecycle modules, and centralized IPC registry.
 - [[remote-dashboard-oauth]] — direct Remote dashboard browser authentication, main-process cookie isolation, and single-use WebSocket ticket handling.
 - [[onboarding]] — the shared cinematic first-run chrome (OnboardHero): aurora backdrop, БелВЭБ wordmark with the big-centre → fly-up intro, and the Welcome / Install redesign built on it.

@@ -13,6 +13,7 @@ import type { ProviderRequestTarget } from "../shared/provider-target";
 import type { AppLocale } from "../shared/i18n/types";
 import type { BotGroupAPI } from "../shared/bot-groups";
 import type { Attachment } from "../shared/attachments";
+import type { VpnCredentials, VpnStatus } from "../shared/vpn";
 import type {
   RemoteGatewayAction,
   RemoteGatewayActionResult,
@@ -450,6 +451,10 @@ interface HermesAPI {
   onConnectionConfigChanged: (
     callback: (config: PublicConnectionConfig) => void,
   ) => () => void;
+  vpnConnect: (credentials: VpnCredentials) => Promise<VpnStatus>;
+  vpnDisconnect: () => Promise<VpnStatus>;
+  vpnStatus: () => Promise<VpnStatus>;
+  onVpnStateChanged: (callback: (status: VpnStatus) => void) => () => void;
   setSshConfig: (
     host: string,
     port: number,

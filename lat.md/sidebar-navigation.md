@@ -2,7 +2,7 @@
 
 The sidebar starts with New Chat, keeps app destinations pinned, then gives conversations and projects their own scroll area.
 
-[[src/renderer/src/screens/Layout/Layout.tsx#Layout]] renders a New Chat action before Bot Groups, Kanban, and Schedules from `PINNED_NAV_ITEMS` (the "Обзор"/Discover nav tab was removed in the local-only build; the Discover screen is still reachable via the Skills tab's browse action), then renders [[src/renderer/src/screens/Layout/SidebarRecentSessions.tsx]] inside a flexible `.sidebar-chat-section`. New Chat is active when the visible Chat view has no session id yet. The standalone `sessions` view is still absent from the `View` union; the full list opens from the Cmd/Ctrl+K menu action.
+[[src/renderer/src/screens/Layout/Layout.tsx#Layout]] renders a New Chat action before Bot Groups and Schedules from `PINNED_NAV_ITEMS` (the "Обзор"/Discover nav tab was removed in the local-only build; the Discover screen is still reachable via the Skills tab's browse action, and the kanban nav tab was removed too — the screen and IPC stay on disk as revert paths), then renders [[src/renderer/src/screens/Layout/SidebarRecentSessions.tsx]] inside a flexible `.sidebar-chat-section`. New Chat is active when the visible Chat view has no session id yet. The standalone `sessions` view is still absent from the `View` union; the full list opens from the Cmd/Ctrl+K menu action.
 
 Layout passes the selected connection ID and profile into both session surfaces. Cache reads, sync, pagination, search, rename, and deletion therefore remain on that machine/profile instead of consulting a later global selection; see [[connections#Session locations]].
 

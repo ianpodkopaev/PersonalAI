@@ -68,7 +68,7 @@ export const DESKTOP_SLASH_COMMANDS: SlashCommandDefinition[] = [
       ["discover", "Open Discover page"],
       ["providers", "Open Providers page"],
       ["schedules", "Open Schedules page"],
-      ["kanban", "Open Kanban board"],
+      // "kanban" nav removed in the local-only build (screen + IPC stay on disk)
       ["gateway", "Open Gateway status page"],
     ] as const
   ).map(

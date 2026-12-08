@@ -57,6 +57,16 @@ mac:
   hardenedRuntime: true
   gatekeeperAssess: false
   notarize: true
+# Mac App Store target (npm run build:mas). MAS requires App Sandbox, so it
+# uses its own entitlements file. The signing identity ("Apple Distribution" /
+# "3rd Party Mac Developer Application") and a "Mac App Store" provisioning
+# profile must exist on the building Mac; only macOS can produce the signed
+# .pkg. Notarization is disabled here because App Store review replaces it.
+mas:
+  entitlements: build/entitlements.mas.plist
+  entitlementsInherit: build/entitlements.mas.plist
+  # App Store Connect requires a numeric CFBundleVersion; bump per upload.
+  bundleVersion: 1
 dmg:
   artifactName: ${name}-${version}-${arch}.${ext}
 linux:

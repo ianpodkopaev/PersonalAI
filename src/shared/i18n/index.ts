@@ -35,6 +35,7 @@ import installEn from "./locales/en/install";
 import constantsEn from "./locales/en/constants";
 import kanbanEn from "./locales/en/kanban";
 import diagnoseEn from "./locales/en/diagnose";
+import vpnEn from "./locales/en/vpn";
 import commonHe from "./locales/he/common";
 import navigationHe from "./locales/he/navigation";
 import discoverHe from "./locales/he/discover";
@@ -283,6 +284,7 @@ import installRu from "./locales/ru/install";
 import constantsRu from "./locales/ru/constants";
 import kanbanRu from "./locales/ru/kanban";
 import diagnoseRu from "./locales/ru/diagnose";
+import vpnRu from "./locales/ru/vpn";
 
 export const resources = {
   fa: {
@@ -316,6 +318,7 @@ export const resources = {
       constants: constantsEn,
       kanban: kanbanEn,
       diagnose: diagnoseEn,
+      vpn: vpnEn,
     },
   },
   he: {
@@ -613,6 +616,7 @@ export const resources = {
       constants: constantsRu,
       kanban: kanbanRu,
       diagnose: diagnoseRu,
+      vpn: vpnRu,
     },
   },
 } satisfies Resource;

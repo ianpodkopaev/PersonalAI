@@ -154,6 +154,14 @@ Signing verification consumes the complete identity list before deciding success
 
 `scripts/import-macos-certificate.sh` retains failure propagation from the identity command and requires a matching identity. [[tests/macos-signing.test.ts]] exercises short output and a list exceeding pipe capacity, alongside password separation and credential cleanup.
 
+### Mac App Store build
+
+The Mac App Store is a separate Electron Builder target from the notarized DMG/ZIP channel, selected with `npm run build:mas` (`electron-builder --mac mas`).
+
+MAS requires App Sandbox, so the target uses its own entitlements file, `build/entitlements.mas.plist` (app-sandbox, JIT, network client/server, camera, audio-input, user-selected file access), wired through the top-level `mas:` section of `electron-builder.yml`; notarization is disabled for the target because App Store review replaces it. Signing needs an "Apple Distribution" / "3rd Party Mac Developer Application" identity plus a "3rd Party Mac Developer Installer" certificate for the .pkg, all available only on macOS — Linux cannot produce a signed MAS artifact. [[tests/packaging-identity.test.ts]] validates the configuration against the installed builder schema.
+
+Known MAS review risks for this app: it downloads and installs the Hermes Agent at first run (guideline 2.5.2 restricts downloading executable code), and `electron-updater`/GitHub releases cannot deliver updates to MAS installs (App Store updates only).
+
 ### Native module packaging
 
 Stable and beta macOS builds verify the exact architecture-specific `better-sqlite3` prebuild that the packaged runtime loads.

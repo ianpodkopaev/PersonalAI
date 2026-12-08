@@ -26,6 +26,8 @@ The Fast Mode status badge keeps its Zap glyph optically centered without allowi
 
 In `src/renderer/src/assets/main.css`, `.chat-fast-popover-icon` owns flex centering while the description typography selector targets only the popover's direct child `span`. [[tests/chat-fast-popover-css.test.ts]] protects that cascade boundary.
 
+The local-only build removed the fast-mode button and popover JSX from `Chat.tsx`; the CSS rules and tests stay on disk as revert paths. The `/fast` chat command still works — it persists the `agent.service_tier` config through [[src/renderer/src/screens/Chat/hooks/useFastMode.ts]], which has no UI requirement.
+
 ## Bottom status strip
 
 A native system strip pinned full-width beneath the sidebar+content row surfaces live state that was otherwise hidden: gateway/connection, active model, and skill count, plus real keyboard hints.
@@ -48,7 +50,7 @@ The bar always renders so it is always a drag area, but chips stay hidden only w
 
 Chips show when more than one run is open, any run is loading, or any run has a session id/title (`showChips` in [[src/renderer/src/screens/Layout/ActiveSessionsBar.tsx#ActiveSessionsBar]]). A loading chip renders a thinking-orbs [[loading-indicators|OrbLoader]] (`composing`, size 20) in place of its profile avatar — the orb's canvas is transparent and theme-aware, so `.active-session-chip-orb` drops the colour-filled avatar circle rather than painting the profile colour behind it. When chips show, a browser-style new-tab **"+"** button (`.active-session-new`, `no-drag`) trails them and calls `onNew` → `handleNewChat` in [[src/renderer/src/screens/Layout/Layout.tsx]] to open a fresh conversation.
 
-Because the bar doubles as the drag strip, [[src/renderer/src/screens/Layout/Layout.tsx]] renders it as the first child of `.content`; the verify-warning banner (when shown) sits just below it, clear of the drag layer.
+Because the bar doubles as the drag strip, [[src/renderer/src/screens/Layout/Layout.tsx]] renders it as the first *flow* child of `.content` (the [[vpn|VPN button]] is its absolutely-positioned sibling pinned over the strip's right corner, z 1002 — no flow impact); the verify-warning banner (when shown) sits just below it, clear of the drag layer.
 
 ## Follow-us modal
 
