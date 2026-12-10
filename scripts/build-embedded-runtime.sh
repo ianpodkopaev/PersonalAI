@@ -108,7 +108,7 @@ warn() { echo "warning: $*" >&2; }
 
 # copy_macho_closure <binary> <destdir>
 # Copies a Mach-O executable plus every non-system dylib it transitively
-# needs into <destdir>/lib, rewriting load commands to @loader_path/../lib/…
+# needs into <destdir>/lib, rewriting load commands to @loader_path/../lib/...
 # and re-signing ad-hoc, so the tree runs on a Mac without Homebrew.
 # System dylibs (/usr/lib, /System/Library) are left as absolute references —
 # they resolve from the dyld shared cache on any Mac.
@@ -161,7 +161,7 @@ EOF
 # Rewrites every /opt/homebrew reference inside an extracted-bottle tree so
 # the private prefix is self-consistent and the autotools build links and runs
 # against it without a real Homebrew install:
-#   - Mach-O load commands: every /opt/homebrew ref becomes <prefix>/lib/…
+#   - Mach-O load commands: every /opt/homebrew ref becomes <prefix>/lib/...
 #     (install_name_tool -change), and each dylib's own install name
 #     (LC_ID_DYLIB) is re-pointed with -id so anything linking against it
 #     records the prefix path.
@@ -202,7 +202,7 @@ brew_platform_key() {
 # bottle_closure_complete <prefix>
 # True when the extracted bottle tree carries the whole openconnect build
 # toolchain. Homebrew stopped publishing arm64_sonoma bottles for several
-# modern formulae (gnutls, automake, pkgconf, p11-kit, ffmpeg, …), so a
+# modern formulae (gnutls, automake, pkgconf, p11-kit, ffmpeg, ...), so a
 # staged sonoma set can be incomplete — the builder must notice and fall
 # back to brew instead of failing mid-configure.
 bottle_closure_complete() {
@@ -336,17 +336,24 @@ CPYTHON_TGZ="$(ls "$ROOT/macbuild"/cpython-"$PYTHON_VERSION".*-aarch64-apple-dar
 if [[ -n "$CPYTHON_TGZ" ]]; then
   echo "==> Unpacking pre-shipped CPython: $(basename "$CPYTHON_TGZ")"
   mkdir -p "$BUNDLE/python"
-  tar xzf "$CPYTHON_TGZ" -C "$BUNDLE/python"
+  # Some pre-shipped CPython archives trigger harmless metadata-restore errors
+  # on macOS tar (e.g. "Can't restore time"). Ignore tar's exit status and
+  # rely on the explicit python-binary check below.
+  COPYFILE_DISABLE=1 tar -xzmf "$CPYTHON_TGZ" -C "$BUNDLE/python" || \
+    warn "tar reported errors extracting CPython; continuing if python binary exists"
 else
-  echo "==> Installing managed CPython $PYTHON_VERSION (uv)…"
+  echo "==> Installing managed CPython $PYTHON_VERSION (uv)..."
   uv python install "$PYTHON_VERSION"
 fi
 
 PY_BIN=""
-for cand in "$BUNDLE"/python/cpython-"$PYTHON_VERSION"*/bin/python3.11; do
+for cand in \
+  "$BUNDLE"/python/cpython-"$PYTHON_VERSION"*/bin/python3.11 \
+  "$BUNDLE"/python/python/bin/python3.11 \
+  "$BUNDLE"/python/bin/python3.11; do
   if [[ -x "$cand" ]]; then PY_BIN="$cand"; break; fi
 done
-[[ -n "$PY_BIN" ]] || fail "uv did not place CPython $PYTHON_VERSION under $UV_PYTHON_INSTALL_DIR"
+[[ -n "$PY_BIN" ]] || fail "Could not locate CPython $PYTHON_VERSION under $UV_PYTHON_INSTALL_DIR (expected cpython-*/bin/python3.11 or python/bin/python3.11)"
 PYVER="$("$PY_BIN" --version 2>&1 | awk '{print $2}')"
 echo "    $($PY_BIN --version) -> $PY_BIN"
 
@@ -357,7 +364,7 @@ echo "    $($PY_BIN --version) -> $PY_BIN"
 # A pre-shipped git clone keeps .git so `hermes update` (git pull) keeps
 # working; GitHub branch archives carry no .git — the bundle then ships
 # whatever tree the archive holds, so keep it in sync with the pin.
-echo "==> Resolving hermes-agent source (pinned commit ${PINNED_COMMIT:0:12})…"
+echo "==> Resolving hermes-agent source (pinned commit ${PINNED_COMMIT:0:12})..."
 AGENT_TMP="$(mktemp -d)"
 AGENT_SRC_DIR=""
 AGENT_CANDIDATES=()
@@ -382,14 +389,14 @@ if [[ -n "$AGENT_SRC_DIR" ]]; then
     warn "pre-shipped hermes-agent has no .git — 'hermes update' (git pull) won't work inside the bundle; runtime updates ship via app updates instead"
   fi
 else
-  echo "==> Cloning hermes-agent…"
+  echo "==> Cloning hermes-agent..."
   git clone https://github.com/NousResearch/hermes-agent.git "$BUNDLE/hermes-agent"
   git -C "$BUNDLE/hermes-agent" checkout --detach "$PINNED_COMMIT"
 fi
 rm -rf "$AGENT_TMP"
 
 # ── 3. Hermes-managed Node (same major install.sh requires) ───────────────
-echo "==> Resolving managed Node $NODE_VERSION…"
+echo "==> Resolving managed Node $NODE_VERSION..."
 case "$(uname -m)" in
   x86_64) NODE_ARCH="x64" ;;
   arm64|aarch64) NODE_ARCH="arm64" ;;
@@ -436,11 +443,11 @@ fi
 # ── 4. Python venv + dependencies (mirrors install.sh tiers) ──────────────
 VENV="$BUNDLE/hermes-agent/venv"
 WHEELS_DIR="$ROOT/macbuild/wheels"
-echo "==> Creating venv and installing Python dependencies…"
+echo "==> Creating venv and installing Python dependencies..."
 (cd "$BUNDLE/hermes-agent" && uv venv venv --python "$PY_BIN")
 PY_OK=0
 if compgen -G "$WHEELS_DIR/*.whl" >/dev/null 2>&1; then
-  echo "==> Installing Python dependencies from pre-shipped wheels (offline)…"
+  echo "==> Installing Python dependencies from pre-shipped wheels (offline)..."
   if (cd "$BUNDLE/hermes-agent" && uv pip install --python "$VENV/bin/python" \
       --no-index --find-links "$WHEELS_DIR" -e '.[all]' >/dev/null 2>&1); then
     echo "    offline tier: $(ls "$WHEELS_DIR"/*.whl 2>/dev/null | wc -l | tr -d ' ') wheels from macbuild/wheels"
@@ -468,11 +475,11 @@ fi
 if [[ -d "$ROOT/macbuild/npm/node-modules" ]]; then
   # Pre-shipped runtime deps (js-yaml, semver + playwright packages): pure
   # JS, platform-independent, so no npm registry access at build time.
-  echo "==> Using pre-shipped node_modules (macbuild/npm)…"
+  echo "==> Using pre-shipped node_modules (macbuild/npm)..."
   rm -rf "$BUNDLE/hermes-agent/node_modules"
   cp -R "$ROOT/macbuild/npm/node-modules" "$BUNDLE/hermes-agent/node_modules"
 elif [[ -f "$BUNDLE/hermes-agent/package.json" ]]; then
-  echo "==> Installing Node dependencies…"
+  echo "==> Installing Node dependencies..."
   if (cd "$BUNDLE/hermes-agent" && PATH="$BUNDLE/node/bin:$PATH" npm install --silent --no-audit --no-fund); then
     # npm rewrites package-lock.json non-deterministically; keep the tracked
     # tree clean so `hermes update` (git pull) never conflicts.
@@ -487,10 +494,10 @@ fi
 # dependency set, so the TestFlight app never needs uvx/network resolution.
 BELCAL_DIR="$BUNDLE/belcal"
 if [[ -f "$BELMCP_SRC/belcal_mcp.py" && -f "$BELMCP_SRC/mail_mcp.py" ]]; then
-  echo "==> Vendoring belcal/belmail MCP servers from $BELMCP_SRC…"
+  echo "==> Vendoring belcal/belmail MCP servers from $BELMCP_SRC..."
   mkdir -p "$BELCAL_DIR"
   cp "$BELMCP_SRC/belcal_mcp.py" "$BELMCP_SRC/mail_mcp.py" "$BELCAL_DIR/"
-  echo "    Building belcal venv (mcp==1.30.0, exchangelib==5.6.0, urllib3>=2)…"
+  echo "    Building belcal venv (mcp==1.30.0, exchangelib==5.6.0, urllib3>=2)..."
   BELCAL_OK=0
   WHEELS_BELCAL="$ROOT/macbuild/wheels-belcal"
   if uv venv "$BELCAL_DIR/venv" --python "$PY_BIN" >/dev/null 2>&1; then
@@ -517,7 +524,7 @@ fi
 # ── 7. Ollama server binaries (pinned darwin release, sha256-verified) ─────
 OLLAMA_DIR="$BUNDLE/ollama"
 if [[ "${EMBED_SKIP_OLLAMA:-0}" != "1" ]]; then
-  echo "==> Resolving Ollama $OLLAMA_VERSION darwin tarball…"
+  echo "==> Resolving Ollama $OLLAMA_VERSION darwin tarball..."
   OLLAMA_TMP="$(mktemp -d)"
   OLLAMA_TGZ=""
   # Pre-shipped tarball first (sha256-checked against the same pin), then the
@@ -586,7 +593,7 @@ if [[ -x "$BUNDLE/ollama/ollama" && "${EMBED_SKIP_MODEL:-0}" != "1" ]]; then
   else
     # 1) Pre-shipped store: copy in (APFS clonefile when possible) + verify.
     if [[ -d "$MODEL_STORE_PRE" ]] && { [[ -d "$MODEL_STORE_PRE/manifests" ]] || [[ -d "$MODEL_STORE_PRE/manifests-v2" ]]; }; then
-      echo "==> Copying pre-shipped model store from $MODEL_STORE_PRE…"
+      echo "==> Copying pre-shipped model store from $MODEL_STORE_PRE..."
       rm -rf "$OLLAMA_MODELS_DIR"
       mkdir -p "$OLLAMA_MODELS_DIR"
       if ! cp -c -R "$MODEL_STORE_PRE/." "$OLLAMA_MODELS_DIR/" 2>/dev/null; then
@@ -610,7 +617,7 @@ if [[ -x "$BUNDLE/ollama/ollama" && "${EMBED_SKIP_MODEL:-0}" != "1" ]]; then
     fi
     # 2) Registry pull fallback (needs network).
     if [[ "$MODEL_READY" != "1" ]]; then
-      echo "==> Pulling $OLLAMA_MODEL_TAG into $OLLAMA_MODELS_DIR…"
+      echo "==> Pulling $OLLAMA_MODEL_TAG into $OLLAMA_MODELS_DIR..."
       mkdir -p "$OLLAMA_MODELS_DIR"
       export OLLAMA_MODELS="$OLLAMA_MODELS_DIR"
       if ollama_serve_until_ready; then
@@ -657,7 +664,7 @@ OC_PREFIX=""
 BOTTLE_KEY="$(brew_platform_key 2>/dev/null || true)"
 BOTTLE_DIR="$ROOT/macbuild/brew-bottles/${BOTTLE_KEY:-_none_}"
 if [[ -n "$BOTTLE_KEY" ]] && compgen -G "$BOTTLE_DIR/*.bottle.tar.gz" >/dev/null 2>&1; then
-  echo "==> Using pre-shipped brew bottles ($BOTTLE_KEY) for openconnect build deps…"
+  echo "==> Using pre-shipped brew bottles ($BOTTLE_KEY) for openconnect build deps..."
   OC_PREFIX="$OC_TMP/prefix"
   mkdir -p "$OC_PREFIX"
   for b in "$BOTTLE_DIR"/*.bottle.tar.gz; do
@@ -672,7 +679,7 @@ if [[ -n "$BOTTLE_KEY" ]] && compgen -G "$BOTTLE_DIR/*.bottle.tar.gz" >/dev/null
   fi
 fi
 if [[ -z "$OC_PREFIX" ]] && command -v brew >/dev/null 2>&1; then
-  echo "==> Ensuring openconnect build dependencies via Homebrew…"
+  echo "==> Ensuring openconnect build dependencies via Homebrew..."
   brew install autoconf automake libtool pkgconf gmp gnutls nettle p11-kit stoken libxml2 \
     >/dev/null 2>&1 || warn "some openconnect build deps failed to install — source build may fail"
   export PATH="$(brew --prefix)/bin:$PATH"
@@ -730,7 +737,7 @@ else
     warn "could not stage openconnect source from $cand"
   done
   if [[ -z "$OC_SRC" ]] && command -v git >/dev/null 2>&1; then
-    echo "==> Cloning openconnect v${OPENCONNECT_VERSION} from gitlab.com…"
+    echo "==> Cloning openconnect v${OPENCONNECT_VERSION} from gitlab.com..."
     if GIT_TERMINAL_PROMPT=0 git clone --depth 1 --branch "v${OPENCONNECT_VERSION}" \
         https://gitlab.com/openconnect/openconnect.git "$OC_TMP/src" 2>/dev/null; then
       OC_SRC="$OC_TMP/src"
@@ -748,7 +755,7 @@ if [[ -n "$OC_SRC" ]]; then
   if [[ -z "$OC_VPNC_SCRIPT" ]]; then
     warn "no vpnc-script available; skipping the source build (configure hard-requires one)"
   else
-    echo "==> Building openconnect from source…"
+    echo "==> Building openconnect from source..."
     if (cd "$OC_SRC" && ./autogen.sh &&
         ./configure --with-vpnc-script="$OC_VPNC_SCRIPT" --disable-nls &&
         make openconnect); then
@@ -763,7 +770,7 @@ fi
 # failed but brew's openconnect is now present, its etc/vpnc/vpnc-script is
 # the same pinned file (the formula verifies it) — sha256-check before trusting.
 if [[ -z "$OC_BUILT" && -z "$OC_PREBUILT" ]] && command -v brew >/dev/null 2>&1; then
-  echo "==> Ensuring openconnect is installed via Homebrew…"
+  echo "==> Ensuring openconnect is installed via Homebrew..."
   if brew install openconnect >/dev/null 2>&1 || brew list openconnect >/dev/null 2>&1; then
     OC_PREBUILT="$(brew --prefix openconnect 2>/dev/null)/bin/openconnect"
   fi
@@ -789,7 +796,7 @@ fi
 # target staged into lib/ under the exact referenced name (dyld resolves
 # slash-less names through the @loader_path rpath copy_macho_closure adds).
 if [[ -n "$OC_BUILT" && -x "$OC_BUILT" ]]; then
-  echo "==> Bundling openconnect (source build) with its dylib closure…"
+  echo "==> Bundling openconnect (source build) with its dylib closure..."
   copy_macho_closure "$OC_BUILT" "$OPENCONNECT_DIR"
   oc_libdir="$OPENCONNECT_DIR/lib"
   while IFS= read -r oc_ref; do
@@ -807,7 +814,7 @@ if [[ -n "$OC_BUILT" && -x "$OC_BUILT" ]]; then
     fi
   done < <(otool -L "$OPENCONNECT_DIR/bin/openconnect" 2>/dev/null | awk 'NR>1 {print $1}')
 elif [[ -n "$OC_PREBUILT" && -x "$OC_PREBUILT" ]]; then
-  echo "==> Bundling openconnect ($OC_PREBUILT) with its dylib closure…"
+  echo "==> Bundling openconnect ($OC_PREBUILT) with its dylib closure..."
   copy_macho_closure "$OC_PREBUILT" "$OPENCONNECT_DIR"
 else
   warn "no openconnect source (set EMBED_OPENCONNECT_BIN/SRC or install Homebrew); the VPN feature will fall back to a system openconnect"
@@ -817,7 +824,7 @@ if [[ -n "$OC_VPNC_SCRIPT" ]]; then
   mkdir -p "$OPENCONNECT_DIR"
   cp "$OC_VPNC_SCRIPT" "$OPENCONNECT_DIR/vpnc-script"
   chmod 0755 "$OPENCONNECT_DIR/vpnc-script"
-  echo "    vpnc-script bundled (sha256 ${VPNC_SCRIPT_SHA256:0:12}…)"
+  echo "    vpnc-script bundled (sha256 ${VPNC_SCRIPT_SHA256:0:12}...)"
 else
   warn "no vpnc-script bundled — the binary's baked-in script path points at the build machine; VPN routing will fail on target Macs"
 fi
@@ -882,7 +889,7 @@ done
 # browsers it resolves everything locally and skips downloads.
 mkdir -p "$BUNDLE/playwright-browsers"
 if compgen -G "$ROOT/macbuild/playwright-browsers/chromium-*" >/dev/null 2>&1; then
-  echo "==> Using pre-shipped Playwright browsers…"
+  echo "==> Using pre-shipped Playwright browsers..."
   cp -R "$ROOT/macbuild/playwright-browsers/." "$BUNDLE/playwright-browsers/"
 fi
 if [[ -f "$ROOT/macbuild/chrome-mac-arm64.zip" && -f "$BUNDLE/hermes-agent/pm/lock.json" ]]; then
@@ -930,7 +937,7 @@ fi
 # future agent version that adds it keeps working; today it is skipped, which
 # keeps the build offline-clean).
 if [[ -x "$BUNDLE/node/bin/npx" && -e "$BUNDLE/hermes-agent/node_modules/playwright" ]]; then
-  echo "==> Verifying Playwright Chromium in the bundle…"
+  echo "==> Verifying Playwright Chromium in the bundle..."
   if (cd "$BUNDLE/hermes-agent" && PLAYWRIGHT_BROWSERS_PATH="$BUNDLE/playwright-browsers" \
       "$BUNDLE/node/bin/npx" playwright install chromium); then
     echo "    chromium verified"
@@ -942,7 +949,7 @@ fi
 # ── 12. Relocatability pass ─────────────────────────────────────────────────
 # Runs against the bundle's own Python so the result does not depend on
 # whatever system tooling the build machine has.
-echo "==> Making the tree relocatable (tokens + relative symlinks)…"
+echo "==> Making the tree relocatable (tokens + relative symlinks)..."
 "$PY_BIN" - "$BUNDLE" <<'PYEOF'
 import os
 import sys
@@ -985,6 +992,8 @@ for dirpath, dirnames, filenames in os.walk(root):
         try:
             with open(p, "rb") as f:
                 data = f.read()
+        except OSError:
+            continue
         if root_bytes not in data:
             continue
         try:
