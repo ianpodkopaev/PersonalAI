@@ -199,7 +199,7 @@ function ProvidersScreen({
     (typeof OAUTH_PROVIDERS)[number] | null
   >(null);
 
-  // Hermes account (device login). `account` is the signed-in profile or null.
+  // PersonalAI account (device login). `account` is the signed-in profile or null.
   const [account, setAccount] = useState<HermesAccount | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -211,10 +211,10 @@ function ProvidersScreen({
     };
   }, [profile]);
 
-  // Hermes One convenience layer: with a signed-in account, make sure the
+  // BelVEB-PersonalAI convenience layer: with a signed-in account, make sure the
   // profile has an auto-provisioned HERMESONE_API_KEY (no-op when one
   // exists; the main process guards remote/SSH modes). A freshly created
-  // key means the env just changed under us — re-read it so the Hermes One
+  // key means the env just changed under us — re-read it so the BelVEB-PersonalAI
   // card + picker appear now, not on the next visit.
   useEffect(() => {
     let cancelled = false;
@@ -530,7 +530,7 @@ function ProvidersScreen({
     const isSet = (k: string): boolean => !!(env[k] && env[k].trim());
     const out: PickerProvider[] = [];
     const seen = new Set<string>();
-    // 1) Keyed FieldDef providers, in FieldDef order (Hermes One first).
+    // 1) Keyed FieldDef providers, in FieldDef order (BelVEB-PersonalAI first).
     const llm = SETTINGS_SECTIONS.find(
       (s) => s.title === "constants.sectionLlmProviders",
     );
@@ -814,7 +814,7 @@ function ProvidersScreen({
               {poolAvailable === "ssh" && (
                 <div role="note" className="settings-field-hint">
                   Credential pool operations are unavailable over SSH. Manage
-                  the pool on the Hermes server.
+                  the pool on the PersonalAI server.
                 </div>
               )}
               <fieldset

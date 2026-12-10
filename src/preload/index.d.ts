@@ -295,7 +295,7 @@ interface HermesAPI {
     callback: (progress: InstallProgress) => void,
   ) => () => void;
 
-  // Hermes engine info
+  // PersonalAI engine info
   getHermesVersion: (profile?: string) => Promise<string | null>;
   refreshHermesVersion: (profile?: string) => Promise<string | null>;
   getAgentCapabilities: (profile?: string) => Promise<AgentCapabilitySnapshot>;
@@ -329,7 +329,7 @@ interface HermesAPI {
   ) => Promise<Record<string, boolean>>;
   onOAuthLoginProgress: (callback: (chunk: string) => void) => () => void;
 
-  // Hermes account sign-in (device authorization grant)
+  // PersonalAI account sign-in (device authorization grant)
   accountLogin: (
     profile?: string,
   ) => Promise<{ success: boolean; user?: HermesAccountUser; error?: string }>;
@@ -341,7 +341,7 @@ interface HermesAPI {
   ensureHermesOneKey: (profile?: string) => Promise<EnsureHermesOneKeyResult>;
   getHermesOneCredits: () => Promise<HermesOneCreditsResult>;
 
-  // Cloud agent sync (profiles ↔ signed-in Hermes One account)
+  // Cloud agent sync (profiles ↔ signed-in BelVEB-PersonalAI account)
   syncAgents: (target?: ProfileEditorTarget) => Promise<AgentSyncResult>;
   getAgentSyncStatus: () => Promise<AgentSyncStatus>;
   getLinkedAgentId: (profile: string) => Promise<string | null>;

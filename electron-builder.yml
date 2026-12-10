@@ -1,15 +1,10 @@
 afterPack: build/afterPack.js
 appId: com.nousresearch.hermes
-# productName is now space-free so the Linux .deb installs to
-# /opt/HermesOne/hermes-agent instead of `/opt/Hermes One/hermes-agent`.
-# The previous path crashed Chromium's zygote on launch because
-# argv[0] containing whitespace is forwarded verbatim into execvp and
-# fails with EINVAL (SIGTRAP). See issue #877.
-#
-# The user-facing display name "Hermes One" is restored through
-# `linux.desktop.entry.Name`, `nsis.shortcutName`, `nsis.uninstallDisplayName`,
-# and `mac.extendInfo.CFBundleDisplayName` so end users see no change.
-productName: PersonalAi
+# productName is space-free so the Linux .deb installs to
+# /opt/BelVEB-PersonalAI/personalai. A spaced path crashed Chromium's zygote
+# on launch because argv[0] containing whitespace is forwarded verbatim into
+# execvp and fails with EINVAL (SIGTRAP). See issue #877.
+productName: BelVEB-PersonalAI
 directories:
   buildResources: build
 files:
@@ -19,11 +14,14 @@ files:
   - "!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}"
   - "!{.env,.env.*,.npmrc,pnpm-lock.yaml}"
   - "!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}"
+  # The embedded runtime ships via mas extraResources only; never double-pack
+  # it into the asar (it is ~1.5 GB).
+  - "!resources/embedded-runtime/**"
 asarUnpack:
   - resources/**
   - node_modules/better-sqlite3/prebuilds/*.node
 win:
-  executableName: hermes-agent
+  executableName: personalai
   target:
     - nsis
     - portable
@@ -33,17 +31,16 @@ nsis:
   artifactName: ${name}-${version}-setup.${ext}
   # Restore user-facing installer / shortcut name now that productName is
   # space-free.
-  shortcutName: PersonalAI
-  uninstallDisplayName: PersonalAI
+  shortcutName: BelVEB-PersonalAI
+  uninstallDisplayName: BelVEB-PersonalAI
   createDesktopShortcut: always
   oneClick: true
   perMachine: false
 mac:
   # User-facing bundle/executable name. Renaming it means an existing
-  # "Hermes One.app" install is not replaced in place; users remove the old
-  # copy once.
-  executableName: PersonalAI
-  artifactName: ${name}-${version}-${arch}-${os}.${ext}
+  # install is not replaced in place; users remove the old copy once.
+  executableName: BelVEB-PersonalAI
+  artifactName: BelVEB-PersonalAI-${version}-${arch}-${os}.${ext}
   icon: build/icon.icns
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.inherit.plist
@@ -52,8 +49,8 @@ mac:
     NSMicrophoneUsageDescription: Application requests access to the device's microphone.
     NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
     NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
-    CFBundleDisplayName: PersonalAI
-    CFBundleName: PersonalAI
+    CFBundleDisplayName: BelVEB-PersonalAI
+    CFBundleName: BelVEB-PersonalAI
   hardenedRuntime: true
   gatekeeperAssess: false
   notarize: true
@@ -66,7 +63,14 @@ mas:
   entitlements: build/entitlements.mas.plist
   entitlementsInherit: build/entitlements.mas.plist
   # App Store Connect requires a numeric CFBundleVersion; bump per upload.
-  bundleVersion: 1
+  bundleVersion: 2
+  # The sandboxed MAS build cannot run the network install.sh inside the App
+  # Sandbox container, so it ships a prebuilt PersonalAI runtime that the app
+  # copies into HERMES_HOME on first launch. Built by
+  # scripts/build-embedded-runtime.sh (npm run build:embedded-runtime).
+  extraResources:
+    - from: resources/embedded-runtime
+      to: embedded-runtime
 dmg:
   artifactName: ${name}-${version}-${arch}.${ext}
 linux:
@@ -82,11 +86,10 @@ linux:
   description: >-
     Персональный ИИ Ассистент — само-улучшающийся AI-ассистент с инструментами,
     мультимессенджингом и замкнутым циклом обучения.
-  # Override the user-facing .desktop display name (default would now be
-  # "HermesOne" since productName is space-free). See issue #877.
+  # Override the user-facing .desktop display name. See issue #877.
   desktop:
     entry:
-      Name: PersonalAI
+      Name: BelVEB-PersonalAI
       Comment: Само-улучшающийся ИИ-Ассистент
 appImage:
   artifactName: ${name}-${version}-${arch}.${ext}

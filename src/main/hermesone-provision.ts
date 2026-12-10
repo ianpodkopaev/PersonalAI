@@ -11,11 +11,11 @@ import { t } from "../shared/i18n";
 import { getAppLocale } from "./locale";
 
 /**
- * Convenience layer over the signed-in Hermes One account: users get model
- * access through Hermes One Inference without hand-copying an API key from the
+ * Convenience layer over the signed-in BelVEB-PersonalAI account: users get model
+ * access through BelVEB-PersonalAI Inference without hand-copying an API key from the
  * console. On login (and whenever the Providers screen finds the key missing)
  * the desktop asks the backend to issue a gateway key and stores it as
- * `HERMESONE_API_KEY` — which by itself makes the Hermes One provider card and
+ * `HERMESONE_API_KEY` — which by itself makes the BelVEB-PersonalAI provider card and
  * active-model picker entry appear, since both are keyed off that env var.
  *
  * The backend endpoints are session-gated and accept the device-login bearer
@@ -91,7 +91,7 @@ async function doEnsure(profile?: string): Promise<EnsureHermesOneKeyResult> {
       },
       // The console's key list shows this name, so the user can tell where
       // the key came from.
-      body: JSON.stringify({ name: `Hermes Desktop (${hostname()})` }),
+      body: JSON.stringify({ name: `BelVEB-PersonalAI (${hostname()})` }),
     });
   } catch (err) {
     return {

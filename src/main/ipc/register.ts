@@ -538,7 +538,7 @@ async function getSshDashboardSessionConfig(
   const dash = await sshEnsureDashboard(conn.ssh, profile);
   if (!dash)
     throw new Error(
-      "Hermes dashboard is unavailable on this SSH remote (needs Node + the dashboard web dist).",
+      "PersonalAI dashboard is unavailable on this SSH remote (needs Node + the dashboard web dist).",
     );
   await ensureSshTunnel({ ...conn.ssh, remotePort: dash.port });
   const remoteUrl = getSshTunnelUrl();
@@ -580,7 +580,7 @@ function sessionConnection(connectionId?: unknown): ConnectionConfig {
     connectionId !== getActiveConnection().connectionId
   ) {
     throw new Error(
-      "Select this SSH connection before reading its sessions; Hermes Desktop uses one SSH tunnel at a time.",
+      "Select this SSH connection before reading its sessions; BelVEB-PersonalAI uses one SSH tunnel at a time.",
     );
   }
   return conn;
@@ -874,7 +874,7 @@ export function registerIpcHandlers(context: IpcContext): void {
   });
   ipcMain.handle("relaunch-app", () => relaunchApp());
 
-  // Hermes engine info
+  // PersonalAI engine info
   ipcMain.handle("get-hermes-version", async (_event, profile?: string) => {
     const conn = getConnectionConfig();
     return hermesVersionForConnection(conn, profile);
@@ -1085,8 +1085,8 @@ export function registerIpcHandlers(context: IpcContext): void {
     },
   );
 
-  // Hermes account sign-in — OAuth 2.0 Device Authorization Grant against the
-  // Hermes backend. Streams progress to the renderer's modal, opens the browser
+  // PersonalAI account sign-in — OAuth 2.0 Device Authorization Grant against the
+  // PersonalAI backend. Streams progress to the renderer's modal, opens the browser
   // approval page once the code is issued, and stores the encrypted session.
   ipcMain.handle("hermes-account-login", async (event, profile?: string) => {
     const result = await startDeviceLogin(profile, {
@@ -1110,7 +1110,7 @@ export function registerIpcHandlers(context: IpcContext): void {
     return result;
   });
   ipcMain.handle("hermes-account-login-cancel", () => cancelDeviceLogin());
-  // The account is device-wide (one Hermes One login for the whole app), but
+  // The account is device-wide (one BelVEB-PersonalAI login for the whole app), but
   // account.json lives under whichever profile was active at sign-in. Resolve
   // it app-wide so switching the active agent doesn't read as signed out, and
   // sign out wherever the file lives.
@@ -1121,7 +1121,7 @@ export function registerIpcHandlers(context: IpcContext): void {
     clearAllAccounts();
     return { success: true };
   });
-  // Auto-provision a Hermes One Inference key from the signed-in account when
+  // Auto-provision a BelVEB-PersonalAI Inference key from the signed-in account when
   // the profile has none (idempotent — an existing key is never replaced, the
   // backend shows the raw key only once). Local mode only: the key is written
   // to the local profile `.env`, which remote/SSH chat doesn't read — issuing
@@ -1135,7 +1135,7 @@ export function registerIpcHandlers(context: IpcContext): void {
   // The signed-in account's AI-credit balance, shown on the account card.
   ipcMain.handle("hermesone-credits", () => fetchHermesOneCredits());
 
-  // Cloud agent sync — reconciles local profiles with the signed-in Hermes One
+  // Cloud agent sync — reconciles local profiles with the signed-in BelVEB-PersonalAI
   // account's cloud agents. `agent-sync-updated` tells the renderer to reload
   // its profile list (pull-created profiles appear without a manual refresh).
   ipcMain.handle(
@@ -1824,7 +1824,7 @@ export function registerIpcHandlers(context: IpcContext): void {
   );
 
   // Docker-backed SSH targets (issue #432): survey the remote (host install,
-  // ~/.hermes state, launcher hook, running Hermes containers) and provision
+  // ~/.hermes state, launcher hook, running PersonalAI containers) and provision
   // the launcher hook + ~/.hermes symlink for a selected container. Both take
   // explicit connection params so Settings/Welcome can inspect a draft config
   // before saving it.
@@ -1941,7 +1941,7 @@ export function registerIpcHandlers(context: IpcContext): void {
       const conn = getConnectionConfig(chatConnectionId);
       if (conn.mode === "ssh" && chatConnectionId !== activeConnectionId) {
         throw new Error(
-          "Select this SSH connection before sending; Hermes Desktop uses one SSH tunnel at a time.",
+          "Select this SSH connection before sending; BelVEB-PersonalAI uses one SSH tunnel at a time.",
         );
       }
       const chatRunKey = `${chatConnectionId}:${chatRunId}`;

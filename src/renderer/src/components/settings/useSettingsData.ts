@@ -168,7 +168,7 @@ export function useSettingsData(profile?: string) {
   );
 
   // Desktop app (Electron) auto-update — a *separate* update channel from the
-  // Hermes Agent engine update above: this ships the desktop shell itself via
+  // PersonalAI Agent engine update above: this ships the desktop shell itself via
   // electron-updater / GitHub releases. Mirrors the sidebar-footer updater so
   // the About pane can check/download/restart on its own.
   const [desktopUpdateState, setDesktopUpdateState] = useState<
@@ -947,7 +947,7 @@ export function useSettingsData(profile?: string) {
     setTimeout(() => setAutoUpgradeSaved(false), 2000);
   }
 
-  // Parse "Hermes Agent v0.7.0 (2026.4.3) Project: ... Python: 3.11.15 OpenAI SDK: 2.30.0 Update available: ..."
+  // Parse "PersonalAI Agent v0.7.0 (2026.4.3) Project: ... Python: 3.11.15 OpenAI SDK: 2.30.0 Update available: ..."
   const parsedVersion = (() => {
     if (!hermesVersion) return null;
     const v = hermesVersion;

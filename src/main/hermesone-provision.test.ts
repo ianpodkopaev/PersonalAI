@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// Unit tests for the Hermes One convenience layer: auto-provisioning the
+// Unit tests for the BelVEB-PersonalAI convenience layer: auto-provisioning the
 // HERMESONE_API_KEY from the signed-in account and reading the credit
 // balance. Account store, env store, and fetch are all faked — no real
 // HERMES_HOME or network.
@@ -95,7 +95,7 @@ describe("hermesone provisioning", () => {
       "Bearer session-token",
     );
     // The console key list shows this name so users know its origin.
-    expect(JSON.parse(String(init.body)).name).toMatch(/^Hermes Desktop /);
+    expect(JSON.parse(String(init.body)).name).toMatch(/^BelVEB-PersonalAI /);
 
     expect(state.envWrites).toEqual([
       { key: "HERMESONE_API_KEY", value: "hs-live-fresh", profile: "coder" },

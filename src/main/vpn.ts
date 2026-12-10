@@ -1,7 +1,10 @@
 import { type ChildProcess, spawn } from "child_process";
 import type { BrowserWindow } from "electron";
+import { join } from "path";
 import { setupAskpass, type AskpassHandle } from "./askpass";
 import { hiddenSubprocessOptions } from "./process-options";
+import { HERMES_HOME } from "./installer";
+import { bundledBinPath } from "./embedded-runtime";
 import type { VpnCredentials, VpnStatus } from "../shared/vpn";
 
 // Mirrors the user's vpn_connect.sh template (AnyConnect + 2FA authgroup).
@@ -32,9 +35,15 @@ function notifyState(): void {
   stateListener?.(getVpnStatus());
 }
 
-/** openconnect flags, exactly per the vpn_connect.sh template + --passwd-on-stdin. */
-export function buildOpenconnectArgs(username: string): string[] {
-  return [
+/** openconnect flags, exactly per the vpn_connect.sh template + --passwd-on-stdin.
+ *  The builder bakes the build machine's vpnc-script path into the binary
+ *  (DEFAULT_VPNCSCRIPT), which does not exist on target Macs — so whenever the
+ *  bundle ships its own vpnc-script, pass --script=<path> to override it. */
+export function buildOpenconnectArgs(
+  username: string,
+  vpncScriptPath?: string | null,
+): string[] {
+  const args = [
     "--protocol=anyconnect",
     `--server=${VPN_SERVER}`,
     `--authgroup=${VPN_AUTHGROUP}`,
@@ -42,6 +51,8 @@ export function buildOpenconnectArgs(username: string): string[] {
     `--servercert=${VPN_SERVERCERT}`,
     "--passwd-on-stdin",
   ];
+  if (vpncScriptPath) args.push(`--script=${vpncScriptPath}`);
+  return args;
 }
 
 /**
@@ -102,6 +113,20 @@ export async function connectVpn(
   for (const key of Object.keys(childEnv))
     if (/^(https?_proxy|no_proxy|all_proxy)$/i.test(key)) delete childEnv[key];
 
+  // The fat MAS bundle ships openconnect + its dylib closure inside the
+  // sandbox container — bare Macs have no openconnect, so prefer the bundled
+  // absolute path over a PATH lookup. `sudo env -i PATH=…` runs the command
+  // as root; an absolute path resolves identically there. The PATH includes
+  // /sbin and /usr/sbin because vpnc-script shells out to route/ifconfig/
+  // scutil, which live there.
+  const openconnectBin =
+    bundledBinPath(HERMES_HOME, join("openconnect", "bin", "openconnect")) ??
+    "openconnect";
+  const vpncScript = bundledBinPath(
+    HERMES_HOME,
+    join("openconnect", "vpnc-script"),
+  );
+
   const child = spawn(
     "sudo",
     [
@@ -110,9 +135,9 @@ export async function connectVpn(
       // `env -i` wipes them so openconnect always dials the server directly.
       "env",
       "-i",
-      "PATH=/usr/bin:/bin",
-      "openconnect",
-      ...buildOpenconnectArgs(credentials.username),
+      "PATH=/usr/bin:/bin:/usr/sbin:/sbin",
+      openconnectBin,
+      ...buildOpenconnectArgs(credentials.username, vpncScript),
     ],
     {
       env: childEnv,

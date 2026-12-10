@@ -441,7 +441,7 @@ describe("Cron SSH fallback", () => {
     sshTunnelUrlRef.value = "http://example.com";
     dashboardRequestMock.mockReset();
     dashboardRequestMock.mockImplementation(async () => {
-      throw new Error("Remote Hermes dashboard token is not configured.");
+      throw new Error("Remote PersonalAI dashboard token is not configured.");
     });
     const fetchSpy = vi.fn(async (target: string) => {
       if (target === "http://example.com/api/cron/jobs?profile=default") {
@@ -469,7 +469,7 @@ describe("Cron SSH fallback", () => {
       connAuthRef.mode = mode;
       dashboardRequestMock.mockReset();
       dashboardRequestMock.mockRejectedValue(
-        new Error("Remote Hermes dashboard token is not configured."),
+        new Error("Remote PersonalAI dashboard token is not configured."),
       );
       const fetchSpy = vi.fn().mockResolvedValue({
         ok: true,

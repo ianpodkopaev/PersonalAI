@@ -6,7 +6,7 @@ import { isValidProfileName, profileHome, safeWriteFile } from "./utils";
 import { HERMES_HOME } from "./installer";
 import { normalizeApiUrl } from "./api-url";
 
-// Persists the Hermes account session obtained via device login (see
+// Persists the PersonalAI account session obtained via device login (see
 // hermes-account.ts). The bearer access token is encrypted at rest with the OS
 // keychain via Electron safeStorage — same approach as wallet-store.ts — and
 // never leaves the main process. The renderer only ever sees the public profile.

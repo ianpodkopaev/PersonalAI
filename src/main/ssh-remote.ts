@@ -635,7 +635,7 @@ export async function sshWriteUserProfile(
 
 // ── Soul ─────────────────────────────────────────────────────────────────────
 
-const DEFAULT_SOUL = `You are Hermes, a helpful AI assistant. You are friendly, knowledgeable, and always eager to help.
+const DEFAULT_SOUL = `You are PersonalAI, a helpful AI assistant. You are friendly, knowledgeable, and always eager to help.
 
 You communicate clearly and concisely. When asked to perform tasks, you think step-by-step and explain your reasoning. You are honest about your limitations and ask for clarification when needed.
 
@@ -1797,7 +1797,7 @@ export function parseHermesProfileListOutput(output: string): SshProfileInfo[] {
 }
 
 // Per-user launcher hooks a managed deployment can drop in to wrap the real
-// Hermes CLI (custom HERMES_HOME, service user, unusual filesystem layout).
+// PersonalAI CLI (custom HERMES_HOME, service user, unusual filesystem layout).
 // Kept in sync with the launcher probe order in buildRemoteHermesCmd.
 export const REMOTE_HERMES_LAUNCHER_CANDIDATES = [
   "$HOME/.config/hermes-desktop/remote-hermes",
@@ -1817,7 +1817,7 @@ export interface LauncherProfileResult {
 
 // Detect whether a remote launcher hook exists and, if so, list its profiles in
 // a single round trip. When no launcher is configured the loop exits without
-// invoking the Hermes CLI, so ordinary installs stay cheap and fall through to
+// invoking the PersonalAI CLI, so ordinary installs stay cheap and fall through to
 // the richer filesystem scan in sshListProfiles.
 async function sshDetectLauncherProfiles(
   config: SshConfig,
@@ -2957,7 +2957,7 @@ export async function sshGetHermesVersion(
   }
 }
 
-// Run a Hermes Kanban CLI subcommand over SSH and return a structured result.
+// Run a PersonalAI Kanban CLI subcommand over SSH and return a structured result.
 export interface SshKanbanResult<T = unknown> {
   success: boolean;
   data?: T;
@@ -3302,7 +3302,7 @@ export async function sshListCachedSessions(
 
 // ── Doctor / diagnostics ──────────────────────────────────────────────────────
 
-// Build a remote shell command that invokes the Hermes CLI, bypassing the
+// Build a remote shell command that invokes the PersonalAI CLI, bypassing the
 // common `/usr/local/bin/hermes` sudo-wrapper that production installs ship.
 // That wrapper does `sudo -u hermes <venv>/bin/hermes "$@"`, and the sudoers
 // policy refuses to let the hermes service user run it as itself ("Sorry,
@@ -3329,7 +3329,7 @@ export async function sshListCachedSessions(
 // are not visible.
 //
 // Exported for unit testing the probe list without a live remote host.
-// Shared with the SSH target inspection in ssh-docker.ts so "is Hermes
+// Shared with the SSH target inspection in ssh-docker.ts so "is PersonalAI
 // installed on the host?" uses the exact same probe list as command execution.
 export const REMOTE_HERMES_CLI_CANDIDATES = [
   "$HOME/hermes-agent/.venv/bin/hermes",

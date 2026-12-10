@@ -88,6 +88,18 @@ describe("buildOpenconnectArgs", () => {
       "--servercert=pin-sha256:YqUnmyfft7ZvlhS3NqHaExu5njLgzA02KZXPUh2mHx4=",
     );
     expect(args).toContain("--passwd-on-stdin");
+    expect(args.some((a) => a.startsWith("--script="))).toBe(false);
+  });
+
+  it("appends --script when the bundle ships a vpnc-script", async () => {
+    const { buildOpenconnectArgs } = await freshVpn();
+    const args = buildOpenconnectArgs(
+      "rd6e@bveb.by",
+      "/home/u/.hermes/openconnect/vpnc-script",
+    );
+    expect(args).toContain("--script=/home/u/.hermes/openconnect/vpnc-script");
+    // The template flags are unaffected by the override.
+    expect(args).toContain("--passwd-on-stdin");
   });
 });
 
@@ -141,7 +153,9 @@ describe("connectVpn", () => {
     expect(args.slice(0, 4)).toEqual([
       "env",
       "-i",
-      "PATH=/usr/bin:/bin",
+      // vpnc-script shells out to route/ifconfig/scutil — /sbin and /usr/sbin
+      // must be reachable from the root child.
+      "PATH=/usr/bin:/bin:/usr/sbin:/sbin",
       "openconnect",
     ]);
     expect(opts.detached).toBe(true);
@@ -150,6 +164,46 @@ describe("connectVpn", () => {
     expect(env.SUDO_ASKPASS).toBe("/tmp/askpass.sh");
     expect(env.PATH?.startsWith("/tmp/askpass-dir:")).toBe(true);
     expect(currentChild.stdin.write).toHaveBeenCalledWith("s3cret\n123456\n");
+  });
+
+  it("passes --script=<bundled vpnc-script> when the bundle ships one", async () => {
+    // The builder bakes the build machine's vpnc-script path into the binary;
+    // the app must override it with the bundled copy via --script=.
+    vi.doMock("../src/main/embedded-runtime", () => ({
+      bundledBinPath: (_home: string, rel: string) =>
+        rel === "openconnect/vpnc-script"
+          ? "/home/u/.hermes/openconnect/vpnc-script"
+          : null,
+    }));
+    try {
+      const vpn = await freshVpn();
+      mocks.spawn.mockImplementation(() => {
+        queueMicrotask(() => currentChild.emitSpawn());
+        return currentChild as unknown as ReturnType<
+          (typeof import("node:child_process"))["spawn"]
+        >;
+      });
+      const status = await vpn.connectVpn(creds, getMainWindow);
+      expect(status.connected).toBe(true);
+      const [, args] = mocks.spawn.mock.calls[0] as unknown as [
+        string,
+        string[],
+        Record<string, unknown>,
+      ];
+      expect(args).toContain(
+        "--script=/home/u/.hermes/openconnect/vpnc-script",
+      );
+      // The openconnect binary itself still resolves via PATH (no bundled bin
+      // in this mock), i.e. the spawn prefix is unchanged.
+      expect(args.slice(0, 4)).toEqual([
+        "env",
+        "-i",
+        "PATH=/usr/bin:/bin:/usr/sbin:/sbin",
+        "openconnect",
+      ]);
+    } finally {
+      vi.doUnmock("../src/main/embedded-runtime");
+    }
   });
 
   it("strips proxy env vars from the spawned child", async () => {

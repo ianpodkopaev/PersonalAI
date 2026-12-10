@@ -109,7 +109,7 @@ export function normalizeApprovalRequest(
           "warning",
         ],
         2048,
-      ) || "Hermes requires approval before continuing.",
+      ) || "PersonalAI requires approval before continuing.",
     choices,
   };
 }

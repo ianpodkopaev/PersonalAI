@@ -1,2 +1,2 @@
-v6:9f29c4a4ead13bc748b1b2c57f4e878f56bfcdbd
-{"path":"src/main/api-url.ts","symbols":[{"name":"normalizeApiUrl","kind":"function","startLine":14,"endLine":29,"signature":"function normalizeApiUrl(raw: string): string {"}],"timings":{"readMs":0.028417999999987842,"hashMs":0.008253000000081556,"cacheReadMs":0.018100000000004002,"cacheStatus":"miss","cacheWriteMs":0,"parseMs":0.12317700000005516}}
+v6:4fe8f12b7654913f69046bdf0caad58f00870535
+{"path":"src/main/api-url.ts","symbols":[{"name":"normalizeApiUrl","kind":"function","startLine":14,"endLine":29,"signature":"function normalizeApiUrl(raw: string): string {"}],"timings":{"readMs":0.01396599999998216,"hashMs":0.007312000000013086,"cacheReadMs":0.018825999999990017,"cacheStatus":"miss","cacheWriteMs":0,"parseMs":0.11329000000000633}}

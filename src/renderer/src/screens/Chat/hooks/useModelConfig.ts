@@ -74,7 +74,7 @@ function groupModelsByProvider(models: SavedModelForPicker[]): ModelGroup[] {
   const groupMap = new Map<string, ModelGroup>();
   for (const m of models) {
     // Group by display brand so OpenAI-compatible providers stored as `custom`
-    // (Hermes One, Groq, …) show under their own header instead of the generic
+    // (BelVEB-PersonalAI, Groq, …) show under their own header instead of the generic
     // "OpenAI Compatible / Local" bucket. Each model keeps its raw provider +
     // baseUrl below so selection/routing is unchanged.
     const brand = displayBrandFromConfig(m.provider, m.baseUrl || "");

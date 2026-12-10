@@ -74,7 +74,9 @@ function remoteRecord(
     );
     req.on("error", reject);
     req.setTimeout(30_000, () => {
-      req.destroy(new Error("Timed out connecting to remote Hermes dashboard"));
+      req.destroy(
+        new Error("Timed out connecting to remote PersonalAI dashboard"),
+      );
     });
     req.end();
   });
@@ -123,7 +125,7 @@ export async function remoteGetHermesVersion(
     stringValue(status.update_available) || stringValue(status.update_info);
 
   const lines = [
-    `Hermes Agent v${version}${releaseDate ? ` (${releaseDate})` : ""}`,
+    `PersonalAI Agent v${version}${releaseDate ? ` (${releaseDate})` : ""}`,
     project ? `Project: ${project}` : "",
     python ? `Python: ${python}` : "",
     sdk ? `OpenAI SDK: ${sdk}` : "",

@@ -22,7 +22,7 @@ import { useSettings } from "./SettingsDataContext";
 
 /**
  * About & Updates. Two clearly-separated cards for the two distinct update
- * channels: the **Hermes Agent** (Python engine) and **Hermes Desktop** (this
+ * channels: the **PersonalAI Agent** (Python engine) and **BelVEB-PersonalAI** (this
  * Electron app). They ship independently, so each owns its own update action.
  */
 export default function AboutPane({
@@ -80,7 +80,7 @@ export default function AboutPane({
         showStatus={showHealthStatus}
       />
 
-      {/* ── Hermes Agent (engine) ─────────────────────────────── */}
+      {/* ── PersonalAI Agent (engine) ─────────────────────────────── */}
       <section className="settings-card">
         <header className="settings-card-head">
           <span className="settings-card-icon">
@@ -236,7 +236,7 @@ export default function AboutPane({
         </div>
       </section>
 
-      {/* ── Hermes Desktop (this app) ─────────────────────────── */}
+      {/* ── BelVEB-PersonalAI (this app) ─────────────────────────── */}
       <section className="settings-card">
         <header className="settings-card-head">
           <span className="settings-card-icon">

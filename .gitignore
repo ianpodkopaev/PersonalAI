@@ -28,6 +28,14 @@ pnpm-debug.log*
 # Local isolated Hermes homes for development/tests
 .sandbox/
 
+# Embedded PersonalAI runtime bundle for the MAS build. Built on macOS by
+# scripts/build-embedded-runtime.sh (npm run build:embedded-runtime); the
+# .gitkeep only preserves the directory so electron-builder's extraResources
+# resolves on fresh clones. The committed state has no manifest.json, so the
+# app gate treats the bundle as absent and keeps the network install path.
+resources/embedded-runtime/*
+!resources/embedded-runtime/.gitkeep
+
 # Electron packaging artifacts
 release/
 .claude/worktrees
@@ -53,3 +61,6 @@ services/rag/build/
 # lat.md runtime state (semantic-search DB and locks)
 lat.md/.cache/search.db
 lat.md/.cache/*.lock
+
+# Offline bundle staging (35 GB) — ships via rsync/USB, never via git
+/macbuild/

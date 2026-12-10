@@ -68,7 +68,7 @@ export interface ToolResultMessage {
 /**
  * An inline clarifying question from the agent (`clarify.request`). Rendered as
  * a card in the transcript: choice buttons when `choices` is non-empty, else an
- * open-ended textarea, plus an auto-choose toggle and a skip ("let Hermes
+ * open-ended textarea, plus an auto-choose toggle and a skip ("let PersonalAI
  * decide") control. `resolved` flips once the user answers/skips so the card
  * disables its controls and shows the chosen answer.
  */

@@ -286,7 +286,7 @@ export function listBundledSkills(): SkillSearchResult[] {
 /**
  * Failure markers seen in `hermes skills install/uninstall` stdout when the
  * CLI exits 0 despite the operation having failed. Observed live against
- * Hermes Agent v0.14.0 (2026.5.16) on 2026-05-22:
+ * PersonalAI Agent v0.14.0 (2026.5.16) on 2026-05-22:
  *
  *   $ hermes skills install concept-diagram --yes
  *   Resolving 'concept-diagram'...

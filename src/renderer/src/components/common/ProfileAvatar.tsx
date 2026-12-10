@@ -10,7 +10,7 @@ interface ProfileAvatarProps {
   avatar?: string | null;
   /** Pixel diameter. */
   size?: number;
-  /** Show the Hermes logo (instead of a letter) for the default profile when
+  /** Show the PersonalAI logo (instead of a letter) for the default profile when
    *  it has no custom avatar. */
   defaultLogo?: boolean;
   className?: string;
@@ -19,7 +19,7 @@ interface ProfileAvatarProps {
 /**
  * Unified profile/agent avatar used in the nav, the active-sessions bar and the
  * manage page. Renders a custom image when one is set, otherwise a flat
- * coloured circle with the profile's initial (or the Hermes logo for the
+ * coloured circle with the profile's initial (or the PersonalAI logo for the
  * default profile).
  */
 export default function ProfileAvatar({

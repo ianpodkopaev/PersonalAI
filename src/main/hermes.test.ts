@@ -570,7 +570,7 @@ describe("transcribeAudio API route", () => {
     };
   }
 
-  it("posts desktop recordings to the Hermes audio endpoint", async () => {
+  it("posts desktop recordings to the PersonalAI audio endpoint", async () => {
     await expect(
       transcribeAudio(new Uint8Array([1, 2, 3]), "audio/webm", "default"),
     ).resolves.toBe("transcribed");

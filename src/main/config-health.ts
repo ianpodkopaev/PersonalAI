@@ -244,9 +244,9 @@ function checkApiServerKeyPlacement(profile?: string): ConfigHealthIssue[] {
         code: "EMPTY_API_SERVER_KEY",
         severity: "warning",
         message:
-          "No API_SERVER_KEY is set — chat will fail because the Hermes gateway requires auth.",
+          "No API_SERVER_KEY is set — chat will fail because the PersonalAI gateway requires auth.",
         detail:
-          "API_SERVER_KEY is mandatory for Hermes API access. " +
+          "API_SERVER_KEY is mandatory for PersonalAI API access. " +
           "Set it in .env (or under Settings → Providers) to authenticate requests.",
         locations: [envFile],
         autoFixable: false,
@@ -527,7 +527,7 @@ function fixNonAsciiCredential(
 // ───────────────────────────────────────────────────────
 //  Sibling-hermes-home drift check (Windows + WSL)
 //
-//  Hermes One reads its config from %LocalAppData%\hermes\. Users
+//  BelVEB-PersonalAI reads its config from %LocalAppData%\hermes\. Users
 //  who also run the `hermes` CLI inside a WSL distro have a second,
 //  separate ~/.hermes/ at /home/<user>/.hermes/ on the WSL fs. The
 //  two are independent. When they drift (a key set on one side but
@@ -733,7 +733,7 @@ function checkSiblingHermesHomeDrift(profile?: string): ConfigHealthIssue[] {
 
       // Direction A: one side empty, the other has a value →
       // unambiguous, auto-fixable. Default direction WSL → Windows
-      // (assumption: Hermes One is the broken side, the user's
+      // (assumption: BelVEB-PersonalAI is the broken side, the user's
       // CLI on WSL is the working setup). If reverse direction is
       // ever needed, expose a second fixId.
       if (!winValue && wslValue) {

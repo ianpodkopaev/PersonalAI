@@ -12,6 +12,12 @@ The pin is upstream commit `503d863fcd2cbfc0be5a6d6c536fae2e98aa4204`, whose `sc
 
 [[tests/installer-download.test.ts]] executes the shell pipeline with real checksum tools and a harmless downloaded fixture. [[tests/installer-verification-result.test.ts]] checks that verification failure cannot become a successful install result merely because binaries already exist.
 
+## Sandboxed macOS bootstrap
+
+App Sandbox breaks the network bootstrap, so Mac App Store installs use a bundled runtime instead of install.sh.
+
+The gate that selects the bundled path, the build script that produces it, and the first-launch copy are documented in [[embedded-runtime#Install gate]], [[embedded-runtime#Build script]], and [[embedded-runtime#First-launch materialization]].
+
 ## Memory provider HTML boundary
 
 The active memory provider is escaped once before interpolation into translated HTML. Translation markup stays intact while provider names remain literal text.

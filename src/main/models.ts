@@ -8,6 +8,10 @@ import { mirrorFirstPartyAgentProviders } from "./agent-config-providers";
 import { customProviderEnvKey } from "../shared/url-key-map";
 import { normalizeModelEndpointUrl } from "../shared/model-endpoint";
 import DEFAULT_MODELS from "./default-models";
+import {
+  readEmbeddedRuntimeManifest,
+  embeddedRuntimeDir,
+} from "./embedded-runtime";
 
 // Config health imports this reader through the installer/config cycle. Resolve
 // the home only when reading or writing, after module initialization finishes.
@@ -433,6 +437,21 @@ function seedDefaults(profile?: string): SavedModelRow[] {
     baseUrl: m.baseUrl,
     createdAt: Date.now(),
   }));
+  // Fat MAS bundle: the builder pulls a local Ollama model at build time and
+  // records its tag in the bundle manifest. Surface it as a first-class model
+  // so a TestFlight install has a working offline model with no API key.
+  // No-op on thin bundles and non-MAS installs.
+  const bundled = readEmbeddedRuntimeManifest(embeddedRuntimeDir());
+  if (bundled?.ollamaModel) {
+    models.push({
+      id: randomUUID(),
+      name: bundled.ollamaModel,
+      provider: "ollama",
+      model: bundled.ollamaModel,
+      baseUrl: "",
+      createdAt: Date.now(),
+    });
+  }
   writeModels(models);
   syncAgentConfigModels(profile);
   return readModelsRaw();

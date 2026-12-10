@@ -316,7 +316,7 @@ jobs:
             .readdirSync(artifactsDir)
             .filter(
               (name) =>
-                name.startsWith(`hermes-desktop-${version}-`) &&
+                name.startsWith(`BelVEB-PersonalAI-${version}-`) &&
                 name.endsWith("-mac.zip"),
             )
             .sort((a, b) => {

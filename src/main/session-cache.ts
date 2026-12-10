@@ -363,7 +363,7 @@ export function listCachedSessions(
  * Order matters: the durable DB write must succeed before the cache is
  * updated. The previous cache-first + swallow-errors approach left the UI
  * looking renamed while the next syncSessionCache restored the old DB title
- * (Hermes enforces UNIQUE non-NULL titles via idx_sessions_title_unique).
+ * (PersonalAI enforces UNIQUE non-NULL titles via idx_sessions_title_unique).
  */
 export function updateSessionTitle(
   sessionId: string,
@@ -395,7 +395,7 @@ export function updateSessionTitle(
     throw new Error(t("sessions.renameUnavailable", locale));
   }
 
-  // Match Hermes SessionDB.set_session_title: reject conflicts before write so
+  // Match PersonalAI SessionDB.set_session_title: reject conflicts before write so
   // we never partially update the JSON cache on a UNIQUE constraint failure.
   const conflict = db
     .prepare("SELECT id FROM sessions WHERE title = ? AND id != ?")

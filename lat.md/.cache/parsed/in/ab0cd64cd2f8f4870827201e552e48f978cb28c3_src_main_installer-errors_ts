@@ -1,2 +1,2 @@
-v6:a54e3e0e7cde353523b028bdf7bc0b7fe8403e9c
-{"path":"src/main/installer-errors.ts","symbols":[{"name":"buildInstallErrorMessage","kind":"function","startLine":2,"endLine":10,"signature":"function buildInstallErrorMessage("}],"timings":{"readMs":0.016483999999991283,"hashMs":0.006268000000090979,"cacheReadMs":0.015385999999921296,"cacheStatus":"miss","cacheWriteMs":0,"parseMs":0.08913300000006075}}
+v6:1cb8bbb8a5b4c05ea15b4aae48879ec9f18164ea
+{"path":"src/main/installer-errors.ts","symbols":[{"name":"buildInstallErrorMessage","kind":"function","startLine":2,"endLine":10,"signature":"function buildInstallErrorMessage("}],"timings":{"readMs":0.007935000000031778,"hashMs":0.0032920000000444816,"cacheReadMs":0.012142999999980475,"cacheStatus":"miss","cacheWriteMs":0,"parseMs":0.08957500000002483}}

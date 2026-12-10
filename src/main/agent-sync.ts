@@ -30,7 +30,7 @@ import type {
   AgentSyncStatus,
 } from "../shared/agent-sync";
 
-// Syncs desktop profiles (the app's "agents") with the signed-in Hermes One
+// Syncs desktop profiles (the app's "agents") with the signed-in BelVEB-PersonalAI
 // account's cloud agents (backend /api/agents CRUD, bearer-authenticated with
 // the device-login token). Phase 1 scope — the free parts from the backend's
 // docs/agent-sync.md: color, persona (SOUL.md ↔ systemPrompt), memory
@@ -619,7 +619,7 @@ async function runSyncPass(): Promise<AgentSyncResult> {
           agentId: state.agentId,
           action: "skipped",
           warnings: [
-            "Linked to a different Hermes account; left untouched. It resumes syncing when that account signs back in.",
+            "Linked to a different PersonalAI account; left untouched. It resumes syncing when that account signs back in.",
           ],
         });
         continue;

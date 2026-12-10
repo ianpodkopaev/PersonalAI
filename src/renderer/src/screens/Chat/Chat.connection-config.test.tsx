@@ -936,7 +936,7 @@ it.each([
             );
           if (outcome === "socket rejection") {
             gateway.clients.at(-1)!.rejectPending = () =>
-              reject(new Error("Hermes dashboard WebSocket closed"));
+              reject(new Error("PersonalAI dashboard WebSocket closed"));
           }
         });
       }
@@ -1172,7 +1172,7 @@ it("keeps the empty chat avatar on its run profile and updates it with that run"
   await waitFor(() => {
     expect(
       view.container.querySelector(".chat-empty .chat-empty-logo"),
-    ).toHaveAttribute("aria-label", "Hermes");
+    ).toHaveAttribute("aria-label", "PersonalAI");
     expect(
       view.container.querySelector(".chat-empty .profile-avatar-img"),
     ).toBeNull();

@@ -646,7 +646,7 @@ async function mcpApi<T>(
         conn.remoteAuthMode === "auto" &&
         !conn.apiKey.trim() &&
         err instanceof Error &&
-        err.message === "Remote Hermes dashboard token is not configured."
+        err.message === "Remote PersonalAI dashboard token is not configured."
       ) {
         // The shared boundary resolved auto to token mode before rejecting
         // the absent key. Preserve anonymous access only for that outcome.

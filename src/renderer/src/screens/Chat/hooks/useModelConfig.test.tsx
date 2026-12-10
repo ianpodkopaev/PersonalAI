@@ -115,7 +115,7 @@ describe("useModelConfig", () => {
     });
   });
 
-  it("groups a custom Hermes One model under the Hermes One brand while keeping custom routing", async () => {
+  it("groups a custom BelVEB-PersonalAI model under the BelVEB-PersonalAI brand while keeping custom routing", async () => {
     savedModels = [
       {
         id: "hs-swift",

@@ -153,7 +153,7 @@ const LOGOS: Record<Exclude<BrandKey, "unknown">, string> = {
 function detectBrand(provider?: string, modelId?: string): BrandKey {
   const haystack = `${provider || ""} ${modelId || ""}`.toLowerCase();
   // Match "hermesone" specifically — NOT bare "hermes", which would mis-tag
-  // Nous's Hermes-* models (served under the `nous` provider).
+  // Nous's PersonalAI-* models (served under the `nous` provider).
   if (/hermes[-\s]?one/.test(haystack)) return "hermesone";
   if (/(claude|anthropic)/.test(haystack)) return "claude";
   if (/(gemini|google)/.test(haystack)) return "gemini";

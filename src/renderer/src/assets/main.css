@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ========================================================================
-   Hermes One Desktop — Clean Design System
+   BelVEB-PersonalAI Desktop — Clean Design System
    Dark + Light mode, no gradients, flat design
    ======================================================================== */
 
@@ -9422,7 +9422,7 @@ body:has(.shell-vibrant),
   margin: 0 0 10px;
 }
 
-/* Hermes account (device login) — section hint + summary row. */
+/* PersonalAI account (device login) — section hint + summary row. */
 .settings-section-hint {
   font-size: 12px;
   color: var(--text-muted);
@@ -11803,8 +11803,8 @@ body:has(.shell-vibrant),
   margin: 0;
 }
 
-/* Cards — visually separate distinct concerns within a pane (e.g. the Hermes
-   Agent vs Hermes Desktop update channels in About). */
+/* Cards — visually separate distinct concerns within a pane (e.g. the PersonalAI
+   Agent vs BelVEB-PersonalAI update channels in About). */
 .settings-card {
   display: flex;
   flex-direction: column;

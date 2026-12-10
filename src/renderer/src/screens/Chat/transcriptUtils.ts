@@ -10,7 +10,7 @@ export type TranscriptFormat = "text" | "markdown";
  * Serialise a conversation into a clipboard-ready transcript (issue #298).
  *
  * - `text`     → plain `You: …` / `Personal AI Assistant: …` blocks.
- * - `markdown` → `**You:**` / `**Hermes:**` headed blocks.
+ * - `markdown` → `**You:**` / `**PersonalAI:**` headed blocks.
  *
  * Blocks are separated by a blank line. Exported for unit testing.
  */

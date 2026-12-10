@@ -188,7 +188,7 @@ async function remoteMessagingJson<T>(
       !connection.apiKey?.trim() &&
       connection.remoteAuthMode !== "oauth" &&
       error instanceof Error &&
-      error.message === "Remote Hermes dashboard token is not configured."
+      error.message === "Remote PersonalAI dashboard token is not configured."
     ) {
       return anonymousRequest();
     }

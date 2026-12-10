@@ -1,16 +1,11 @@
 import { app, type BrowserWindow, Menu } from "electron";
 import { is } from "@electron-toolkit/utils";
-import { t } from "../../shared/i18n";
-import { getAppLocale } from "../locale";
-
-const APP_NAME = t("common.appName", getAppLocale());
 
 interface MenuDeps {
   getMainWindow: () => BrowserWindow | null;
-  openExternalUrl: (rawUrl: unknown) => void;
 }
 
-export function buildMenu({ getMainWindow, openExternalUrl }: MenuDeps): void {
+export function buildMenu({ getMainWindow }: MenuDeps): void {
   const isMac = process.platform === "darwin";
   const template = [
     ...(isMac
@@ -97,19 +92,8 @@ export function buildMenu({ getMainWindow, openExternalUrl }: MenuDeps): void {
                 accelerator: "Alt+Command+I",
                 click: () => getMainWindow()?.webContents.toggleDevTools(),
               },
-              { type: "separator" as const },
             ]
           : []),
-        {
-          label: `${APP_NAME} — GitHub`,
-          click: () =>
-            openExternalUrl("https://github.com/NousResearch/hermes-agent/"),
-        },
-        {
-          label: "Report an Issue",
-          click: () =>
-            openExternalUrl("https://github.com/fathah/hermes-desktop/issues"),
-        },
       ],
     },
   ] as Electron.MenuItemConstructorOptions[];

@@ -36,6 +36,8 @@ import {
   stripAnsi,
 } from "./utils";
 import { setupAskpass, AskpassHandle } from "./askpass";
+import { ensureBundledServices } from "./bundled-services";
+import { ensureBundledOllamaServer } from "./bundled-ollama";
 import { precacheSudoCredentials } from "./sudoCreds";
 import { HIDDEN_SUBPROCESS_OPTIONS } from "./process-options";
 import { matchesProviderUrl } from "../shared/url-key-map";
@@ -45,6 +47,11 @@ import {
   INSTALLER_VERIFICATION_FAILED,
   verifiedInstallerCommand,
 } from "./installer-download";
+import {
+  embeddedRuntimeDir,
+  materializeEmbeddedRuntime,
+  shouldUseEmbeddedRuntime,
+} from "./embedded-runtime";
 
 const IS_WINDOWS = process.platform === "win32";
 
@@ -58,7 +65,7 @@ if (HERMES_DESKTOP_USER_DATA_DIR) {
   }
 }
 
-// Resolve the Hermes data directory. Precedence:
+// Resolve the PersonalAI data directory. Precedence:
 //   1. HERMES_HOME env var if set (install.ps1 sets it User-scope on
 //      Windows; users may also override manually for WSL/custom setups).
 //   2. On Windows, probe both candidates and pick whichever already has
@@ -101,9 +108,9 @@ function defaultHermesHome(): string {
   return localApp ?? homeDot;
 }
 
-// A Hermes home the user explicitly pointed the app at via the "use an
+// A PersonalAI home the user explicitly pointed the app at via the "use an
 // existing installation" flow (issue #272). Persisted in the desktop's own
-// userData dir — outside any Hermes home — so it can be read here, before
+// userData dir — outside any PersonalAI home — so it can be read here, before
 // HERMES_HOME is resolved. When the selection replaces an inherited
 // HERMES_HOME, remember a one-way fingerprint of that exact value so the same
 // launch environment cannot mask the user's choice again after restart. A
@@ -163,7 +170,7 @@ function readHermesHomeOverride(): StoredHermesHomeOverride | null {
   }
 }
 
-/** Persist (when `home` is set) or clear (when "") the Hermes home override. */
+/** Persist (when `home` is set) or clear (when "") the PersonalAI home override. */
 export function setHermesHomeOverride(home: string): void {
   try {
     const file = hermesHomeOverrideFile();
@@ -219,7 +226,7 @@ export const HERMES_ENV_FILE = join(HERMES_HOME, ".env");
 export const HERMES_CONFIG_FILE = join(HERMES_HOME, "config.yaml");
 export const HERMES_AUTH_FILE = join(HERMES_HOME, "auth.json");
 
-/** The Python + hermes-script paths for a Hermes install rooted at `home`,
+/** The Python + hermes-script paths for a PersonalAI install rooted at `home`,
  *  in the layout the desktop's own installer produces. */
 function installBinariesFor(home: string): { python: string; script: string } {
   const repo = join(home, "hermes-agent");
@@ -291,6 +298,8 @@ export function getEnhancedPath(): string {
           join(home, ".local", "bin"),
           join(home, ".cargo", "bin"),
           join(HERMES_VENV, "bin"),
+          // Fat-bundle helper tools (rg, ffmpeg) materialized under HERMES_HOME.
+          join(HERMES_HOME, "tools", "bin"),
           // Node version manager shim directories
           join(home, ".volta", "bin"),
           join(home, ".asdf", "shims"),
@@ -521,7 +530,7 @@ export function inspectInstallTarget(): InstallTargetInfo {
   };
 }
 
-/** True when `dir` is a Hermes home the desktop can drive as-is — it must
+/** True when `dir` is a PersonalAI home the desktop can drive as-is — it must
  *  contain a `hermes-agent` install with the venv binaries in the layout the
  *  desktop expects. A hand-rolled install with a different layout fails here
  *  rather than being silently adopted into a broken state (issue #272). */
@@ -559,7 +568,7 @@ export function checkInstallStatus(): InstallStatus {
   const verified = installed;
 
   // Local/custom providers don't need an API key. OAuth-backed providers
-  // (including credential-pool entries) can be configured through Hermes
+  // (including credential-pool entries) can be configured through PersonalAI
   // auth.json instead of .env, so check those before falling back to keys.
   let mc: { provider: string; model: string; baseUrl: string } | null = null;
   try {
@@ -685,7 +694,7 @@ export function clearVersionCache(): void {
 
 export function runHermesDoctor(): string {
   if (!canInvokeHermesCli()) {
-    return "Hermes is not installed.";
+    return "PersonalAI is not installed.";
   }
   try {
     const output = execFileSync(HERMES_PYTHON, hermesCliArgs(["doctor"]), {
@@ -748,7 +757,7 @@ export async function runClawMigrate(
   onProgress: (progress: InstallProgress) => void,
 ): Promise<void> {
   if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) {
-    throw new Error("Hermes is not installed.");
+    throw new Error("PersonalAI is not installed.");
   }
 
   const openclaw = checkOpenClawExists();
@@ -813,7 +822,7 @@ export async function runHermesUpdate(
   onProgress: (progress: InstallProgress) => void,
 ): Promise<void> {
   if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) {
-    throw new Error("Hermes is not installed. Please install it first.");
+    throw new Error("PersonalAI is not installed. Please install it first.");
   }
 
   let log = "";
@@ -923,7 +932,7 @@ const STAGE_MARKERS: { pattern: RegExp; step: number; title: string }[] = [
     // used to match here and pinned the progress bar at 100% while Playwright
     // and TUI deps were still running — see issue #104.
     pattern:
-      /Installation complete|hermes command ready|Configuration directory ready|Hermes (installation )?(finished|is ready)/i,
+      /Installation complete|hermes command ready|Configuration directory ready|PersonalAI (installation )?(finished|is ready)/i,
     step: 7,
     title: "Finishing setup",
   },
@@ -959,7 +968,23 @@ export async function runInstall(
     });
   }
 
-  emit("Running official Hermes install script...\n");
+  // macOS App Sandbox (Mac App Store) build: the upstream install.sh cannot
+  // bootstrap a runtime inside the container — its uv-managed Python lands
+  // outside the sandbox and the SSH/HTTPS clone assumptions don't hold — so
+  // it stalls at step 2/7. When the app ships the embedded runtime bundle
+  // (Contents/Resources/embedded-runtime) and no working installation exists
+  // yet, materialize that bundle into HERMES_HOME instead of touching the
+  // network. Non-sandboxed macOS installs keep the verified install.sh path.
+  // @lat: [[embedded-runtime#Install gate]]
+  if (
+    !IS_WINDOWS &&
+    shouldUseEmbeddedRuntime() &&
+    !validateHermesHome(HERMES_HOME)
+  ) {
+    return runEmbeddedInstall(onProgress);
+  }
+
+  emit("Running official PersonalAI install script...\n");
 
   if (IS_WINDOWS) {
     return runInstallWindows(emit);
@@ -1047,10 +1072,10 @@ export async function runInstall(
         } else {
           // The install script can exit non-zero due to benign issues
           // (e.g. git stash pop failure on already-clean repo).
-          // If Hermes is actually installed and working, treat as success.
+          // If PersonalAI is actually installed and working, treat as success.
           if (existsSync(HERMES_PYTHON) && existsSync(HERMES_SCRIPT)) {
             emit(
-              "\nInstall script exited with warnings, but Hermes is installed successfully.\n",
+              "\nInstall script exited with warnings, but PersonalAI is installed successfully.\n",
             );
             resolve();
           } else {
@@ -1068,6 +1093,91 @@ export async function runInstall(
     askpass?.cleanup();
     sudoPrecache.stop();
   }
+}
+
+// Materialize the runtime bundled with the app into HERMES_HOME. Used only on
+// sandboxed macOS (Mac App Store) installs; emits the same 7-step InstallProgress
+// shape as the network path so the install screen needs no changes.
+// @lat: [[embedded-runtime#First-launch materialization]]
+async function runEmbeddedInstall(
+  onProgress: (progress: InstallProgress) => void,
+): Promise<void> {
+  const totalSteps = 7;
+  let log = "";
+  const emit = (step: number, title: string, detail: string): void => {
+    log += `${detail}\n`;
+    onProgress({
+      step,
+      totalSteps,
+      title,
+      detail: detail.trim().slice(0, 120),
+      log,
+    });
+  };
+
+  emit(
+    1,
+    "Checking prerequisites",
+    "Using the runtime bundled with this app — no network install required.",
+  );
+
+  await materializeEmbeddedRuntime({
+    bundleDir: embeddedRuntimeDir(),
+    home: HERMES_HOME,
+    onEvent: (phase, detail) => {
+      if (phase === "validate") {
+        emit(1, "Checking prerequisites", detail);
+      } else if (phase === "copy") {
+        emit(4, `Installing ${t("common.appName", getAppLocale())}`, detail);
+      } else if (phase === "skip") {
+        emit(2, "Setting up runtime", detail);
+      } else if (phase === "fixups") {
+        emit(7, "Finishing setup", detail);
+      }
+    },
+  });
+
+  // Confirm the materialized runtime actually starts before calling the
+  // install a success — the same tolerance the network path applies to a
+  // non-zero installer exit only when the binaries exist.
+  emit(7, "Finishing setup", "Verifying the runtime...");
+  await new Promise<void>((resolve, reject) => {
+    execFile(
+      HERMES_PYTHON,
+      hermesCliArgs(["--version"]),
+      {
+        cwd: HERMES_REPO,
+        env: {
+          ...process.env,
+          PATH: getEnhancedPath(),
+          HOME: homedir(),
+          HERMES_HOME,
+        },
+        timeout: 30000,
+        ...HIDDEN_SUBPROCESS_OPTIONS,
+      },
+      (error) => {
+        if (error) {
+          reject(
+            new Error(
+              `Bundled runtime failed to start: ${(error as Error).message}`,
+            ),
+          );
+          return;
+        }
+        resolve();
+      },
+    );
+  });
+
+  // Fat-bundle wiring: seed the belcal/belmail MCP entries into the agent's
+  // config.yaml, point Playwright at the bundled browser store, and start the
+  // bundled Ollama server so the local model is one-button reachable. Both
+  // are idempotent and no-op on thin bundles.
+  await ensureBundledServices(HERMES_HOME, HERMES_CONFIG_FILE);
+  await ensureBundledOllamaServer(HERMES_HOME);
+
+  emit(7, "Finishing setup", "Installation complete!");
 }
 
 // Resolve a powershell executable. Prefer PowerShell 7 (`pwsh`) when present,
@@ -1193,7 +1303,7 @@ async function runInstallWindows(emit: (t: string) => void): Promise<void> {
       // Same tolerance as the bash path: if the binary tree exists, count it.
       if (existsSync(HERMES_PYTHON) && existsSync(HERMES_SCRIPT)) {
         emit(
-          "\nInstall script exited with warnings, but Hermes is installed successfully.\n",
+          "\nInstall script exited with warnings, but PersonalAI is installed successfully.\n",
         );
         resolve();
       } else {
@@ -1225,7 +1335,7 @@ export async function runHermesBackup(
   profile?: string,
 ): Promise<{ success: boolean; path?: string; error?: string }> {
   if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) {
-    return { success: false, error: "Hermes is not installed." };
+    return { success: false, error: "PersonalAI is not installed." };
   }
   const args = hermesCliArgs();
   if (profile && profile !== "default") args.push("-p", profile);
@@ -1286,7 +1396,7 @@ export async function runHermesImport(
   }
 
   if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) {
-    return { success: false, error: "Hermes is not installed." };
+    return { success: false, error: "PersonalAI is not installed." };
   }
   const targetProfile = profile || getActiveProfileNameSync();
   if (!isValidProfileName(targetProfile)) {
@@ -1294,8 +1404,8 @@ export async function runHermesImport(
   }
   const options: MessageBoxOptions = {
     type: "warning",
-    title: "Restore Hermes backup",
-    message: "Restore this Hermes backup?",
+    title: "Restore PersonalAI backup",
+    message: "Restore this PersonalAI backup?",
     detail: `Archive: ${basename(archive.path)}\nLocal profile: "${targetProfile}"\n\nThis replaces configuration, credentials, sessions and other backup contents. Provider backups may also restore files outside this profile.`,
     buttons: ["Cancel", "Restore backup"],
     defaultId: 0,
@@ -1381,7 +1491,7 @@ export function validateImportArchivePath(
 
 export function runHermesDump(): Promise<string> {
   if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) {
-    return Promise.resolve("Hermes is not installed.");
+    return Promise.resolve("PersonalAI is not installed.");
   }
   return new Promise((resolve) => {
     execFile(

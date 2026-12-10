@@ -33,10 +33,10 @@ describe("platform packaging identity", () => {
   // @lat: [[desktop-updates#Desktop Updates#Stable and beta release channels#Platform package identity]]
   it("retains the macOS bundle name used by release verification", () => {
     const app = new AppInfo(packager, undefined, config.mac);
-    expect(`${app.productFilename}.app`).toBe("PersonalAI.app");
+    expect(`${app.productFilename}.app`).toBe("BelVEB-PersonalAI.app");
     const extendInfo = config.mac?.extendInfo as Record<string, string>;
-    expect(extendInfo.CFBundleName).toBe("PersonalAI");
-    expect(extendInfo.CFBundleDisplayName).toBe("PersonalAI");
+    expect(extendInfo.CFBundleName).toBe("BelVEB-PersonalAI");
+    expect(extendInfo.CFBundleDisplayName).toBe("BelVEB-PersonalAI");
     const verifier = readFileSync(
       join(root, "scripts/verify-native-module-architecture.sh"),
       "utf8",
@@ -44,14 +44,14 @@ describe("platform packaging identity", () => {
     expect(verifier).toContain(`${app.productFilename}.app`);
   });
 
-  it("shows PersonalAI in the Linux application menu", () => {
-    expect(config.linux?.desktop?.entry?.Name).toBe("PersonalAI");
+  it("shows BelVEB-PersonalAI in the Linux application menu", () => {
+    expect(config.linux?.desktop?.entry?.Name).toBe("BelVEB-PersonalAI");
   });
 
   it("keeps the Linux install path space-free and delegates package setup to the builder", () => {
     const app = new AppInfo(packager, undefined, config.linux);
     const installPath = `${installPrefix}/${app.sanitizedProductName}`;
-    expect(installPath).toBe("/opt/PersonalAi");
+    expect(installPath).toBe("/opt/BelVEB-PersonalAI");
     expect(config.deb?.afterInstall).toBeUndefined();
     expect(config.rpm?.afterInstall).toBeUndefined();
   });

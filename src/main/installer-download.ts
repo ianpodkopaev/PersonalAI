@@ -1,6 +1,6 @@
 // Pin the bootstrap script to reviewed upstream bytes. Agent/dependency updates
 // performed by that script retain their own upstream update behavior.
-export const PINNED_INSTALL_COMMIT = "503d863fcd2cbfc0be5a6d6c536fae2e98aa4204";
+export const PINNED_INSTALL_COMMIT = "b5d7318b4d82a6e2752312a47b76ff6ff16395fb";
 export const PINNED_INSTALL_SHA256 =
   "0582d9b1562efcb6e0ac62f4451021667830b830a72ce7d91eaea9fee8b6c09b";
 export const INSTALLER_VERIFICATION_FAILED = 87;
@@ -21,7 +21,7 @@ export function verifiedInstallerCommand(
     `trap 'rm -f "$installer_tmp"' EXIT`,
     `curl -fsSL -o "$installer_tmp" -- ${shellQuote(url)} || exit ${INSTALLER_VERIFICATION_FAILED}`,
     `installer_actual="$( (sha256sum "$installer_tmp" 2>/dev/null || shasum -a 256 "$installer_tmp") | awk '{print $1}' )" || exit ${INSTALLER_VERIFICATION_FAILED}`,
-    `if [ "$installer_actual" != "${sha256}" ]; then echo "Hermes installer checksum mismatch; refusing to execute." >&2; exit ${INSTALLER_VERIFICATION_FAILED}; fi`,
+    `if [ "$installer_actual" != "${sha256}" ]; then echo "PersonalAI installer checksum mismatch; refusing to execute." >&2; exit ${INSTALLER_VERIFICATION_FAILED}; fi`,
     `bash "$installer_tmp" --skip-setup --commit ${PINNED_INSTALL_COMMIT}`,
   ].join("\n");
 }

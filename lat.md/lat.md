@@ -19,6 +19,7 @@ This directory defines the high-level concepts, business logic, and architecture
 - [[vpn]] — the VPN status button in the tab strip's right corner: grey/green shield, credentials popup, and a detached `sudo openconnect` process group killed on disconnect and on quit.
 - [[desktop-updates]] — GitHub release checks, startup upgrade button behavior, and the Settings auto-upgrade preference.
 - [[desktop-security]] — verified Unix bootstrap execution and safe rendering of runtime provider names.
+- [[embedded-runtime]] — the Mac App Store sandbox workaround: a prebuilt agent runtime bundled in Contents/Resources, tokenized at build time and copied into HERMES_HOME on first launch. The fat bundle adds the local Ollama model + server, belcal/belmail MCP servers, openconnect (VPN), rg/ffmpeg and Playwright Chromium.
 - [[agent-capabilities]] — capability-based compatibility between the independent desktop and system-installed Hermes Agent, including bounded runtime evidence and update gating.
 - [[connections]] — the versioned main-process connection registry, stable active connection identity, and lossless migration from the legacy singleton configuration.
 - [[subagents]] — the in-chat roster of a conversation's delegated children, fed by relayed `subagent.*` events and the `subagent.list` roster.

@@ -102,7 +102,7 @@ interface ChatProps {
   /** Stable id for this conversation/run. One <Chat> is mounted per run; all
    *  remain mounted (background sessions) and only the active one is shown. */
   runId: string;
-  /** Stable Hermes machine identity for this run. */
+  /** Stable PersonalAI machine identity for this run. */
   connectionId: string;
   /** Seed transcript when re-opening a session from history; empty for new chats. */
   initialMessages?: ChatMessage[];

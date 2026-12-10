@@ -5,6 +5,12 @@ import { join } from "path";
 import { electronApp, optimizer, is } from "@electron-toolkit/utils";
 import icon from "../../../resources/icon.png?asset";
 import { getPublicConnectionConfig } from "../config";
+import { HERMES_HOME, HERMES_CONFIG_FILE } from "../installer";
+import { ensureBundledServices } from "../bundled-services";
+import {
+  ensureBundledOllamaServer,
+  stopBundledOllamaServer,
+} from "../bundled-ollama";
 import { stopHealthPolling } from "../hermes";
 import { beginDashboardShutdown, stopAllDashboards } from "../dashboard";
 import { cleanupTempMediaFiles } from "../media";
@@ -65,6 +71,13 @@ export function startMainProcess(): void {
   app.whenReady().then(() => {
     electronApp.setAppUserModelId("com.hermes.desktop");
 
+    // Fat MAS bundle: seed the bundled MCP servers (belcal/belmail) and make
+    // sure the bundled Ollama server is up so the local model is reachable at
+    // the provider-registry's localhost address. Both no-op without a
+    // materialized bundle.
+    ensureBundledServices(HERMES_HOME, HERMES_CONFIG_FILE).catch(() => {});
+    void ensureBundledOllamaServer(HERMES_HOME);
+
     app.on("browser-window-created", (_, window) => {
       optimizer.watchWindowShortcuts(window);
     });
@@ -119,7 +132,7 @@ export function startMainProcess(): void {
     });
 
     createWindow();
-    buildMenu({ getMainWindow: () => mainWindow, openExternalUrl });
+    buildMenu({ getMainWindow: () => mainWindow });
 
     app.on("activate", () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
@@ -147,6 +160,9 @@ export function startMainProcess(): void {
         // Same orphan-prevention for the VPN: a detached openconnect would
         // survive quit and keep the tunnel up.
         disconnectVpn();
+        // Same for the bundled Ollama server we started (pid-file guarded —
+        // a user-run Ollama is never touched).
+        stopBundledOllamaServer(HERMES_HOME);
         closeDbConnection();
       }
     },

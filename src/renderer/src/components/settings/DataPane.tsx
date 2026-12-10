@@ -12,7 +12,7 @@ function escapeHtml(value: string): string {
 }
 
 /**
- * Export / import a full Hermes backup archive, plus the OpenClaw → Hermes
+ * Export / import a full PersonalAI backup archive, plus the OpenClaw → PersonalAI
  * migration (which imports config, keys, sessions, and skills — a data import,
  * so it lives here rather than under Community).
  */

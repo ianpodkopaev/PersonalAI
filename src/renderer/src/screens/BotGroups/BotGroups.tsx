@@ -121,7 +121,7 @@ function useBotGroupConnection(connectionId: string): {
   return { identity, ready, request };
 }
 
-/** UI-only state. Hermes is the sole owner of rooms, turns, context and approvals. */
+/** UI-only state. PersonalAI is the sole owner of rooms, turns, context and approvals. */
 export default function BotGroups(props: Props): React.JSX.Element {
   const authority = useBotGroupConnection(props.connectionId);
   return (

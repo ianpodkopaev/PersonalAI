@@ -45,7 +45,7 @@ function Install({
 }: InstallProps): React.JSX.Element {
   const { t } = useI18n();
   // Gate the install behind an explicit confirmation so it can't run
-  // silently and surprise a user who already has Hermes installed (#272).
+  // silently and surprise a user who already has PersonalAI installed (#272).
   const [phase, setPhase] = useState<"confirm" | "running">("confirm");
   const [target, setTarget] = useState<InstallTarget | null>(null);
   const [useExistingError, setUseExistingError] = useState<string | null>(null);
@@ -133,7 +133,7 @@ function Install({
     setTimeout(() => setCopied(false), 2000);
   }
 
-  // "Use an existing installation": let the user point the app at a Hermes
+  // "Use an existing installation": let the user point the app at a PersonalAI
   // install it didn't auto-detect. A valid pick is persisted; the app must
   // restart to adopt it (#272).
   async function handleUseExisting(): Promise<void> {
