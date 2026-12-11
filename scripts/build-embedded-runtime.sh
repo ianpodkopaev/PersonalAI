@@ -393,6 +393,9 @@ else
   git clone https://github.com/NousResearch/hermes-agent.git "$BUNDLE/hermes-agent"
   git -C "$BUNDLE/hermes-agent" checkout --detach "$PINNED_COMMIT"
 fi
+# Remove pre-installed skills from the bundled runtime — users install skills
+# on demand via the app's registry UI, not bundled with the build.
+rm -rf "$BUNDLE/hermes-agent/skills/"*/ "$BUNDLE/hermes-agent/optional-skills/"*/ 2>/dev/null || true
 rm -rf "$AGENT_TMP"
 
 # ── 3. Hermes-managed Node (same major install.sh requires) ───────────────
