@@ -901,6 +901,80 @@ mkdir -p "$BUNDLE/playwright-browsers"
 if compgen -G "$ROOT/macbuild/playwright-browsers/chromium-*" >/dev/null 2>&1; then
   echo "==> Using pre-shipped Playwright browsers..."
   cp -R "$ROOT/macbuild/playwright-browsers/." "$BUNDLE/playwright-browsers/"
+  # Some staged Playwright trees were flattened (real files at the framework
+  # root plus a real Versions/Current directory). codesign rejects those as
+  # "bundle format is ambiguous"; restore the symlink layout when the root
+  # entries are byte-identical to Versions/<ver>/.
+  "$PY_BIN" - "$BUNDLE/playwright-browsers" <<'PYEOF'
+import filecmp
+import hashlib
+import os
+import shutil
+import sys
+
+root = sys.argv[1]
+fixed = 0
+
+
+def identical(a: str, b: str) -> bool:
+    if os.path.isfile(a) and os.path.isfile(b):
+        if os.path.getsize(a) != os.path.getsize(b):
+            return False
+        with open(a, "rb") as fa, open(b, "rb") as fb:
+            ha = hashlib.sha256()
+            hb = hashlib.sha256()
+            while True:
+                da = fa.read(1 << 20)
+                db = fb.read(1 << 20)
+                if da != db:
+                    return False
+                ha.update(da)
+                hb.update(db)
+                if not da:
+                    break
+            return ha.digest() == hb.digest()
+    if os.path.isdir(a) and os.path.isdir(b):
+        na = sorted(os.listdir(a))
+        nb = sorted(os.listdir(b))
+        if na != nb:
+            return False
+        return all(identical(os.path.join(a, x), os.path.join(b, x)) for x in na)
+    return False
+
+
+for dirpath, _dirnames, _filenames in os.walk(root):
+    if not dirpath.endswith(".framework"):
+        continue
+    versions = os.path.join(dirpath, "Versions")
+    current = os.path.join(versions, "Current")
+    if not os.path.isdir(current) or os.path.islink(current):
+        continue
+    vers = [
+        d
+        for d in os.listdir(versions)
+        if d != "Current" and os.path.isdir(os.path.join(versions, d))
+    ]
+    if len(vers) != 1:
+        continue
+    ver = vers[0]
+    entries = [e for e in os.listdir(dirpath) if e != "Versions"]
+    if not all(identical(os.path.join(dirpath, e), os.path.join(versions, ver, e))
+               for e in entries):
+        print(f"    WARNING: flattened framework {dirpath} is not identical to "
+              f"Versions/{ver} — leaving it alone")
+        continue
+    for name in entries:
+        path = os.path.join(dirpath, name)
+        if os.path.islink(path) or os.path.isfile(path):
+            os.remove(path)
+        else:
+            shutil.rmtree(path)
+        os.symlink(f"Versions/Current/{name}", path)
+    shutil.rmtree(current)
+    os.symlink(ver, current)
+    fixed += 1
+print(f"    restored {fixed} flattened Playwright framework(s)")
+PYEOF
 fi
 if [[ -f "$ROOT/macbuild/chrome-mac-arm64.zip" && -f "$BUNDLE/hermes-agent/pm/lock.json" ]]; then
   CFT_REV="$("$PY_BIN" -c "import json;print(json.load(open('$BUNDLE/hermes-agent/pm/lock.json'))['packages']['chromium']['version'].split('+')[0])" 2>/dev/null || true)"
