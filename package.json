@@ -30,6 +30,7 @@
     "check:macbuild": "bash scripts/check-macbuild-staging.sh",
     "build:mas": "npm run build:embedded-runtime && electron-vite build && electron-builder --mac mas --config.mac.notarize=false",
     "build:mas-dev": "npm run build:embedded-runtime && electron-vite build && electron-builder --mac mas-dev --config.mac.notarize=false",
+    "build:mas-pkg": "bash scripts/mas-pkg-large-payload.sh",
     "build:linux": "electron-vite build && electron-builder --linux",
     "build:rpm": "npm run build && electron-builder --linux rpm",
     "test:watch": "vitest"

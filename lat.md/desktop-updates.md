@@ -162,6 +162,8 @@ MAS requires App Sandbox, so the target uses its own entitlements file, `build/e
 
 Known MAS review risks for this app: it downloads and installs the Hermes Agent at first run (guideline 2.5.2 restricts downloading executable code), and `electron-updater`/GitHub releases cannot deliver updates to MAS installs (App Store updates only).
 
+The embedded-runtime .pkg step needs `productbuild --large-payload` once the bundle carries multi-gigabyte model blobs (nested packages otherwise refuse files above ~8 GiB with a misleading "Can't write temporary package" error); after `npm run build:mas` fails at that step, `npm run build:mas-pkg` ([[scripts/mas-pkg-large-payload.sh]]) rebuilds the .pkg from the signed app and checks its signature. See [[embedded-runtime#MAS signing and packaging]].
+
 ### Native module packaging
 
 Stable and beta macOS builds verify the exact architecture-specific `better-sqlite3` prebuild that the packaged runtime loads.

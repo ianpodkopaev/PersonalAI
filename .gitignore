@@ -70,6 +70,6 @@ lat.md/.cache/*.lock
 *.p8
 *.cer
 *.mobileprovision
-*.provisionprofile
+*.provisionprofile*
 /Серт*
 /Сертификат*
