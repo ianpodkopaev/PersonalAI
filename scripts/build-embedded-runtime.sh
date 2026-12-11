@@ -70,7 +70,7 @@
 #   macbuild/bin/uv                   uv binary for the build machine (prereq)
 #
 # Fat-bundle knobs (env):
-#   EMBED_OLLAMA_MODEL   model tag to pull (default qwen4:35b-a3b-nvfp4)
+#   EMBED_OLLAMA_MODEL   model tag to pull (default qwen4-200k:latest)
 #   EMBED_SKIP_MODEL=1    skip the model (thin bundle, for fast iteration)
 #   EMBED_OLLAMA_MODELS_DIR pre-shipped OLLAMA_MODELS store (default
 #                         macbuild/ollama-models; skips the registry pull)
@@ -294,7 +294,7 @@ VPNC_SCRIPT_SHA256="f0c4d936a382f07711263242699b5e2d85d1ace37136bb78785d352997c1
 # the weights are platform-correct for the target (the linux store's nvfp4
 # blobs are not necessarily loadable by an arm64 Ollama). Override with
 # EMBED_OLLAMA_MODEL=tag.
-OLLAMA_MODEL_TAG="${EMBED_OLLAMA_MODEL:-qwen4:35b-a3b-nvfp4}"
+OLLAMA_MODEL_TAG="${EMBED_OLLAMA_MODEL:-qwen4-200k:latest}"
 OLLAMA_PORT="${EMBED_OLLAMA_PORT:-11434}"
 
 # belcal/belmail Exchange MCP scripts (PEP 723, deps: mcp/exchangelib/urllib3).
@@ -590,10 +590,17 @@ ollama_serve_until_ready() {
 
 if [[ -x "$BUNDLE/ollama/ollama" && "${EMBED_SKIP_MODEL:-0}" != "1" ]]; then
   MODEL_READY=0
+  # If the user's own ollama holds the default port, walk forward to a free
+  # one instead of skipping the model step entirely.
+  if curl -fsS "http://127.0.0.1:${OLLAMA_PORT}/api/version" >/dev/null 2>&1; then
+    while curl -fsS "http://127.0.0.1:$((OLLAMA_PORT + 1))/api/version" >/dev/null 2>&1; do
+      OLLAMA_PORT=$((OLLAMA_PORT + 1))
+    done
+    OLLAMA_PORT=$((OLLAMA_PORT + 1))
+    warn "port ${OLLAMA_PORT} — using a free port for the build-time verify server"
+  fi
   export OLLAMA_HOST="127.0.0.1:${OLLAMA_PORT}"
-  if curl -fsS "http://${OLLAMA_HOST}/api/version" >/dev/null 2>&1; then
-    warn "something already listens on ${OLLAMA_HOST} (your own ollama?) — stop it first, or set EMBED_SKIP_MODEL=1"
-  else
+  if true; then
     # 1) Pre-shipped store: copy in (APFS clonefile when possible) + verify.
     if [[ -d "$MODEL_STORE_PRE" ]] && { [[ -d "$MODEL_STORE_PRE/manifests" ]] || [[ -d "$MODEL_STORE_PRE/manifests-v2" ]]; }; then
       echo "==> Copying pre-shipped model store from $MODEL_STORE_PRE..."
@@ -904,6 +911,49 @@ if [[ -f "$ROOT/macbuild/chrome-mac-arm64.zip" && -f "$BUNDLE/hermes-agent/pm/lo
     if unzip -q "$ROOT/macbuild/chrome-mac-arm64.zip" -d "$CFT_ENTRY"; then
       : > "$CFT_ENTRY/INSTALLATION_COMPLETE"
       echo "    agent Chromium store entry staged: tools/chromium-$CFT_REV"
+      # The pre-shipped zip stores the macOS framework symlinks as tiny text
+      # files (the link target as content); unzip leaves them as regular
+      # files, and a flattened framework makes codesign report "bundle format
+      # is ambiguous". Restore the standard layout: Versions/Current ->
+      # <version dir>, and the framework-root Resources/Libraries/Helpers/
+      # <binary> entries -> Versions/Current/<name>.
+      "$PY_BIN" - "$CFT_ENTRY" <<'PYEOF'
+import os
+import sys
+
+root = sys.argv[1]
+fixed = 0
+for dirpath, _dirnames, filenames in os.walk(root):
+    if not dirpath.endswith(".framework"):
+        continue
+    current = os.path.join(dirpath, "Versions", "Current")
+    if os.path.isfile(current) and not os.path.islink(current):
+        try:
+            target = open(current, "rb").read().decode("utf-8").strip()
+        except OSError:
+            target = ""
+        if target and os.path.isdir(os.path.join(dirpath, "Versions", target)):
+            os.remove(current)
+            os.symlink(target, current)
+            fixed += 1
+    for name in filenames:
+        path = os.path.join(dirpath, name)
+        if os.path.islink(path):
+            continue
+        try:
+            if os.path.getsize(path) > 256:
+                continue
+            content = open(path, "rb").read().decode("utf-8").strip()
+        except (OSError, UnicodeDecodeError):
+            continue
+        if content.startswith("Versions/") and os.path.exists(
+            os.path.join(dirpath, content)
+        ):
+            os.remove(path)
+            os.symlink(content, path)
+            fixed += 1
+print(f"    restored {fixed} Chrome framework symlink(s)")
+PYEOF
     else
       warn "could not extract chrome-mac-arm64.zip; the agent will fetch Chromium on first use"
     fi
