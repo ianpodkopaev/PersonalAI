@@ -64,3 +64,12 @@ lat.md/.cache/*.lock
 
 # Offline bundle staging (35 GB) — ships via rsync/USB, never via git
 /macbuild/
+
+# Signing secrets — never commit certificates, private keys, or profiles
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+*.provisionprofile
+/Серт*
+/Сертификат*

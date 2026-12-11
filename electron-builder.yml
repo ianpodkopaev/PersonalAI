@@ -1,5 +1,5 @@
 afterPack: build/afterPack.js
-appId: com.nousresearch.hermes
+appId: com.sh9f8qsvaw.personalai
 # productName is space-free so the Linux .deb installs to
 # /opt/BelVEB-PersonalAI/personalai. A spaced path crashed Chromium's zygote
 # on launch because argv[0] containing whitespace is forwarded verbatim into
@@ -17,6 +17,10 @@ files:
   # The embedded runtime ships via mas extraResources only; never double-pack
   # it into the asar (it is ~1.5 GB).
   - "!resources/embedded-runtime/**"
+  # macbuild/ is 36 GB of offline build staging (wheels, bottles, model
+  # stores) — never app content. electron-builder ignores .gitignore, so
+  # exclude it explicitly or the asar balloons and productbuild dies.
+  - "!macbuild/**"
 asarUnpack:
   - resources/**
   - node_modules/better-sqlite3/prebuilds/*.node
@@ -37,6 +41,11 @@ nsis:
   oneClick: true
   perMachine: false
 mac:
+  # Mac App Store provisioning profile (installed at
+  # ~/Library/MobileDevice/Provisioning Profiles/PersonalAI_Mac.provisionprofile,
+  # tied to the "3rd Party Mac Developer Application" identity). Used by the
+  # mas target; harmless for other mac targets.
+  provisioningProfile: "/Users/user/Library/MobileDevice/Provisioning Profiles/PersonalAI_Mac.provisionprofile"
   # User-facing bundle/executable name. Renaming it means an existing
   # install is not replaced in place; users remove the old copy once.
   executableName: BelVEB-PersonalAI
@@ -54,6 +63,13 @@ mac:
   hardenedRuntime: true
   gatekeeperAssess: false
   notarize: true
+  # The sandboxed MAS build cannot run the network install.sh inside the App
+  # Sandbox container, so it ships a prebuilt PersonalAI runtime that the app
+  # copies into HERMES_HOME on first launch. Built by
+  # scripts/build-embedded-runtime.sh (npm run build:embedded-runtime).
+  extraResources:
+    - from: resources/embedded-runtime
+      to: embedded-runtime
 # Mac App Store target (npm run build:mas). MAS requires App Sandbox, so it
 # uses its own entitlements file. The signing identity ("Apple Distribution" /
 # "3rd Party Mac Developer Application") and a "Mac App Store" provisioning
@@ -71,6 +87,25 @@ mas:
   extraResources:
     - from: resources/embedded-runtime
       to: embedded-runtime
+
+# Local-run MAS development build (npm run build:mas-dev). Same sandboxed MAS
+# packaging as `mas` but signed for local launch with an Apple Development /
+# "Mac Developer" identity and a "Mac App Store" DEVELOPMENT provisioning
+# profile that includes this Mac's UDID. NOT uploadable to TestFlight/App Store.
+# Prereqs (Apple Developer portal, team SH9F8QSVAW):
+#   1. Create an "Apple Development" (or Mac App Development) signing cert and
+#      install it in the login keychain.
+#   2. Create a Mac App Store *development* provisioning profile for
+#      com.sh9f8qsvaw.personalai that includes this Mac (UDID
+#      00006050-001A68661487401C), download it, and set MAS_DEV_PROFILE below
+#      (or place it at the default path).
+masDev:
+  type: development
+  entitlements: build/entitlements.mas.plist
+  entitlementsInherit: build/entitlements.mas.plist
+  provisioningProfile: "/Users/user/Library/MobileDevice/Provisioning Profiles/PersonalAI_Mac_Dev.provisionprofile"
+  # extraResources inherited from `mas` (duplicating it here makes
+  # electron-builder copy the bundle twice and fail on read-only files).
 dmg:
   artifactName: ${name}-${version}-${arch}.${ext}
 linux:

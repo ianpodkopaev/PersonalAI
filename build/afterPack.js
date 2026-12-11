@@ -38,6 +38,10 @@ function signInsideOut(appPath) {
 
 exports.default = async function afterPack(context) {
   if (context.electronPlatformName !== "darwin") return;
+  // MAS builds are always signed by electron-builder after this hook (the
+  // identity may be auto-detected from the keychain without CSC_* env vars),
+  // so an ad-hoc pass here would just be re-signed — skip it entirely.
+  if (context.electronPlatformName === "mas") return;
   // Real signing happens after this hook; don't touch it when a certificate is set.
   if (process.env.CSC_LINK || process.env.CSC_NAME) return;
 
