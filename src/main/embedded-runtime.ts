@@ -21,7 +21,7 @@
 // scripts/build-embedded-runtime-linux.sh on Linux):
 //   embedded-runtime/
 //     manifest.json          — schema, pinned agent commit, versions
-//     python/…              — uv-managed CPython 3.11 (UV_PYTHON_INSTALL_DIR)
+//     python/…              — uv-managed CPython 3.14 (agent core deps require >=3.14)
 //     node/…                — Hermes-managed Node (same major as install.sh)
 //     hermes-agent/          — pinned clone + venv/ + node_modules/
 //     belcal/               — belcal_mcp.py + mail_mcp.py + venv/ (fat build)

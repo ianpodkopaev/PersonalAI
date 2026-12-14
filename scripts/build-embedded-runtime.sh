@@ -21,7 +21,7 @@
 # What lands in the bundle (layout mirrors what install.sh produces under
 # HERMES_HOME, so the app-side copy needs no layout translation):
 #   manifest.json       schema/commit/version metadata read by the app gate
-#   python/             CPython 3.11 (pre-shipped darwin tarball, else uv-managed)
+#   python/             CPython 3.14 (agent core deps require >=3.14; pre-shipped darwin tarball, else uv-managed)
 #   node/               Hermes-managed Node, same major install.sh requires
 #   hermes-agent/       pinned source (pre-ship or clone) + venv/ + node_modules/
 #   belcal/             belcal_mcp.py + mail_mcp.py + venv/ (mcp, exchangelib)
@@ -308,7 +308,10 @@ if [[ -z "$BELMCP_SRC" ]]; then
 fi
 BELMCP_SRC="${BELMCP_SRC:-$HOME/git/belmcp}"
 
-PYTHON_VERSION="3.11"
+# The agent's pyproject.toml pins its core deps (openai, httpx, ruamel.yaml,
+# pydantic, …) behind `python_version >= '3.14'` markers — a 3.11 venv installs
+# NONE of them and the gateway crash-loops (ModuleNotFoundError: ruamel).
+PYTHON_VERSION="3.14"
 NODE_VERSION="26"
 
 DESKTOP_VERSION="$(node -p "require('$ROOT/package.json').version" 2>/dev/null || true)"
@@ -348,12 +351,12 @@ fi
 
 PY_BIN=""
 for cand in \
-  "$BUNDLE"/python/cpython-"$PYTHON_VERSION"*/bin/python3.11 \
-  "$BUNDLE"/python/python/bin/python3.11 \
-  "$BUNDLE"/python/bin/python3.11; do
+  "$BUNDLE"/python/cpython-"$PYTHON_VERSION"*/bin/python3 \
+  "$BUNDLE"/python/python/bin/python3 \
+  "$BUNDLE"/python/bin/python3; do
   if [[ -x "$cand" ]]; then PY_BIN="$cand"; break; fi
 done
-[[ -n "$PY_BIN" ]] || fail "Could not locate CPython $PYTHON_VERSION under $UV_PYTHON_INSTALL_DIR (expected cpython-*/bin/python3.11 or python/bin/python3.11)"
+[[ -n "$PY_BIN" ]] || fail "Could not locate CPython $PYTHON_VERSION under $UV_PYTHON_INSTALL_DIR (expected cpython-*/bin/python3 or python/bin/python3)"
 PYVER="$("$PY_BIN" --version 2>&1 | awk '{print $2}')"
 echo "    $($PY_BIN --version) -> $PY_BIN"
 
