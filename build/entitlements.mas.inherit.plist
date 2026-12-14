@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <!--
+      Child entitlements for every nested bundle in the MAS app: the Electron
+      Framework and the Helper apps (Helper, GPU, Renderer, Plugin).
+
+      com.apple.security.inherit is REQUIRED. The helpers are spawned by the
+      already-sandboxed main process, so they inherit that sandbox across
+      exec. Without "inherit", libsecinit tries to apply a second, fresh
+      App Sandbox to the helper, the kernel rejects it with
+      "deny(1) forbidden-sandbox-reinit", and the helper traps in
+      _libsecinit_appsandbox during dyld init (GPU/renderer/network all die,
+      the app shows no window). With "inherit" they join the parent's
+      container instead. This mirrors @electron/osx-sign's
+      entitlements/default.mas.child.plist.
+
+      Do not add regular sandbox capabilities (network, files, camera, ...)
+      here: an inheriting child is constrained by the parent's sandbox, and
+      App Store review expects child entitlements to stay minimal.
+
+      The cs.* keys are still needed per-signature on arm64 Electron: the
+      renderer JIT and the framework's unsigned executable memory do not come
+      from the inherited sandbox.
+    -->
+    <key>com.apple.security.app-sandbox</key>
+    <true/>
+    <key>com.apple.security.inherit</key>
+    <true/>
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
+  </dict>
+</plist>

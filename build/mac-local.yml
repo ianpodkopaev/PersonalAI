@@ -4,8 +4,10 @@
 # sandboxed structure as the MAS target — the app ships the embedded runtime
 # via extraResources and the first-launch materialization gate activates
 # (sandboxed home) — but ad-hoc signed by the afterPack hook
-# (ADHOC_ENTITLEMENTS env var), so it launches locally without an Apple
-# Development cert. NOT uploadable to TestFlight/App Store; the MAS
+# (ADHOC_ENTITLEMENTS env var; nested code is signed with the matching
+# ADHOC_ENTITLEMENTS_INHERIT plist so sandboxed helpers inherit the parent
+# sandbox instead of re-initializing it), so it launches locally without an
+# Apple Development cert. NOT uploadable to TestFlight/App Store; the MAS
 # artifact stays `npm run build:mas`.
 extends: file:electron-builder.yml
 mac:

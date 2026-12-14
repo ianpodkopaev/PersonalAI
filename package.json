@@ -31,7 +31,7 @@
     "build:mas": "npm run build:embedded-runtime && electron-vite build && electron-builder --mac mas --config.mac.notarize=false",
     "build:mas-dev": "npm run build:embedded-runtime && electron-vite build && electron-builder --mac mas-dev --config.mac.notarize=false",
     "build:mas-pkg": "bash scripts/mas-pkg-large-payload.sh",
-    "build:mac-local": "electron-vite build && ADHOC_ENTITLEMENTS=build/entitlements.mas.plist electron-builder --mac --dir --config build/mac-local.yml",
+    "build:mac-local": "electron-vite build && ADHOC_ENTITLEMENTS=build/entitlements.mas.plist ADHOC_ENTITLEMENTS_INHERIT=build/entitlements.mas.inherit.plist electron-builder --mac --dir --config build/mac-local.yml",
     "build:linux": "electron-vite build && electron-builder --linux",
     "build:rpm": "npm run build && electron-builder --linux rpm",
     "test:watch": "vitest"

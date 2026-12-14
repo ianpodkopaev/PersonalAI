@@ -9,11 +9,31 @@ directories:
   buildResources: build
 files:
   - "!**/.vscode/*"
-  - "!src/*"
+  - "!src/**"
   - "!electron.vite.config.{js,ts,mjs,cjs}"
   - "!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}"
   - "!{.env,.env.*,.npmrc,pnpm-lock.yaml}"
   - "!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}"
+  # Repo-only content. electron-builder's default is "everything on disk
+  # except the negations above", so without these the app.asar ships the whole
+  # working tree (docs, crates, tests, and — fatally — lat.md/.cache, which is
+  # rewritten while a build runs). A file that changes size between the asar
+  # header pass and the data copy shifts every following entry's offset, so
+  # Resources/app.asar/package.json decodes as garbage and Electron aborts the
+  # launch with "Unable to find a valid app" (exit 1, no window, no crash
+  # report). build/afterPack.js now verifies every asar entry hash, but keep
+  # the tree lean regardless.
+  - "!lat.md/**"
+  - "!docs/**"
+  - "!crates/**"
+  - "!tests/**"
+  - "!scripts/**"
+  - "!changelogs/**"
+  - "!previews/**"
+  - "!services/**"
+  - "!{.claude,.codex,.agents}/**"
+  - "!{.github,assets}/**"
+  - "!{a,b}"
   # The embedded runtime ships via mas extraResources only; never double-pack
   # it into the asar (it is ~1.5 GB).
   - "!resources/embedded-runtime/**"
@@ -75,9 +95,16 @@ mac:
 # .pkg. Notarization is disabled here because App Store review replaces it.
 mas:
   entitlements: build/entitlements.mas.plist
-  entitlementsInherit: build/entitlements.mas.plist
+  # Nested bundles (Electron Framework + Helper apps) must NOT repeat the app's
+  # full sandbox entitlements. They are spawned by the already-sandboxed main
+  # process and need com.apple.security.inherit so libsecinit joins the parent
+  # sandbox. Without it the kernel rejects a second sandbox init
+  # ("forbidden-sandbox-reinit") and every helper traps in
+  # _libsecinit_appsandbox at dyld init — the app starts but never shows a
+  # window. See build/entitlements.mas.inherit.plist.
+  entitlementsInherit: build/entitlements.mas.inherit.plist
   # App Store Connect requires a numeric CFBundleVersion; bump per upload.
-  bundleVersion: 5
+  bundleVersion: 7
   # The sandboxed MAS build cannot run the network install.sh inside the App
   # Sandbox container, so it ships a prebuilt PersonalAI runtime that the app
   # copies into HERMES_HOME on first launch. Built by
@@ -100,7 +127,7 @@ mas:
 masDev:
   type: development
   entitlements: build/entitlements.mas.plist
-  entitlementsInherit: build/entitlements.mas.plist
+  entitlementsInherit: build/entitlements.mas.inherit.plist
   provisioningProfile: "/Users/user/Library/MobileDevice/Provisioning Profiles/PersonalAI_Mac_Dev.provisionprofile"
   # extraResources inherited from `mas` (duplicating it here makes
   # electron-builder copy the bundle twice and fail on read-only files).

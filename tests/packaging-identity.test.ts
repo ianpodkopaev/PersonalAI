@@ -44,6 +44,26 @@ describe("platform packaging identity", () => {
     expect(verifier).toContain(`${app.productFilename}.app`);
   });
 
+  // @lat: [[desktop-updates#Desktop Updates#Stable and beta release channels#Mac App Store build#Sandboxed helper entitlements]]
+  it("signs MAS helpers with inheriting entitlements, not a second sandbox", () => {
+    // Helpers spawned by the sandboxed main process must join its sandbox via
+    // com.apple.security.inherit. Repeating app-sandbox without inherit makes
+    // libsecinit apply a second sandbox, which the kernel rejects with
+    // "forbidden-sandbox-reinit" (helpers trap before any JS runs).
+    const mas = config.mas as { entitlements: string; entitlementsInherit: string };
+    expect(mas.entitlementsInherit).toBe("build/entitlements.mas.inherit.plist");
+    expect((config.masDev as { entitlementsInherit: string }).entitlementsInherit).toBe(
+      "build/entitlements.mas.inherit.plist",
+    );
+
+    const child = readFileSync(join(root, mas.entitlementsInherit), "utf8");
+    expect(child).toMatch(/<key>com\.apple\.security\.app-sandbox<\/key>\s*<true\/>/);
+    expect(child).toMatch(/<key>com\.apple\.security\.inherit<\/key>\s*<true\/>/);
+
+    const app = readFileSync(join(root, mas.entitlements), "utf8");
+    expect(app).not.toContain("com.apple.security.inherit");
+  });
+
   it("shows BelVEB-PersonalAI in the Linux application menu", () => {
     expect(config.linux?.desktop?.entry?.Name).toBe("BelVEB-PersonalAI");
   });
