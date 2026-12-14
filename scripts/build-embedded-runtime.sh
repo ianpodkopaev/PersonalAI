@@ -50,7 +50,7 @@
 #   macbuild/ollama-models/           pre-pulled OLLAMA_MODELS store (step 8)
 #   macbuild/cpython-*.tar.gz          managed CPython for darwin arm64 (step 1)
 #   macbuild/node-v*-darwin-*.tar.gz  managed Node for darwin arm64 (step 3)
-#   macbuild/wheels/                  PyPI wheels (macOS arm64, cp311): agent
+#   macbuild/wheels/                  PyPI wheels (macOS arm64, cp314): agent
 #                                     [all] + belcal deps, resolved offline (steps 4/6).
 #                                     Must also carry the PEP 517 build backend
 #                                     (setuptools==84.1.0, wheel==0.48.0) and its

@@ -60,7 +60,7 @@ have_glob "$MB/cpython-${PYVER}.*-aarch64-apple-darwin*.tar.gz" 1 "staged CPytho
 have_glob "$MB/node-v${NODEVER}.*-darwin-arm64.tar.*" 1 "staged Node darwin tarball"
 [[ -x "$MB/bin/uv" && -x "$MB/bin/uvx" ]] && ok "uv + uvx darwin binaries (macbuild/bin)" || bad "macbuild/bin/uv(x) missing or not executable"
 
-echo "== python wheels (macosx arm64 / cp311) =="
+echo "== python wheels (macosx arm64 / cp314) =="
 NW="$(ls "$MB/wheels" 2>/dev/null | grep -c '\.whl$')"
 [[ "$NW" -ge 64 ]] && ok "wheels/ ($NW wheels)" || bad "wheels/ has $NW wheels, want ≥64 (61 resolved + setuptools/wheel/packaging build backend)"
 for w in "mcp-2.3.0" "setuptools-84.1.0" "wheel-0.48.0" "packaging-" "pydantic_core-"; do
