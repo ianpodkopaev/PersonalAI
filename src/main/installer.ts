@@ -37,6 +37,7 @@ import {
 } from "./utils";
 import { setupAskpass, AskpassHandle } from "./askpass";
 import { ensureBundledServices } from "./bundled-services";
+import { seedFirstRunDefaults } from "./first-run";
 import { ensureBundledOllamaServer } from "./bundled-ollama";
 import { precacheSudoCredentials } from "./sudoCreds";
 import { HIDDEN_SUBPROCESS_OPTIONS } from "./process-options";
@@ -1178,6 +1179,11 @@ async function runEmbeddedInstall(
   // are idempotent and no-op on thin bundles.
   await ensureBundledServices(HERMES_HOME, HERMES_CONFIG_FILE);
   await ensureBundledOllamaServer(HERMES_HOME);
+
+  // First-run presets: generated API_SERVER_KEY + the first local Ollama
+  // model, so the install ends ready (gateway auth, non-empty model picker).
+  // Both no-op when already configured or a live gateway owns the profile.
+  await seedFirstRunDefaults();
 
   emit(7, "Finishing setup", "Installation complete!");
 }

@@ -46,6 +46,8 @@ An MAS-distribution-signed app cannot launch on the build Mac (launchd spawn fai
 
 [[src/main/embedded-runtime.ts#materializeEmbeddedRuntime]] copies the bundle into HERMES_HOME with token substitution. The copy is idempotent, yields to the event loop, and handles multi-GB model blobs via chunked or clonefile paths.
 
+Concurrent calls for the same home are serialized through an in-flight promise (React StrictMode and Fast-Refresh remounts in dev can start two installs at once, which previously raced the wipe+copy pass and failed with EEXIST on venv symlinks); symlink creation additionally tolerates EEXIST so a re-copy over a partial tree never fails the install.
+
 Files above `LARGE_FILE_THRESHOLD` (64 MB) take a chunked raw-copy path instead of the read-into-memory token scan, and on APFS the `ollama-models` store is cloned with `cp -c -R` (copy-on-write) when source and destination share a volume, falling back to the chunked copy otherwise.
 
 The `.embedded-runtime.json` marker plus a critical-path check (the venv python symlink chain must resolve) skip the copy when nothing changed and trigger a re-copy after an app/bundle update, a deleted file, or an interrupted attempt. Only builder-owned top-level directories (`hermes-agent`, `python`, `node`, `belcal`, `ollama`, `ollama-models`, `openconnect`, `tools`, `playwright-browsers`) are replaced; user data in HERMES_HOME is untouched, and a fat→thin bundle downgrade leaves no orphans. [[src/main/installer.ts#runInstall]] then verifies the runtime with `python --version` before reporting success, emitting the same 7-step progress shape as the network path.
@@ -77,6 +79,12 @@ On macOS the script installs a LaunchAgent (`~/Library/LaunchAgents/com.nousrese
 The desktop seeds the agent's config.yaml and environment for bundle-carried services on every launch; all operations are idempotent no-ops without a bundle.
 
 [[src/main/bundled-services.ts#seedBundledMcpServers]] upserts `belcal` and `belmail` MCP entries (command = the vendored venv python, args = the vendored scripts) via the same [[src/main/mcp-servers.ts#upsertMcpServerInConfig]] the UI uses; corporate credentials (BELCAL_* env) are deliberately not bundled and are entered once in the app's MCP UI. [[src/main/bundled-services.ts#ensurePlaywrightEnv]] points `PLAYWRIGHT_BROWSERS_PATH` at the bundle's browser store unless the operator already set it. The seed imports mcp-servers lazily at call time to avoid a load-time cycle (mcp-servers → hermes → … → attachment-staging reads HERMES_HOME from installer.ts at module scope). [[src/main/vpn.ts#connectVpn]] prefers the bundled `openconnect` (absolute path inside the sandbox container) over a PATH lookup, and [[src/main/models.ts#seedDefaults]] adds the build-time-pulled local model (manifest `ollamaModel`, provider `ollama`) to the first-run model library. [[tests/bundled-services.test.ts]] covers seeding, idempotency, and the env guard.
+
+## First-run defaults seeding
+
+A fresh install comes out immediately usable: [[src/main/first-run.ts#seedFirstRunDefaults]] generates an `API_SERVER_KEY`, picks the first local Ollama model, and starts the agent gateway.
+
+It runs at the end of the embedded install and, for existing installs, at app start. All three steps are idempotent and skip profiles whose gateway is already running (writing a key or model under a live gateway would desync it). The key lands in the profile `.env` before the gateway's first start, so the desktop and the api_server platform authenticate from the first launch; the model is written via `setModelConfig` (`provider: custom`, base `localhost:11434/v1`) and the Setup screen's auto-configuration preserves it instead of overwriting it with an empty model.
 ## Local pipeline test
 
 The embedded runtime materialization was verified on a non-sandboxed ad-hoc signed build (December 11, 2026) and re-verified on the Linux packaged path after the CPython 3.14 switch (December 14, 2026).

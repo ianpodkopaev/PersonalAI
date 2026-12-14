@@ -5,13 +5,18 @@ import { join } from "path";
 import { electronApp, optimizer, is } from "@electron-toolkit/utils";
 import icon from "../../../resources/icon.png?asset";
 import { getPublicConnectionConfig } from "../config";
-import { HERMES_HOME, HERMES_CONFIG_FILE } from "../installer";
+import {
+  HERMES_HOME,
+  HERMES_CONFIG_FILE,
+  validateHermesHome,
+} from "../installer";
+import { ensureApiServerKey, ensureFirstRunModel } from "../first-run";
 import { ensureBundledServices } from "../bundled-services";
 import {
   ensureBundledOllamaServer,
   stopBundledOllamaServer,
 } from "../bundled-ollama";
-import { stopHealthPolling } from "../hermes";
+import { startGateway, stopHealthPolling } from "../hermes";
 import { beginDashboardShutdown, stopAllDashboards } from "../dashboard";
 import { cleanupTempMediaFiles } from "../media";
 import { closeDbConnection } from "../db";
@@ -77,6 +82,19 @@ export function startMainProcess(): void {
     // materialized bundle.
     ensureBundledServices(HERMES_HOME, HERMES_CONFIG_FILE).catch(() => {});
     void ensureBundledOllamaServer(HERMES_HOME);
+
+    // A working local install: seed the first-run defaults (generated
+    // API_SERVER_KEY, first local Ollama model) and start the agent gateway
+    // right away, so the status bar reads online without a first-message
+    // round-trip. All steps are idempotent no-ops once configured.
+    if (validateHermesHome(HERMES_HOME)) {
+      void ensureApiServerKey()
+        .then(() => {
+          void startGateway();
+        })
+        .catch(() => {});
+      void ensureFirstRunModel().catch(() => {});
+    }
 
     app.on("browser-window-created", (_, window) => {
       optimizer.watchWindowShortcuts(window);

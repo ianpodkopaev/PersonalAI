@@ -367,10 +367,13 @@ async function copyTree(
     if (entry.isSymbolicLink()) {
       const target = readlinkSync(s);
       mkdirSync(dirname(d), { recursive: true });
-      symlinkSync(
-        relativizeLinkTarget(target, d, ctx.srcRoot, ctx.homeRoot),
-        d,
-      );
+      try {
+        symlinkSync(relativizeLinkTarget(target, d, ctx.srcRoot, ctx.homeRoot), d);
+      } catch (err) {
+        // A repeated/concurrent copy over the same tree already created this
+        // entry (e.g. venv lib64 -> lib). Skip instead of failing the install.
+        if ((err as NodeJS.ErrnoException).code !== "EEXIST") throw err;
+      }
     } else if (entry.isDirectory()) {
       await copyTree(s, d, ctx);
     } else if (entry.isFile()) {
@@ -418,7 +421,27 @@ export interface MaterializeResult {
  *  with the real home path. Idempotent: skips when the marker matches the
  *  bundle manifest and the critical paths exist; re-copies otherwise
  *  (app/bundle update, interrupted earlier copy, deleted files). */
+/** One in-flight materialization per home, keyed by the target directory. */
+const materializationsInFlight = new Map<string, Promise<MaterializeResult>>();
+
 export async function materializeEmbeddedRuntime(
+  opts: MaterializeOptions,
+): Promise<MaterializeResult> {
+  // React StrictMode (dev) and Fast-Refresh remounts can start two installs
+  // concurrently; without serialization both race the wipe+copy pass and the
+  // loser hits EEXIST on symlinks the winner already created (venv lib64).
+  const running = materializationsInFlight.get(opts.home);
+  if (running) return running;
+  const done = materializeEmbeddedRuntimeImpl(opts);
+  materializationsInFlight.set(opts.home, done);
+  try {
+    return await done;
+  } finally {
+    materializationsInFlight.delete(opts.home);
+  }
+}
+
+async function materializeEmbeddedRuntimeImpl(
   opts: MaterializeOptions,
 ): Promise<MaterializeResult> {
   const manifest = readEmbeddedRuntimeManifest(opts.bundleDir);
