@@ -60,6 +60,8 @@ The thin MAS bundle (`EMBED_SKIP_MODEL=1`) ships no model store, so the model re
 
 It resolves the store the same way [[src/main/installer.ts]] resolves HERMES_HOME (env override → MAS sandbox container `~/Library/Containers/com.sh9f8qsvaw.personalai/Data/.hermes` → `~/.hermes`), and defaults the tag to `qwen4:35b-a3b-nvfp4` on arm64 macOS, `qwen4:35b-a3b-q4_K_M` elsewhere.
 
+[[scripts/download-model.sh]] is the curl-only variant for machines without the ollama binary: it assembles the same store straight from the registry API (manifest + content-addressed blobs named `sha256-<hex>`, `--verify` sha256-checks each blob), idempotent and resumable at blob granularity; the manifest file alone is what makes `ollama list` (and the app) see the model — verified against a live 0.40.21 server, `manifests-v2/` is not required.
+
 On macOS the script installs a LaunchAgent (`~/Library/LaunchAgents/com.nousresearch.hermes.ollama.plist`, KeepAlive + RunAtLoad — launchd is the systemd analog; a bare `ollama serve &` dies on Ctrl-C) whose environment points `OLLAMA_MODELS` at the store. The pull is client→server: the store location is decided by the *running* server's env, so the agent must be up before `ollama pull` runs; when something already listens on 11434 (the user's own Ollama) the agent install is skipped and the pull lands in that server's store — the app reaches the model via `localhost:11434` either way. The NVFP4 tag is MLX-gated (the server rejects it where no MLX runtime exists); `--model`, `--home` and `--uninstall` override the defaults. Once the store has manifests, [[src/main/bundled-ollama.ts#ensureBundledOllamaServer]] starts the bundled server on next launch with no app change.
 
 ## Bundled services seeding
