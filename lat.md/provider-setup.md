@@ -1,8 +1,20 @@
 # Provider setup
 
-The first-run screen where the user picks an AI provider and enters credentials before the app is usable. Rendered by [[src/renderer/src/screens/Setup/Setup.tsx]], it writes the chosen provider/base-URL via `setModelConfig` and any key via `setEnv`.
+The first-run screen that makes the app usable: it configures local Ollama and continues, falling back to the picker only when that write fails. Rendered by [[src/renderer/src/screens/Setup/Setup.tsx]], the fallback form still writes the chosen provider and any key.
 
 The provider list is data-driven from `PROVIDERS.setup` in [[src/renderer/src/constants.ts]]. Each entry carries an `envKey`, `configProvider`, `baseUrl`, and `needsKey`; selecting a card drives which form fields show (API key, or the Local server/base-URL flow).
+
+## Auto local Ollama skip
+
+[[src/renderer/src/screens/Setup/Setup.tsx#Setup]] skips provider selection and configures the local Ollama server (`custom` + `http://localhost:11434/v1`, the `ollama` preset in [[src/renderer/src/constants.ts#LOCAL_PRESETS]]). The `autoSkip` prop (default on) disables the skip so the provider form can still be exercised.
+
+### Configures on mount
+
+A mounted Setup writes the local Ollama model configuration to the setup profile and completes immediately, without rendering the provider grid.
+
+### Falls back to the form on failure
+
+When the automatic write fails, the provider form renders instead of completing — defaulted to the local provider with the Ollama base URL filled in, showing the save error.
 
 ## Setup profile credentials
 

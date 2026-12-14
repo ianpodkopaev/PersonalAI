@@ -2,7 +2,9 @@ import type { AppLocale } from "./types";
 
 export const SOURCE_LOCALE: AppLocale = "en";
 export const FALLBACK_LOCALE: AppLocale = "en";
-export const DEFAULT_ACTIVE_LOCALE: AppLocale = "en";
+// The app ships Russian as its default active language; English remains the
+// fallback and source locale for missing keys.
+export const DEFAULT_ACTIVE_LOCALE: AppLocale = "ru";
 export const APP_LOCALES: AppLocale[] = [
   "en",
   "ar",

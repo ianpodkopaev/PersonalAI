@@ -60,7 +60,7 @@ describe("Hermes home adoption", () => {
     rmSync(testRoot, { recursive: true, force: true });
   });
 
-  // @lat: [[onboarding#Install confirm + progress#Existing-install environment handoff]]
+  // @lat: [[onboarding#Install progress#Existing-install environment handoff]]
   it("reuses the adopted home after a restart with the same inherited home", async () => {
     const firstLaunch = await import("../src/main/installer");
     firstLaunch.setHermesHomeOverride(selectedHome);

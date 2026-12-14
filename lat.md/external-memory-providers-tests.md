@@ -87,9 +87,9 @@ A failed refresh clears the old provider list while memory stays usable. A subse
 
 A deferred discovery rejection from an old profile cannot replace the current profile's provider list or disable its controls.
 
-## Welcome setup before optional integration
+## Welcome start action
 
-The actual Welcome component offers setup and connection actions before the optional download card, routes SSH and Remote panels, and opens only the fixed Graphnosis destination.
+The actual Welcome component renders a single primary start action that routes into the local install, without optional connection or download cards.
 
 ## Required configuration read failure
 

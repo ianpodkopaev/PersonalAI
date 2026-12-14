@@ -64,7 +64,7 @@ it.each(["default", "work"])(
         value: api,
       });
       const onComplete = vi.fn();
-      render(createElement(Setup, { profile, onComplete }));
+      render(createElement(Setup, { profile, onComplete, autoSkip: false }));
       fireEvent.click(screen.getByText("constants.localName"));
       fireEvent.click(screen.getByText("setup.localPresets.api_route"));
       fireEvent.change(screen.getByPlaceholderText("sk-..."), {

@@ -1,10 +1,4 @@
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const i18nState = vi.hoisted(() => ({
@@ -22,7 +16,7 @@ describe("Install", () => {
     i18nState.t = (key: string): string => `en:${key}`;
   });
 
-  // @lat: [[onboarding#Install confirm + progress#Single-run installation]]
+  // @lat: [[onboarding#Install progress#Single-run installation]]
   it("does not restart an active installation when translations change", async () => {
     let resolveInstall!: (result: { success: boolean; error?: string }) => void;
     const startInstall = vi.fn(
@@ -36,11 +30,6 @@ describe("Install", () => {
     Object.defineProperty(window, "hermesAPI", {
       configurable: true,
       value: {
-        inspectInstallTarget: vi.fn().mockResolvedValue({
-          hermesHome: "/tmp/hermes",
-          repoPath: "/tmp/hermes/hermes-agent",
-          state: "fresh",
-        }),
         onInstallProgress: vi.fn(() => removeProgressListener),
         startInstall,
       },
@@ -48,12 +37,10 @@ describe("Install", () => {
 
     const props = {
       onComplete: vi.fn(),
-      onFailed: vi.fn(),
       onCancel: vi.fn(),
     };
     const view = render(<Install {...props} />);
 
-    fireEvent.click(screen.getByText("en:install.confirmInstallBtn"));
     await waitFor(() => expect(startInstall).toHaveBeenCalledTimes(1));
 
     i18nState.t = (key: string): string => `fr:${key}`;
@@ -67,10 +54,22 @@ describe("Install", () => {
     });
 
     expect(startInstall).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByText("fr:install.retryInstallation"));
-    expect(props.onFailed).toHaveBeenCalledWith(
-      "fr:install.installationFailedHint",
-    );
+  });
+
+  // @lat: [[onboarding#Install progress#Failure state offers only copy logs]]
+  it("shows the support message and only the copy-logs action on failure", async () => {
+    Object.defineProperty(window, "hermesAPI", {
+      configurable: true,
+      value: {
+        onInstallProgress: vi.fn(() => vi.fn()),
+        startInstall: vi.fn(async () => ({ success: false })),
+      },
+    });
+    render(<Install onComplete={vi.fn()} onCancel={vi.fn()} />);
+
+    await screen.findAllByText("en:install.installationFailed");
+    expect(screen.queryByText("en:install.retryInstallation")).toBeNull();
+    expect(screen.getByText("en:install.copyLogs")).toBeTruthy();
   });
   // @lat: [[desktop-updates#Agent phases#Running phase is indeterminate]]
   it.each([
@@ -92,11 +91,6 @@ describe("Install", () => {
       Object.defineProperty(window, "hermesAPI", {
         configurable: true,
         value: {
-          inspectInstallTarget: vi.fn(async () => ({
-            hermesHome: "/isolated/home",
-            repoPath: "/isolated/agent",
-            state: "update",
-          })),
           onInstallProgress: vi.fn((cb) => {
             progress = cb;
             return vi.fn();
@@ -109,10 +103,7 @@ describe("Install", () => {
           ),
         },
       });
-      render(
-        <Install onComplete={vi.fn()} onFailed={vi.fn()} onCancel={vi.fn()} />,
-      );
-      fireEvent.click(screen.getByText("en:install.confirmInstallBtn"));
+      render(<Install onComplete={vi.fn()} onCancel={vi.fn()} />);
       await waitFor(() =>
         expect(window.hermesAPI.startInstall).toHaveBeenCalledOnce(),
       );

@@ -2,7 +2,7 @@ export default {
   preparing: "Подготовка...",
   startingInstall: "Запуск установки",
   installationComplete: "Установка завершена",
-  installationFailed: "Ошибка установки",
+  installationFailed: "Ой, произошла ошибка, обратитесь к тех. саппорту",
   installingHermes: "Установка Движка Персонального ИИ Ассистента",
   installationFailedHint:
     "Установка не удалась. Попробуйте ещё раз или установите через терминал.",

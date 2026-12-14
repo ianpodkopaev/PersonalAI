@@ -417,49 +417,6 @@ function Welcome({
         </button>
         <p className="onboard-note">{t("welcome.installSizeHint")}</p>
       </div>
-
-      <div className="onboard-divider">
-        <span>{t("welcome.dividerOr")}</span>
-      </div>
-
-      <div className="onboard-connect-row">
-        <button
-          className="onboard-btn onboard-btn-glass"
-          onClick={() => setPanel("ssh")}
-        >
-          <KeyRound size={16} />
-          <span>{t("settings.connectSsh")}</span>
-        </button>
-        <button
-          className="onboard-btn onboard-btn-glass"
-          onClick={() => setPanel("remote")}
-        >
-          <Globe size={16} />
-          <span>{t("welcome.connectRemote")}</span>
-        </button>
-      </div>
-
-      <div className="onboard-graphnosis">
-        <div>
-          <div className="onboard-graphnosis-title">
-            {t("welcome.graphnosisTitle")}
-          </div>
-          <p className="onboard-graphnosis-body">
-            {t("welcome.graphnosisBody")}
-          </p>
-        </div>
-        <button
-          type="button"
-          className="onboard-btn onboard-btn-glass"
-          onClick={() =>
-            void window.hermesAPI.openExternal(
-              "https://graphnosis.com/download",
-            )
-          }
-        >
-          <span>{t("welcome.graphnosisDownload")}</span>
-        </button>
-      </div>
     </OnboardHero>
   );
 }

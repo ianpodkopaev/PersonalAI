@@ -1,10 +1,14 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ExternalLink, Check } from "../../assets/icons";
 import { PROVIDERS, LOCAL_PRESETS, DASHSCOPE_ENDPOINTS } from "../../constants";
 import { useI18n } from "../../components/useI18n";
 import VerifyWarningBanner from "../../components/VerifyWarningBanner";
 import BrandLogo from "../../components/common/BrandLogo";
 import { expectedEnvKeyForUrl } from "../../../../shared/url-key-map";
+
+const OLLAMA_BASE_URL =
+  LOCAL_PRESETS.find((p) => p.id === "ollama")?.baseUrl ??
+  "http://localhost:11434/v1";
 
 interface SetupProps {
   onComplete: () => void;
@@ -13,6 +17,8 @@ interface SetupProps {
   verifyWarning?: boolean;
   onReinstall?: () => void;
   onDismissVerifyWarning?: () => void;
+  /** Skip provider selection and configure the local Ollama server. */
+  autoSkip?: boolean;
 }
 
 function Setup({
@@ -21,15 +27,71 @@ function Setup({
   verifyWarning,
   onReinstall,
   onDismissVerifyWarning,
+  autoSkip = true,
 }: SetupProps): React.JSX.Element {
   const { t } = useI18n();
-  const [selectedProvider, setSelectedProvider] = useState("openrouter");
+  const [selectedProvider, setSelectedProvider] = useState("local");
   const [apiKey, setApiKey] = useState("");
-  const [baseUrl, setBaseUrl] = useState("http://localhost:1234/v1");
+  const [baseUrl, setBaseUrl] = useState(OLLAMA_BASE_URL);
   const [modelName, setModelName] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [showKey, setShowKey] = useState(false);
+  // True once the automatic local-Ollama configuration is applied.
+  const [autoConfigured, setAutoConfigured] = useState(!autoSkip);
+  const translateRef = useRef(t);
+
+  useEffect(() => {
+    translateRef.current = t;
+  }, [t]);
+
+  // Configure the local Ollama server and continue without showing the
+  // provider form. On failure the regular form stays so the user can fix it.
+  useEffect(() => {
+    if (autoConfigured) return;
+    let cancelled = false;
+    (async () => {
+      setSaving(true);
+      try {
+        // Preserve a first-run preset (the embedded bundle seeds the first
+        // local Ollama model before Setup runs) — auto-configure only fills
+        // the provider/baseUrl when no model is selected yet.
+        const current = await window.hermesAPI.getModelConfig(profile);
+        await window.hermesAPI.setModelConfig(
+          "custom",
+          current?.model || "",
+          OLLAMA_BASE_URL,
+          profile,
+        );
+        if (cancelled) return;
+        setAutoConfigured(true);
+        onComplete();
+      } catch {
+        if (!cancelled) {
+          // Show the regular form (defaulted to the local provider) so the
+          // user can fix the configuration manually.
+          setAutoConfigured(true);
+          setError(translateRef.current("setup.saveFailed"));
+          setSaving(false);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [autoConfigured, onComplete, profile]);
+
+  // While the automatic configuration runs, show only a brief saving state.
+  if (!autoConfigured) {
+    return (
+      <div className="screen setup-screen">
+        <div className="setup-panel">
+          <h1 className="setup-title">{t("setup.title")}</h1>
+          <p className="setup-subtitle">{t("setup.saving")}</p>
+        </div>
+      </div>
+    );
+  }
 
   const provider = PROVIDERS.setup.find((p) => p.id === selectedProvider)!;
   const isLocal = selectedProvider === "local";

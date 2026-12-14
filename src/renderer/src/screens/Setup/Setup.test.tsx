@@ -43,7 +43,9 @@ describe("Setup", () => {
     async (profile) => {
       const api = installHermesAPI();
       const onComplete = vi.fn();
-      render(<Setup profile={profile} onComplete={onComplete} />);
+      render(
+        <Setup profile={profile} onComplete={onComplete} autoSkip={false} />,
+      );
 
       fireEvent.click(screen.getByText("Alibaba DashScope"));
       fireEvent.change(screen.getByPlaceholderText("sk-..."), {
@@ -67,4 +69,34 @@ describe("Setup", () => {
       expect(onComplete).toHaveBeenCalled();
     },
   );
+
+  // @lat: [[provider-setup#Provider setup#Auto local Ollama skip#Configures on mount]]
+  it("configures the local Ollama server and skips provider selection", async () => {
+    const api = installHermesAPI();
+    const onComplete = vi.fn();
+    render(<Setup onComplete={onComplete} />);
+
+    await waitFor(() => {
+      expect(api.setModelConfig).toHaveBeenCalledWith(
+        "custom",
+        "",
+        "http://localhost:11434/v1",
+        undefined,
+      );
+    });
+    expect(onComplete).toHaveBeenCalledOnce();
+    expect(screen.queryByText("setup.providerCards.local.name")).toBeNull();
+  });
+
+  // @lat: [[provider-setup#Provider setup#Auto local Ollama skip#Falls back to the form on failure]]
+  it("keeps the provider form when the automatic configuration fails", async () => {
+    const api = installHermesAPI();
+    api.setModelConfig.mockRejectedValueOnce(new Error("disk full"));
+    const onComplete = vi.fn();
+    render(<Setup onComplete={onComplete} />);
+
+    await waitFor(() => expect(screen.getByText("setup.saveFailed")));
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(screen.getByText("setup.continue")).toBeTruthy();
+  });
 });

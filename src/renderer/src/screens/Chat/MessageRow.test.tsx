@@ -1,5 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// These tests match the English copy-button label. The app default locale is
+// Russian, so pin English in localStorage before the I18nProvider module
+// captures its initial locale at import time.
+vi.hoisted(() => {
+  localStorage.setItem("hermes-locale", "en");
+});
+
 import { I18nProvider } from "../../components/I18nProvider";
 import { MessageRow } from "./MessageRow";
 

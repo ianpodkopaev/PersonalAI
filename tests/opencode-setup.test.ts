@@ -104,7 +104,7 @@ it.each(
     const untouchedConfig = readFileSync(join(other, "config.yaml"), "utf8");
     const untouchedEnv = readFileSync(join(other, ".env"), "utf8");
     const onComplete = vi.fn();
-    render(createElement(Setup, { profile, onComplete }));
+    render(createElement(Setup, { profile, onComplete, autoSkip: false }));
     expect(PROVIDERS.options).toContainEqual({ value: id, label: name });
     fireEvent.click(screen.getByRole("button", { name }));
     fireEvent.change(screen.getByPlaceholderText("sk-..."), {

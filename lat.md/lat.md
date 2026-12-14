@@ -14,6 +14,7 @@ This directory defines the high-level concepts, business logic, and architecture
 - [[web-preview]] — the in-app split-screen webview and the `partition`-based gate that lets only it load remote HTTPS while staying sandboxed.
 - [[code-blocks]] — collapsible long code blocks, and why expansion state is keyed on source position to survive react-markdown's streaming remounts.
 - [[rtl-chat]] — per-block message direction, LTR code isolation, and Persian locale registration with English fallback.
+- [[app-locale]] — Russian is the default active locale (English remains source/fallback), and the test-setup shim that restores jsdom storage under Node 26.
 - [[loading-indicators]] — the thinking-orbs dotted-orb loaders behind every loading state, and the OrbLoader wrapper that pins dark/light from the Hermes theme registry instead of the library's auto-detection.
 - [[window-chrome]] — the browser-style title bar where open-conversation tabs sit on top of the window drag region, clickable while empty space still drags.
 - [[vpn]] — the VPN status button in the tab strip's right corner: grey/green shield, credentials popup, and a detached `sudo openconnect` process group killed on disconnect and on quit.

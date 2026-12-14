@@ -4,7 +4,7 @@ export default {
   subtitle:
     "Ваш улучшающийся ИИ-ассистент, работающий локально на вашем устройстве. Приватный, мощный и постоянно развивается.",
   installIssueTitle: "Проблема установки",
-  getStarted: "Начать",
+  getStarted: "Приступить",
   retryInstall: "Повторить установку",
   terminalInstallHint: "Установите через терминал и вернитесь:",
   recheck: "Я установил — проверить ещё раз",
@@ -14,7 +14,8 @@ export default {
   dividerOr: "или",
   connectRemote: "Подключить удалённый Персональный ИИ Ассистент",
   connectRemoteTitle: "Подключить удалённый Персональный ИИ Ассистент",
-  connectRemoteSubtitle: "Введите URL запущенного сервера API Персонального ИИ Ассистента.",
+  connectRemoteSubtitle:
+    "Введите URL запущенного сервера API Персонального ИИ Ассистента.",
   remoteServerUrl: "URL сервера",
   remoteApiKey: "API Key (необязательно)",
   remoteApiKeyPlaceholder: "Bearer-токен (API_SERVER_KEY)",

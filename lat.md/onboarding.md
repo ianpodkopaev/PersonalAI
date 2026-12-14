@@ -6,7 +6,7 @@ The `.onboard-screen` CSS scope owns `color-scheme: dark`, its dark surface and 
 
 ## OnboardHero
 
-[[src/renderer/src/components/common/OnboardHero.tsx#OnboardHero]] renders the shared `onboard-*` chrome: aurora + vignette + starfield backdrop, a glowing wordmark (74:48, wider than the old square emblem slot), an uppercase `eyebrow` label, an upright `title`, and page-specific `children` inside a reveal-on-settle body.
+[[src/renderer/src/components/common/OnboardHero.tsx#OnboardHero]] renders the shared `onboard-*` chrome: aurora + vignette + starfield backdrop, a glowing wordmark (74:48, wider than the old emblem), an uppercase `eyebrow` label, an upright `title`, and page-specific `children` inside a reveal-on-settle body.
 
 Props: `eyebrow`, `title`, `children`, `intro` (play the full intro), `wide` (widen the column for the installing terminal). All visual tokens live under the `ONBOARDING HERO (shared)` block in `main.css`.
 
@@ -24,13 +24,11 @@ The entrance itself is pure CSS: the flying `<img>` runs `onboardEntrance` (opac
 
 [[src/renderer/src/screens/Welcome/Welcome.tsx#Welcome]] is the default first-run view. Its no-error state renders through `OnboardHero intro`.
 
-The hero carries a localized eyebrow (`welcome.eyebrow` — "HERMES ONE" in English, "Персональный ИИ Ассистент" in Russian), subtitle, a gradient "Get Started" pill, and glass "Connect via SSH" / "Connect to Remote Personal AI Assistant" pills. The install-error state and the SSH / remote connect panels keep the legacy `.welcome-screen` layout.
+The hero carries a localized eyebrow (`welcome.eyebrow` — "HERMES ONE" in English, "Персональный ИИ Ассистент" in Russian), subtitle, a size hint, and a single gradient start pill (`welcome.getStarted` — "Get Started" in English, "Приступить" in Russian). The SSH / remote connect pills and the Graphnosis card are gone from the hero: the only path forward is the local install. The install-error state and the SSH / remote connect panels keep the legacy `.welcome-screen` layout.
 
-## Install confirm + progress
+## Install progress
 
-[[src/renderer/src/screens/Install/Install.tsx#Install]] renders both the pre-install confirmation and the running progress through `OnboardHero` (no intro — the emblem fades in place).
-
-The confirm view (eyebrow "SETUP", title "Before installing") shows the target path in an `.onboard-field`, a `.onboard-note-card` describing the fresh/update/replace state, and Install / Use-existing / Cancel actions.
+[[src/renderer/src/screens/Install/Install.tsx#Install]] renders the running installation through `OnboardHero` (no intro — the emblem fades in place). The old pre-install confirmation is gone: the install starts on mount; failure shows a support message and only the copy-logs action.
 
 The progress view (`wide`) shows phase labels and an indeterminate bar while work is running; successful completion reaches 100 percent (see [[desktop-updates#Agent phases]]). It then shows then a **fixed-size** terminal log window (`.onboard-terminal`): its body has a constant height and scrolls internally, so streaming log lines never reflow the surrounding layout. The log auto-scrolls to the newest line.
 
@@ -46,9 +44,13 @@ An adopted install wins over the exact inherited `HERMES_HOME` active during sel
 
 ### Single-run installation
 
-After confirmation, one mounted install screen starts exactly one installer run even if the active locale changes while that run is pending.
+One mounted install screen starts exactly one installer run even if the active locale changes while that run is pending.
 
-The running effect is keyed only by its phase. A current translation reference supplies localized fallback errors without making translation identity an effect dependency, which prevents language changes from restarting installation. [[src/renderer/src/screens/Install/Install.test.tsx]] covers the invariant.
+The running effect fires once on mount. A current translation reference supplies localized fallback errors without making translation identity an effect dependency, which prevents language changes from restarting installation. [[src/renderer/src/screens/Install/Install.test.tsx]] covers the invariant.
+
+### Failure state offers only copy logs
+
+A failed installation shows the localized support message as its title and offers only the copy-logs action — no retry or other manual fixes.
 
 ## Startup splash
 

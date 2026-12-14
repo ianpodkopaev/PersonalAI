@@ -21,8 +21,10 @@ describe("shared i18n", () => {
     expect(t("welcome.title", "fa")).toBe(t("welcome.title", "en"));
   });
 
-  it("returns English text by default", () => {
-    expect(t("welcome.title")).toBe("Welcome to Personal AI Assistant");
+  it("returns Russian text by default", () => {
+    expect(t("welcome.title")).toBe(
+      "Добро пожаловать в Персональный ИИ Ассистент",
+    );
   });
 
   it("falls back to the key when an English key is missing", () => {
@@ -42,7 +44,9 @@ describe("shared i18n", () => {
   });
 
   it("returns id text when available", () => {
-    expect(t("welcome.title", "id")).toBe("Selamat datang di Personal AI Assistant");
+    expect(t("welcome.title", "id")).toBe(
+      "Selamat datang di Personal AI Assistant",
+    );
   });
 
   it("returns pl text when available", () => {
@@ -50,7 +54,9 @@ describe("shared i18n", () => {
   });
 
   it("returns he text when available", () => {
-    expect(t("welcome.title", "he")).toBe("ברוכים הבאים ל-Personal AI Assistant");
+    expect(t("welcome.title", "he")).toBe(
+      "ברוכים הבאים ל-Personal AI Assistant",
+    );
   });
 
   it("reports he as a right-to-left locale", () => {

@@ -172,11 +172,6 @@ function App(): React.JSX.Element {
     setScreen("setup");
   }
 
-  function handleInstallFailed(error: string): void {
-    setInstallError(error);
-    setScreen("welcome");
-  }
-
   function handleRetryInstall(): void {
     setInstallError(null);
     setScreen("installing");
@@ -233,7 +228,6 @@ function App(): React.JSX.Element {
         return (
           <Install
             onComplete={handleInstallComplete}
-            onFailed={handleInstallFailed}
             onCancel={() => setScreen("welcome")}
           />
         );
