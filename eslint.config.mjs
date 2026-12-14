@@ -11,6 +11,10 @@ export default defineConfig(
       "**/node_modules",
       "**/dist",
       "**/out",
+      // Packaging/bundle artifacts — gitignored build output that must never
+      // be linted (contains multi-MB generated bundles).
+      "dist-bundle/**",
+      "resources/embedded-runtime/**",
       ".claude/**",
       ".agents/**",
       "build/**",
