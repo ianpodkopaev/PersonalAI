@@ -1,6 +1,6 @@
 {
   "name": "belveb-personalai",
-  "version": "0.7.11",
+  "version": "1.0.0",
   "description": "BelVEB-PersonalAI — self-improving AI assistant",
   "main": "./out/main/index.js",
   "author": "fathah",
@@ -31,6 +31,7 @@
     "build:mas": "npm run build:embedded-runtime && electron-vite build && electron-builder --mac mas --config.mac.notarize=false",
     "build:mas-dev": "npm run build:embedded-runtime && electron-vite build && electron-builder --mac mas-dev --config.mac.notarize=false",
     "build:mas-pkg": "bash scripts/mas-pkg-large-payload.sh",
+    "build:mac-local": "electron-vite build && ADHOC_ENTITLEMENTS=build/entitlements.mas.plist electron-builder --mac --dir --config build/mac-local.yml",
     "build:linux": "electron-vite build && electron-builder --linux",
     "build:rpm": "npm run build && electron-builder --linux rpm",
     "test:watch": "vitest"

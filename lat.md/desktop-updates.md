@@ -14,6 +14,12 @@ Desktop users install release downloads. npm commands apply to source dependenci
 
 [README](../README.md) directs users to the project download site or GitHub Releases and distinguishes them from the source-checkout commands in the [Contributing Guide](../CONTRIBUTING.md). The README promises the guide's existing dependency and development commands (`npm install`, `npm run dev`), without implying the guide also documents source builds. The package name in `package.json` is build metadata, not an app installation command. Release workflows and `electron-builder.yml` remain the distribution source of truth.
 
+## macOS export compliance declaration
+
+`electron-builder.yml` declares `ITSAppUsesNonExemptEncryption: false` in `mac.extendInfo` so uploaded macOS builds (TestFlight/App Store) ship with the export-compliance answer baked into `Info.plist`.
+
+The app only uses Apple-provided TLS/HTTPS encryption, which is exempt under US export rules, so the declaration prevents App Store Connect from blocking a build with "Missing Export Compliance Documents" ("Нет экспортных документов"). If the app ever gains non-exempt cryptography, this value must be flipped to `true` and export documentation provided in App Store Connect.
+
 ## Progress evidence
 
 Desktop downloads preserve measured bytes, speed and fractional percent. Unknown totals and inactive progress remain explicit rather than appearing as a frozen zero-percent download.

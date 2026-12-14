@@ -987,9 +987,6 @@ function Layout({
         </aside>
 
         <main className="content">
-          {/* VPN status button: absolutely positioned over the right end of the
-            title-bar strip (z 1002 > the bar's 1001); no flow impact. */}
-          <VpnControl />
           {/* Doubles as the window drag strip — keep it first so it owns the top
             band; the warning banner (if any) sits just below it. */}
           <ActiveSessionsBar
@@ -1000,6 +997,13 @@ function Layout({
             onNew={handleNewChat}
             getAppearance={getAppearance}
           />
+          {/* VPN status button: absolutely positioned over the right end of the
+            title-bar strip (z 1002 > the bar's 1001); no flow impact. It must
+            come *after* the bar in the DOM: Electron merges `app-region`
+            rectangles in document order (later wins), so the button's no-drag
+            carve-out only survives if it is the last region declared there —
+            otherwise the bar's drag rect re-covers it and swallows the click. */}
+          <VpnControl />
           {verifyWarning && onReinstall && onDismissVerifyWarning && (
             <VerifyWarningBanner
               onReinstall={onReinstall}

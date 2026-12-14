@@ -1,0 +1,27 @@
+[package]
+name = "storytold"
+version = "0.7.7"
+edition = "2021"
+license = "MIT"
+description = "MCP server for office documents (DOCX, PPTX, XLSX) with full read/write capabilities"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zip = "2"
+log = "0.4"
+
+# DOCX support — minimal ZIP-based .docx reader/writer (Office Open XML)
+docx-rust = { git = "https://github.com/ImportExcelIndia/docx-rust", branch = "main", optional = true }
+openxml = { version = "0.20", optional = true }
+
+# XLSX support — calamine for reading, quick-xlsx-style ZIP for writing
+calamine = { version = "0.23", features = ["format"] }
+zip = "2"
+
+[features]
+default = []
+full = ["docx-full", "xlsx-full"]
+docx-full = ["docx-rust", "openxml"]
+xlsx-full = ["calamine"]

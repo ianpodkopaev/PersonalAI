@@ -1,0 +1,11 @@
+# PersonalAI default profile — starter configuration.
+# All MCP server entries are optional; add/remove as needed.
+
+model: gpt-4o
+
+mcp_servers:
+  storytold:
+    command: "uvx"
+    args: ["--from", "office-docs-rust@0.7.7", "storytold"]
+    type: stdio
+    enabled: true

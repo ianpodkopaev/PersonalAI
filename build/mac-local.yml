@@ -1,0 +1,15 @@
+# Local-run sandboxed test build (npm run build:mac-local). Extends the
+# base electron-builder.yml so file exclusions, asar settings, and the rest
+# of the config are preserved; only the mac overrides below differ. Same
+# sandboxed structure as the MAS target — the app ships the embedded runtime
+# via extraResources and the first-launch materialization gate activates
+# (sandboxed home) — but ad-hoc signed by the afterPack hook
+# (ADHOC_ENTITLEMENTS env var), so it launches locally without an Apple
+# Development cert. NOT uploadable to TestFlight/App Store; the MAS
+# artifact stays `npm run build:mas`.
+extends: file:electron-builder.yml
+mac:
+  notarize: false
+  extraResources:
+    - from: resources/embedded-runtime
+      to: embedded-runtime

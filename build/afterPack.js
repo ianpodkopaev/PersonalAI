@@ -1,6 +1,14 @@
 const { execFileSync, execSync } = require("child_process");
 const path = require("path");
 
+// Opt-in (local sandboxed test builds): when ADHOC_ENTITLEMENTS points at an
+// entitlements plist, every codesign pass in the hook signs with it — the
+// app-sandbox entitlement in particular only takes effect when the final
+// bundle signature carries it. Default (unset) behavior is unchanged.
+const adhocEntitlements = process.env.ADHOC_ENTITLEMENTS
+  ? ` --entitlements "${process.env.ADHOC_ENTITLEMENTS}"`
+  : "";
+
 function run(command, appPath) {
   execSync(command, {
     stdio: "inherit",
@@ -17,7 +25,7 @@ function signInsideOut(appPath) {
     `find "$APP" -type f -print0 | while IFS= read -r -d '' f; do ` +
       `case "$f" in */Contents/MacOS/*) continue;; esac; ` +
       `if [[ "$f" =~ /([^/]+)\\.framework/Versions/[^/]+/([^/]+)$ ]] && [[ "\${BASH_REMATCH[1]}" == "\${BASH_REMATCH[2]}" ]]; then continue; fi; ` +
-      `if file -b "$f" | grep -q 'Mach-O'; then codesign --force --sign - "$f" || exit 1; fi; ` +
+      `if file -b "$f" | grep -q 'Mach-O'; then codesign --force --sign -${adhocEntitlements} "$f" || exit 1; fi; ` +
       `done`,
     appPath,
   );
@@ -25,15 +33,15 @@ function signInsideOut(appPath) {
   // Bundles wrapping those binaries, inside-out, then the app itself.
   run(
     `find "$APP/Contents/Frameworks" -mindepth 1 -maxdepth 4 \\( -name "*.xpc" -o -name "*.app" \\) -prune | ` +
-      `while IFS= read -r b; do codesign --force --sign - "$b" || exit 1; done`,
+      `while IFS= read -r b; do codesign --force --sign -${adhocEntitlements} "$b" || exit 1; done`,
     appPath,
   );
   run(
     `find "$APP/Contents/Frameworks" -mindepth 1 -maxdepth 1 -name "*.framework" | ` +
-      `while IFS= read -r b; do codesign --force --sign - "$b" || exit 1; done`,
+      `while IFS= read -r b; do codesign --force --sign -${adhocEntitlements} "$b" || exit 1; done`,
     appPath,
   );
-  run(`codesign --force --sign - "$APP"`, appPath);
+  run(`codesign --force --sign -${adhocEntitlements} "$APP"`, appPath);
 }
 
 exports.default = async function afterPack(context) {
@@ -58,7 +66,12 @@ exports.default = async function afterPack(context) {
     console.warn(`inside-out signing failed: ${error.message}`);
     console.warn("retrying with codesign --deep");
     try {
-      execFileSync("codesign", ["--force", "--deep", "--sign", "-", appPath], {
+      const deepArgs = ["--force", "--deep"];
+      if (process.env.ADHOC_ENTITLEMENTS) {
+        deepArgs.push("--entitlements", process.env.ADHOC_ENTITLEMENTS);
+      }
+      deepArgs.push("--sign", "-", appPath);
+      execFileSync("codesign", deepArgs, {
         stdio: "inherit",
       });
     } catch (deepError) {
