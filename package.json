@@ -27,6 +27,7 @@
     "build:win": "npm run build && electron-builder --win",
     "build:mac": "electron-vite build && electron-builder --mac",
     "build:embedded-runtime": "bash scripts/build-embedded-runtime.sh",
+    "build:embedded-runtime:linux": "bash scripts/build-embedded-runtime-linux.sh",
     "check:macbuild": "bash scripts/check-macbuild-staging.sh",
     "build:mas": "npm run build:embedded-runtime && electron-vite build && electron-builder --mac mas --config.mac.notarize=false",
     "build:mas-dev": "npm run build:embedded-runtime && electron-vite build && electron-builder --mac mas-dev --config.mac.notarize=false",

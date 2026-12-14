@@ -5,7 +5,33 @@ import { useI18n } from "../../../components/useI18n";
 import type { ModelGroup } from "../types";
 
 const OLLAMA_CLOUD_PROVIDER = "ollama-cloud";
-const OLLAMA_CLOUD_BASE_URL = "https://ollama.com/v1";
+/** Canonical local Ollama OpenAI-compatible endpoint (mirrors constants.ts / provider-registry.ts). */
+const OLLAMA_DEFAULT_BASE_URL = "http://localhost:11434/v1";
+
+/**
+ * The chat picker intentionally offers local Ollama models only. Every other
+ * provider stays configured (keys, model library) but is not listed here;
+ * manage those from the Providers screen.
+ *
+ * Ollama endpoints get saved several ways: native slugs (`ollama`,
+ * `ollama-local`) and OpenAI-compatible `custom` rows whose base URL points at
+ * the Ollama port (often `127.0.0.1` rather than `localhost`, which the
+ * display-brand reverse map does not cover). `ollama-cloud` is remote and is
+ * deliberately excluded.
+ */
+function isLocalOllamaModel(model: {
+  provider: string;
+  baseUrl?: string;
+}): boolean {
+  const provider = (model.provider || "").toLowerCase();
+  if (provider === OLLAMA_CLOUD_PROVIDER) return false;
+  if (provider === "ollama" || provider === "ollama-local") return true;
+  try {
+    return new URL(model.baseUrl || "").port === "11434";
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Named providers (deepseek, groq, anthropic, …) have a hardcoded canonical
@@ -31,30 +57,6 @@ interface SavedModelForPicker {
   baseUrl?: string;
 }
 
-function mergeLiveOllamaCloudModels(
-  savedModels: SavedModelForPicker[],
-  liveModels: string[],
-  liveStatus: string,
-): SavedModelForPicker[] {
-  if (liveStatus !== "ok" || liveModels.length === 0) {
-    return savedModels;
-  }
-
-  const liveEntries = Array.from(new Set(liveModels))
-    .sort()
-    .map((model) => ({
-      provider: OLLAMA_CLOUD_PROVIDER,
-      model,
-      name: `Ollama Cloud · ${model}`,
-      baseUrl: OLLAMA_CLOUD_BASE_URL,
-    }));
-
-  return [
-    ...savedModels.filter((model) => model.provider !== OLLAMA_CLOUD_PROVIDER),
-    ...liveEntries,
-  ];
-}
-
 interface UseModelConfigResult {
   currentModel: string;
   currentProvider: string;
@@ -76,8 +78,12 @@ function groupModelsByProvider(models: SavedModelForPicker[]): ModelGroup[] {
     // Group by display brand so OpenAI-compatible providers stored as `custom`
     // (BelVEB-PersonalAI, Groq, …) show under their own header instead of the generic
     // "OpenAI Compatible / Local" bucket. Each model keeps its raw provider +
-    // baseUrl below so selection/routing is unchanged.
-    const brand = displayBrandFromConfig(m.provider, m.baseUrl || "");
+    // baseUrl below so selection/routing is unchanged. Local Ollama endpoints
+    // always land on the Ollama brand.
+    const localOllama = isLocalOllamaModel(m);
+    const brand = localOllama
+      ? "ollama"
+      : displayBrandFromConfig(m.provider, m.baseUrl || "");
     if (!groupMap.has(brand)) {
       groupMap.set(brand, {
         provider: brand,
@@ -86,10 +92,15 @@ function groupModelsByProvider(models: SavedModelForPicker[]): ModelGroup[] {
       });
     }
     groupMap.get(brand)!.models.push({
-      provider: m.provider,
+      // Local Ollama routes as `custom` + explicit endpoint (the agent only
+      // aliases `ollama` to `custom`; `ollama-local`-style slugs are unknown
+      // and would silently keep the previous provider).
+      provider: localOllama ? "custom" : m.provider,
       model: m.model,
       label: m.name,
-      baseUrl: m.baseUrl || "",
+      baseUrl: localOllama
+        ? m.baseUrl || OLLAMA_DEFAULT_BASE_URL
+        : m.baseUrl || "",
     });
   }
   return Array.from(groupMap.values());
@@ -104,21 +115,60 @@ export function useModelConfig(profile?: string): UseModelConfigResult {
   const [savedModels, setSavedModels] = useState<SavedModelForPicker[]>([]);
   const loadSeqRef = useRef(0);
 
-  const ollamaCloudDiscovery = useDiscoveredModels({
-    provider: OLLAMA_CLOUD_PROVIDER,
+  const modelsForPicker = useMemo(
+    () => savedModels.filter(isLocalOllamaModel),
+    [savedModels],
+  );
+
+  // Discover the local Ollama server's installed models so a freshly pulled
+  // model appears without adding it to the library first. Query the endpoint
+  // the saved rows already use (usually 127.0.0.1), falling back to the
+  // canonical local one. The main process caches results for 5 minutes.
+  const localOllamaBaseUrl = useMemo(() => {
+    const fromSaved = savedModels.find(
+      (m) => isLocalOllamaModel(m) && m.baseUrl,
+    )?.baseUrl;
+    if (fromSaved) return fromSaved;
+    if (
+      currentBaseUrl &&
+      isLocalOllamaModel({ provider: currentProvider, baseUrl: currentBaseUrl })
+    ) {
+      return currentBaseUrl;
+    }
+    return OLLAMA_DEFAULT_BASE_URL;
+  }, [savedModels, currentBaseUrl, currentProvider]);
+
+  const ollamaDiscovery = useDiscoveredModels({
+    provider: "ollama",
+    baseUrl: localOllamaBaseUrl,
     profile,
     enabled: true,
   });
 
-  const modelsForPicker = useMemo(
-    () =>
-      mergeLiveOllamaCloudModels(
-        savedModels,
-        ollamaCloudDiscovery.models,
-        ollamaCloudDiscovery.status,
-      ),
-    [savedModels, ollamaCloudDiscovery.models, ollamaCloudDiscovery.status],
-  );
+  const modelsForPickerWithLive = useMemo(() => {
+    const saved = modelsForPicker;
+    if (
+      ollamaDiscovery.status !== "ok" ||
+      ollamaDiscovery.models.length === 0
+    ) {
+      return saved;
+    }
+    const known = new Set(saved.map((m) => m.model));
+    const live: SavedModelForPicker[] = ollamaDiscovery.models
+      .filter((model) => !known.has(model))
+      .map((model) => ({
+        provider: "custom",
+        model,
+        name: model,
+        baseUrl: localOllamaBaseUrl,
+      }));
+    return live.length > 0 ? [...saved, ...live] : saved;
+  }, [
+    modelsForPicker,
+    ollamaDiscovery.models,
+    ollamaDiscovery.status,
+    localOllamaBaseUrl,
+  ]);
 
   const reload = useCallback(async (): Promise<void> => {
     const seq = ++loadSeqRef.current;
@@ -140,8 +190,8 @@ export function useModelConfig(profile?: string): UseModelConfigResult {
   }, [reload]);
 
   useEffect(() => {
-    setModelGroups(groupModelsByProvider(modelsForPicker));
-  }, [modelsForPicker]);
+    setModelGroups(groupModelsByProvider(modelsForPickerWithLive));
+  }, [modelsForPickerWithLive]);
 
   useEffect(() => {
     return window.hermesAPI.onConnectionConfigChanged(() => {

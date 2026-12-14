@@ -22,6 +22,9 @@ export interface ChatRun {
   title?: string;
   /** Token usage reported by the chat, shown in the status bar. */
   usage?: SessionUsage | null;
+  /** Effective model of the chat (session picker override or persisted
+   *  default), shown in the status bar instead of the profile model. */
+  model?: string;
   /** Seed transcript when the run was opened from history. */
   seed?: ChatMessage[];
 }

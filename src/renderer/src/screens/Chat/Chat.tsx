@@ -128,6 +128,9 @@ interface ChatProps {
   /** Reports token usage (context occupancy + session totals) so the shell's
    *  status bar can show it for the active run. */
   onUsageChange?: (runId: string, usage: SessionUsage | null) => void;
+  /** Reports the session's effective model (picker override or persisted
+   *  default) so the status bar tracks the live chat, not just the profile. */
+  onModelChange?: (runId: string, model: string) => void;
   /** Resolved avatar/colour of `profile`, so idle agent avatars in the
    *  transcript show the agent's profile picture instead of the loading gif. */
   agentAppearance?: { color?: string | null; avatar?: string | null };
@@ -147,6 +150,7 @@ function Chat({
   onSessionIdChange,
   onTitleChange,
   onUsageChange,
+  onModelChange,
   agentAppearance,
 }: ChatProps): React.JSX.Element {
   const { t } = useI18n();
@@ -1314,6 +1318,13 @@ function Chat({
     usageCacheRead,
     usageCacheWrite,
   ]);
+
+  // Report the chat's effective model (session picker override or persisted
+  // default) so the shell status bar mirrors the live conversation instead of
+  // only the profile's persisted model.
+  useEffect(() => {
+    onModelChange?.(runId, chatCurrentModel);
+  }, [runId, onModelChange, chatCurrentModel]);
 
   const handleInspectElement = useCallback(
     (payload: { selector: string; comment: string }) => {

@@ -10,7 +10,15 @@
 // absolute paths with a placeholder token that this module resolves to the
 // real home directory at copy time.
 //
-// Bundle layout (produced by scripts/build-embedded-runtime.sh on macOS):
+// The Linux packaged build ships the same tree for the same reason on
+// locked-down/offline machines: the installer cannot be trusted to reach
+// PyPI, npm and GitHub, so a fresh profile materializes the bundle instead
+// (resources/embedded-runtime next to app.asar). Unlike macOS there is no
+// sandbox requirement, so the gate is simply "platform supports it + a valid
+// manifest is present".
+//
+// Bundle layout (produced by scripts/build-embedded-runtime.sh on macOS and
+// scripts/build-embedded-runtime-linux.sh on Linux):
 //   embedded-runtime/
 //     manifest.json          — schema, pinned agent commit, versions
 //     python/…              — uv-managed CPython 3.11 (UV_PYTHON_INSTALL_DIR)
@@ -174,13 +182,22 @@ export function isSandboxedHome(home: string): boolean {
   return /(^|[/\\])Library[/\\]Containers[/\\]/.test(home);
 }
 
+/** Platforms whose packaged builds can ship and materialize a bundle. macOS
+ *  still requires a sandboxed home (an unsandboxed Mac keeps the verified
+ *  network installer); Linux has no sandbox, so a valid bundle alone is
+ *  enough and makes fresh installs fully offline. */
+export function embeddedRuntimePlatformSupported(): boolean {
+  if (process.platform === "darwin") return isSandboxedHome(homedir());
+  return process.platform === "linux";
+}
+
 /** Decide whether runInstall should materialize the bundled runtime instead
- *  of executing the network install.sh. darwin + sandboxed home + a valid
- *  bundle manifest. The caller additionally requires that no working
- *  installation already exists (see installer.ts runInstall). */
+ *  of executing the network install.sh. darwin: sandboxed home only. linux:
+ *  any home. Both additionally require a valid bundle manifest. The caller
+ *  also requires that no working installation already exists (see
+ *  installer.ts runInstall). */
 export function shouldUseEmbeddedRuntime(): boolean {
-  if (process.platform !== "darwin") return false;
-  if (!isSandboxedHome(homedir())) return false;
+  if (!embeddedRuntimePlatformSupported()) return false;
   const dir = embeddedRuntimeDir();
   return Boolean(dir && readEmbeddedRuntimeManifest(dir));
 }

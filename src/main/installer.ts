@@ -968,13 +968,15 @@ export async function runInstall(
     });
   }
 
-  // macOS App Sandbox (Mac App Store) build: the upstream install.sh cannot
-  // bootstrap a runtime inside the container — its uv-managed Python lands
-  // outside the sandbox and the SSH/HTTPS clone assumptions don't hold — so
-  // it stalls at step 2/7. When the app ships the embedded runtime bundle
-  // (Contents/Resources/embedded-runtime) and no working installation exists
-  // yet, materialize that bundle into HERMES_HOME instead of touching the
-  // network. Non-sandboxed macOS installs keep the verified install.sh path.
+  // Bundled runtime (Mac App Store + Linux packages): the upstream install.sh
+  // cannot bootstrap a runtime inside the macOS App Sandbox (its uv-managed
+  // Python lands outside the container and the SSH/HTTPS clone assumptions
+  // don't hold), so it stalls at step 2/7. Linux has no sandbox, but locked-
+  // down deployments cannot reach PyPI/npm/GitHub at all. When the app ships
+  // the embedded runtime bundle (Resources/embedded-runtime) and no working
+  // installation exists yet, materialize that bundle into HERMES_HOME instead
+  // of touching the network. Unbundled builds keep the verified install.sh
+  // path.
   // @lat: [[embedded-runtime#Install gate]]
   if (
     !IS_WINDOWS &&

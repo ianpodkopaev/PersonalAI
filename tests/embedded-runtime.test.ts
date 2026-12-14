@@ -243,21 +243,31 @@ it("rejects a bundle without a valid manifest", async () => {
   ).rejects.toThrow(/manifest/i);
 });
 
-it("gates the embedded path on darwin + sandboxed home + valid bundle", async () => {
+it("gates the embedded path on platform support + a valid bundle", async () => {
   const bundle = makeFakeBundle(tempDir("embedded-bundle-"));
   process.env.HERMES_EMBEDDED_RUNTIME_DIR = bundle;
   const { shouldUseEmbeddedRuntime } = await importEmbedded();
 
+  // Linux: no sandbox exists, so a valid bundle alone enables materialization
+  // (packaged Linux builds ship one for offline installs).
   vi.spyOn(process, "platform", "get").mockReturnValue("linux");
   osState.home = SANDBOX_HOME;
-  expect(shouldUseEmbeddedRuntime()).toBe(false);
+  expect(shouldUseEmbeddedRuntime()).toBe(true);
+  osState.home = "/home/tester";
+  expect(shouldUseEmbeddedRuntime()).toBe(true);
 
+  // Darwin: only inside an App Sandbox container.
   vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
   osState.home = "/Users/tester"; // not sandboxed
   expect(shouldUseEmbeddedRuntime()).toBe(false);
 
   osState.home = SANDBOX_HOME;
   expect(shouldUseEmbeddedRuntime()).toBe(true);
+
+  // Windows never materializes a bundle (install.ps1 is the install path).
+  vi.spyOn(process, "platform", "get").mockReturnValue("win32");
+  osState.home = "/home/tester";
+  expect(shouldUseEmbeddedRuntime()).toBe(false);
 
   delete process.env.HERMES_EMBEDDED_RUNTIME_DIR;
   vi.resetModules();
@@ -293,6 +303,27 @@ it("runInstall materializes the bundled runtime on sandboxed macOS instead of sp
   expect(last.totalSteps).toBe(7);
   expect(last.log).toContain("Installation complete");
   expect(last.log).not.toContain("Running official PersonalAI install script");
+});
+
+it("runInstall materializes the bundled runtime on Linux instead of the network installer", async () => {
+  vi.spyOn(process, "platform", "get").mockReturnValue("linux");
+  osState.home = "/home/tester"; // no sandbox on Linux
+  const bundle = makeFakeBundle(tempDir("embedded-bundle-"));
+  const home = tempDir("embedded-home-");
+  process.env.HERMES_HOME = home;
+  process.env.HERMES_EMBEDDED_RUNTIME_DIR = bundle;
+  vi.resetModules();
+
+  const { runInstall } = await import("../src/main/installer");
+  const progress = vi.fn();
+  await runInstall(progress);
+
+  // The network install.sh was never spawned.
+  expect(childProcessState.spawnCalls).toHaveLength(0);
+  expect(existsSync(join(home, "hermes-agent", "venv", "bin", "python"))).toBe(
+    true,
+  );
+  expect(existsSync(join(home, ".embedded-runtime.json"))).toBe(true);
 });
 
 it("runInstall keeps the network path when the home is not sandboxed (no regression)", async () => {

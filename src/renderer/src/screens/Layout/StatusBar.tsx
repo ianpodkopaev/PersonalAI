@@ -21,11 +21,15 @@ export function StatusBar({
   activeProfile,
   connectionId,
   sessionUsage = null,
+  chatModel,
 }: {
   activeProfile: string;
   connectionId?: string;
   /** Token usage of the visible chat session; omitted when not on the chat tab. */
   sessionUsage?: SessionUsage | null;
+  /** Effective model of the visible chat (session picker override included);
+   *  wins over the profile's persisted model while the chat tab is active. */
+  chatModel?: string;
 }): React.JSX.Element {
   const [loadedInfo, setInfo] = useState<
     (StatusInfo & { target: ProfileEditorTarget }) | null
@@ -78,6 +82,9 @@ export function StatusBar({
   const isMac = window.electron?.process?.platform === "darwin";
   const mod = isMac ? "⌘" : "Ctrl";
   const usageDisplay = formatSessionUsage(sessionUsage);
+  // A live chat's effective model (session override included) outranks the
+  // profile's persisted default, which is all listProfiles can report.
+  const modelLabel = chatModel || info?.model;
 
   return (
     <footer className="status-bar" aria-label="Status">
@@ -95,12 +102,12 @@ export function StatusBar({
               &middot;
             </span>
             <span className="status-item">{info.mode}</span>
-            {info.model && (
+            {modelLabel && (
               <>
                 <span className="status-sep" aria-hidden="true">
                   &middot;
                 </span>
-                <span className="status-item">{info.model}</span>
+                <span className="status-item">{modelLabel}</span>
               </>
             )}
             <span className="status-sep" aria-hidden="true">

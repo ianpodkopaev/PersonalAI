@@ -151,6 +151,13 @@ linux:
     entry:
       Name: BelVEB-PersonalAI
       Comment: Само-улучшающийся ИИ-Ассистент
+  # Ship the prebuilt runtime the same way the MAS build does
+  # (scripts/build-embedded-runtime-linux.sh → resources/embedded-runtime), so
+  # a fresh profile materializes it instead of running the network installer.
+  # `files` above already excludes the tree from the asar.
+  extraResources:
+    - from: resources/embedded-runtime
+      to: embedded-runtime
 appImage:
   artifactName: ${name}-${version}-${arch}.${ext}
 # Keep Electron Builder's default DEB/RPM hooks: they install compatible

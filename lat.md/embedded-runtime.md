@@ -1,16 +1,20 @@
 # Embedded runtime
 
-The Mac App Store build bundles a prebuilt PersonalAI runtime so sandboxed installs never touch the network. The fat bundle adds the local Ollama model, belcal/belmail MCP servers, VPN, and agent tools for offline TestFlight use.
+Mac App Store and Linux packaged builds bundle a prebuilt PersonalAI runtime so fresh installs never touch the network.
+
+The macOS fat bundle adds the local Ollama model, belcal/belmail MCP servers, VPN, and agent tools for offline TestFlight use; Linux ships the same core tree at `resources/embedded-runtime` for offline/locked-down machines.
 
 ## Bundled agent runtime
 
-`Contents/Resources/embedded-runtime` is a self-contained runtime tree: managed CPython 3.11, managed Node, and the pinned hermes-agent clone with its venv and node_modules.
+`Contents/Resources/embedded-runtime` (macOS) and `resources/embedded-runtime` next to `app.asar` (Linux) hold the same self-contained runtime tree: managed CPython 3.11, managed Node, and the pinned hermes-agent clone with its venv and node_modules.
 
 [[src/main/embedded-runtime.ts#readEmbeddedRuntimeManifest]] trusts the bundle only when `manifest.json` parses as schema 1 with a hex agent commit. The layout mirrors what a network install produces under HERMES_HOME, so the app-side copy needs no translation. Fat-build additions land as sibling directories of the same name under HERMES_HOME: `belcal/`, `ollama/`, `ollama-models/`, `openconnect/`, `tools/`, `playwright-browsers/`.
 
 ## Build script
 
-scripts/build-embedded-runtime.sh (npm run build:embedded-runtime) reproduces the upstream install.sh tiers on the build Mac and makes the tree relocatable.
+Two scripts reproduce the upstream install.sh tiers and make the tree relocatable: `scripts/build-embedded-runtime.sh` (macOS) and `scripts/build-embedded-runtime-linux.sh` (linux x86_64).
+
+The Linux script builds the same layout: uv-managed CPython, a Node linux tarball, the agent venv and node_modules, the belcal venv, the Ollama server (`bin/ollama` + `lib/`, plus the `ollama/ollama` launcher symlink the app spawns), and the agent's own Chromium/cua-driver store entries, with `rg`/`ffmpeg` copied together with their non-glibc library closure. Both scripts prefer pre-shipped artifacts (macbuild/ for macOS, macbuild/linux/ for Linux) and fall back to the network, and both finish with the same relocatability pass (absolute in-tree symlinks → relative, bundle root → `@@EMBEDDED@@`). The Linux bundle carries no model store (models are pulled on demand) and no openconnect (distros package it; `EMBED_OPENCONNECT_BIN` bundles one explicitly). electron-builder.yml packs the tree through `extraResources` for the `mas` and `linux` targets while `files` excludes it from the asar.
 
 **Offline by default.** Every artifact the builder would fetch from the network is pre-staged in the repo's `macbuild/` directory; each builder step prefers its pre-ship artifact and falls back to the network path only when it is missing. `scripts/check-macbuild-staging.sh` (npm run check:macbuild) is the pre-flight gate: it verifies every sha256 pin (Ollama tarball and vpnc-script pins are read from the builder script; the CfT-chrome and cua-driver pins from the agent's own `pm/lock.json` inside the pre-shipped zip — the same file the agent's resolver checks), the wheel sets (the agent wheels must include the PEP 517 build backend — setuptools 84.1.0 + wheel 0.48.0 + its transitive dep packaging, or the isolated editable build fails offline), the bottle sets per platform key, and model-store integrity (every manifest digest resolves to a blob). Inventory: `hermes-agent-main.zip` (agent source, step 2), `openconnect-master.zip` (step 9), `brew-bottles/<platform-key>/` (Homebrew bottles for the openconnect build deps + ripgrep/ffmpeg, one directory per macOS major — staged by scripts/stage-brew-bottles.sh, consumed by the private-prefix build in step 9a), `vpnc-script` (sha256-pinned, step 9), `ollama-darwin.tgz` (sha256-pinned server tarball, step 7), `ollama-models/` (pre-pulled OLLAMA_MODELS store, step 8 — copied into the bundle and load-verified on the build Mac via serve+list; a registry pull is the fallback), `cpython-*.tar.gz` (managed CPython for darwin arm64, step 1), `node-v*-darwin-*.tar.gz` (step 3), `wheels/` and `wheels-belcal/` (PyPI wheels resolved for macosx arm64/cp311 — kept in separate directories because the agent pins mcp 2.x while belcal pins 1.x; steps 4/6 install with `--no-index --find-links`), `npm/node-modules/` (agent runtime npm deps — pure JS, platform-independent; steps 5/11), `belmcp/` (belcal/belmail MCP source, step 6), `chrome-mac-arm64.zip` (the Chrome-for-Testing build the agent's `pm/lock.json` pins — staged as the agent's own store entry `tools/chromium-<rev>/` with the INSTALLATION_COMPLETE marker its resolver checks, step 11), `cua-driver-darwin-universal.tar.gz` (the computer-use driver the lock pins — same store-entry treatment), `playwright-browsers/` (playwright's own chromium tree, step 11), `bin/uv` (uv + uvx for the build machine). `EMBED_AGENT_SRC`, `EMBED_OPENCONNECT_SRC`, `EMBED_OLLAMA_MODELS_DIR` and `BELMCP_DIR` override individual artifacts. A source that is a git clone keeps `.git` (so `hermes update` keeps working and the builder can check out the exact pinned commit); GitHub branch archives carry no `.git` — keep `macbuild/hermes-agent-main.zip` in sync with `PINNED_INSTALL_COMMIT` (the pin tracks the user's chosen agent snapshot).
 
@@ -46,9 +50,9 @@ The `.embedded-runtime.json` marker plus a critical-path check (the venv python 
 
 ## Install gate
 
-The embedded path activates only on sandboxed macOS: darwin, a home inside `…/Library/Containers/…`, a valid bundle manifest, and no working installation already present.
+The embedded path activates when the platform ships a bundle, a valid bundle manifest is present, and no working installation already exists.
 
-Linux, Windows and non-sandboxed macOS keep the verified network installer path unchanged; [[src/main/installer.ts#validateHermesHome]] is the adoption check that keeps an existing working install from being replaced. [[tests/embedded-runtime.test.ts]] covers the gate in both directions, token replacement, symlink relativization, exec-bit preservation, marker-driven skip and re-copy, large-file chunked copy, fat-directory cleanup on downgrade, and the runInstall routing.
+macOS requires a sandboxed home (`…/Library/Containers/…`); the Linux packaged build has no sandbox, so any home qualifies once `resources/embedded-runtime` carries a manifest. Windows and non-sandboxed macOS keep the verified network installer path unchanged; [[src/main/installer.ts#validateHermesHome]] is the adoption check that keeps an existing working install from being replaced. [[tests/embedded-runtime.test.ts]] covers the gate in both directions, token replacement, symlink relativization, exec-bit preservation, marker-driven skip and re-copy, large-file chunked copy, fat-directory cleanup on downgrade, and the runInstall routing on macOS and Linux.
 
 ## Bundled Ollama server
 

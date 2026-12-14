@@ -305,6 +305,9 @@ function Layout({
     },
     [],
   );
+  const handleRunModel = useCallback((runId: string, model: string) => {
+    setRuns((prev) => patchRun(prev, runId, { model }));
+  }, []);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try {
       return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true";
@@ -1042,6 +1045,7 @@ function Layout({
                   onSessionIdChange={handleRunSessionId}
                   onTitleChange={handleRunTitle}
                   onUsageChange={handleRunUsage}
+                  onModelChange={handleRunModel}
                   agentAppearance={getAppearance(run.profile, run.connectionId)}
                 />
               </div>
@@ -1213,6 +1217,7 @@ function Layout({
             : activeProfile
         }
         sessionUsage={view === "chat" ? (activeRun?.usage ?? null) : null}
+        chatModel={view === "chat" ? activeRun?.model : undefined}
       />
     </div>
   );
