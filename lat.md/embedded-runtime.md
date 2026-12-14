@@ -54,6 +54,14 @@ The fat bundle's local model is served by an Ollama server spawned from the mate
 
 [[src/main/bundled-ollama.ts#ensureBundledOllamaServer]] starts `ollama serve` detached with `OLLAMA_MODELS` pointed at `HERMES_HOME/ollama-models`; it no-ops without a materialized server binary + pulled store, skips when a pid file records a live server (repeat launches), and skips when something already listens on the port (the user's own Ollama wins). `EMBEDDED_OLLAMA_PORT` overrides the port for tests. [[src/main/bundled-ollama.ts#stopBundledOllamaServer]] SIGTERMs exactly the pid-file-guarded child on managed quit — never a user-run server. [[tests/bundled-ollama.test.ts]] covers the no-op guards, spawn env, pid-file skip, port-in-use skip, and quit cleanup.
 
+## Out-of-band model install
+
+The thin MAS bundle (`EMBED_SKIP_MODEL=1`) ships no model store, so the model reaches users out-of-band; [[scripts/install-local-model.sh]] is the console companion that populates the OLLAMA_MODELS store the app serves from.
+
+It resolves the store the same way [[src/main/installer.ts]] resolves HERMES_HOME (env override → MAS sandbox container `~/Library/Containers/com.sh9f8qsvaw.personalai/Data/.hermes` → `~/.hermes`), and defaults the tag to `qwen4:35b-a3b-nvfp4` on arm64 macOS, `qwen4:35b-a3b-q4_K_M` elsewhere.
+
+On macOS the script installs a LaunchAgent (`~/Library/LaunchAgents/com.nousresearch.hermes.ollama.plist`, KeepAlive + RunAtLoad — launchd is the systemd analog; a bare `ollama serve &` dies on Ctrl-C) whose environment points `OLLAMA_MODELS` at the store. The pull is client→server: the store location is decided by the *running* server's env, so the agent must be up before `ollama pull` runs; when something already listens on 11434 (the user's own Ollama) the agent install is skipped and the pull lands in that server's store — the app reaches the model via `localhost:11434` either way. The NVFP4 tag is MLX-gated (the server rejects it where no MLX runtime exists); `--model`, `--home` and `--uninstall` override the defaults. Once the store has manifests, [[src/main/bundled-ollama.ts#ensureBundledOllamaServer]] starts the bundled server on next launch with no app change.
+
 ## Bundled services seeding
 
 The desktop seeds the agent's config.yaml and environment for bundle-carried services on every launch; all operations are idempotent no-ops without a bundle.
