@@ -42,6 +42,17 @@ describe("platform packaging identity", () => {
     expect(script).toContain("90283");
   });
 
+  it("installs a sandbox-safe mimetypes sitecustomize in the embedded runtime", () => {
+    // App Sandbox denies reading /etc/apache2/mime.types during
+    // mimetypes.init(), which used to abort gateway startup (EPERM).
+    const script = readFileSync(
+      join(root, "scripts/build-embedded-runtime.sh"),
+      "utf8",
+    );
+    expect(script).toContain("sitecustomize.py");
+    expect(script).toContain("mimetypes.knownfiles = []");
+  });
+
   it("targets macOS 14+ so LargeSegmentedPayload MAS packages validate", () => {
     // App Store Connect rejects --large-payload packages when
     // LSMinimumSystemVersion is below 14.0 (error 90986); the mas target

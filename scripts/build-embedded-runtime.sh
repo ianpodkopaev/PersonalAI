@@ -1060,6 +1060,30 @@ if [[ -x "$BUNDLE/node/bin/npx" && -e "$BUNDLE/hermes-agent/node_modules/playwri
   fi
 fi
 
+# ── 11b. MAS App Sandbox Python baseline ────────────────────────────────────
+# Python's mimetypes.init() stats/opens host files such as
+# /etc/apache2/mime.types; the MAS App Sandbox denies that read with EPERM,
+# which crashed gateway startup before its control socket could bind.
+# sitecustomize runs at every Python start and limits mimetypes to Python's
+# built-in table (the app pins its own web asset types explicitly anyway).
+SITE_PACKAGES="$VENV/lib/python${PYVER%.*}/site-packages"
+if [[ -d "$SITE_PACKAGES" ]]; then
+  cat > "$SITE_PACKAGES/sitecustomize.py" <<'PYEOF'
+"""Runtime shim for the MAS App Sandbox.
+
+App Sandbox denies reading host mime.types files under /etc; keep Python's
+built-in mimetypes table only so mimetypes.init() never raises EPERM.
+"""
+
+try:
+    import mimetypes
+    mimetypes.knownfiles = []
+except Exception:
+    pass
+PYEOF
+  echo "    installed sitecustomize (sandbox-safe mimetypes)"
+fi
+
 # ── 12. Relocatability pass ─────────────────────────────────────────────────
 # Runs against the bundle's own Python so the result does not depend on
 # whatever system tooling the build machine has.

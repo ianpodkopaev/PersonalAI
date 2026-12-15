@@ -109,7 +109,7 @@ mas:
   # window. See build/entitlements.mas.inherit.plist.
   entitlementsInherit: build/entitlements.mas.inherit.plist
   # App Store Connect requires a numeric CFBundleVersion; bump per upload.
-  bundleVersion: 12
+  bundleVersion: 13
   # The sandboxed MAS build cannot run the network install.sh inside the App
   # Sandbox container, so it ships a prebuilt PersonalAI runtime that the app
   # copies into HERMES_HOME on first launch. Built by
