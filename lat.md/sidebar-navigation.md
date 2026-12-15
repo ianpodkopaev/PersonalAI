@@ -332,6 +332,6 @@ The warning banner opens the existing About health report for its profile. Expli
 
 ## Community invitation
 
-The Community settings pane opens the maintainer-supplied Hermes One Discord invitation. The app, project README badges and landing-site links share the same community destination.
+The Community settings pane opens the maintainer-supplied Hermes One Discord invitation. The app and landing-site links share the same community destination (the README no longer carries Discord badges).
 
 [[src/renderer/src/components/settings/settingsHelpers.ts#DISCORD_COMMUNITY_URL]] uses invite HtZNeyJjJ, verified on 12 October 2026. Discord reports an expiration of 11 November 2026; changing the invitation requires updating app and README links together.
