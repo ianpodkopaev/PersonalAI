@@ -41,6 +41,7 @@ import {
   chmodSync,
   closeSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   openSync,
   readFileSync,
@@ -50,11 +51,12 @@ import {
   rmSync,
   statSync,
   symlinkSync,
+  unlinkSync,
   writeFileSync,
   writeSync,
 } from "fs";
 import { spawnSync } from "child_process";
-import { dirname, join, relative } from "path";
+import { dirname, join, relative, resolve } from "path";
 import { homedir } from "os";
 import { app } from "electron";
 
@@ -84,6 +86,9 @@ export interface EmbeddedRuntimeMarker {
   schema: number;
   agentCommit: string;
   desktopVersion: string;
+  /** Interpreter version of the copied tree; invalidates stale 3.11 copies
+   *  after a runtime rebuild even when agent commit/desktop version match. */
+  pythonVersion?: string;
   materializedAt: string;
 }
 
@@ -237,7 +242,8 @@ export function hasMaterializedRuntime(
   if (
     !marker ||
     marker.agentCommit !== manifest.agentCommit ||
-    marker.desktopVersion !== manifest.desktopVersion
+    marker.desktopVersion !== manifest.desktopVersion ||
+    marker.pythonVersion !== manifest.pythonVersion
   ) {
     return false;
   }
@@ -247,11 +253,25 @@ export function hasMaterializedRuntime(
   );
 }
 
+/** True when a profile has an embedded-runtime marker from an older bundle
+ *  (e.g. Python 3.11 vs the new 3.14 runtime) and must be re-materialized
+ *  before its interpreter or gateway can be trusted. */
+export function embeddedRuntimeNeedsMaterialization(home: string): boolean {
+  if (process.platform !== "darwin" || !isSandboxedHome(home)) return false;
+  const dir = embeddedRuntimeDir();
+  if (!dir) return false;
+  const manifest = readEmbeddedRuntimeManifest(dir);
+  if (!manifest) return false;
+  if (!readMarker(home)) return false;
+  return !hasMaterializedRuntime(home, manifest);
+}
+
 function writeMarker(home: string, manifest: EmbeddedRuntimeManifest): void {
   const marker: EmbeddedRuntimeMarker = {
     schema: EMBEDDED_RUNTIME_SCHEMA,
     agentCommit: manifest.agentCommit,
     desktopVersion: manifest.desktopVersion,
+    pythonVersion: manifest.pythonVersion,
     materializedAt: new Date().toISOString(),
   };
   writeFileSync(markerFile(home), JSON.stringify(marker, null, 2), "utf-8");
@@ -315,6 +335,72 @@ function copyFileChunked(src: string, dest: string): void {
   }
 }
 
+/** True when `path` is a Mach-O executable (filetype MH_EXECUTE = 2). */
+function isMachOExecutable(path: string): boolean {
+  let fd: number | null = null;
+  try {
+    fd = openSync(path, "r");
+    const head = Buffer.alloc(32);
+    if (readSync(fd, head, 0, head.length, 0) < 28) return false;
+    const magicLE = head.readUInt32LE(0);
+    const magicBE = head.readUInt32BE(0);
+    if (magicLE === 0xfeedfacf || magicLE === 0xfeedface) {
+      return head.readUInt32LE(12) === 2;
+    }
+    if (magicBE === 0xfeedfacf || magicBE === 0xfeedface) {
+      return head.readUInt32BE(12) === 2;
+    }
+    // Universal/fat binary: walk arch entries and check each slice's filetype.
+    const fat64 = magicBE === 0xcafebabf;
+    if (magicBE === 0xcafebabe || fat64) {
+      const nArch = head.readUInt32BE(4);
+      const entrySize = fat64 ? 32 : 20;
+      const headerSize = 8 + nArch * entrySize;
+      if (nArch === 0 || headerSize > 1024 * 1024) return false;
+      const table = Buffer.alloc(headerSize);
+      if (readSync(fd, table, 0, headerSize, 0) < headerSize) return false;
+      for (let i = 0; i < nArch; i += 1) {
+        const base = 8 + i * entrySize;
+        const offset = fat64
+          ? Number(table.readBigUInt64BE(base + 8))
+          : table.readUInt32BE(base + 8);
+        const slice = Buffer.alloc(16);
+        if (readSync(fd, slice, 0, slice.length, offset) < slice.length) {
+          continue;
+        }
+        const sliceMagic = slice.readUInt32LE(0);
+        if (
+          (sliceMagic === 0xfeedfacf || sliceMagic === 0xfeedface) &&
+          slice.readUInt32LE(12) === 2
+        ) {
+          return true;
+        }
+      }
+    }
+  } catch {
+    /* unreadable — not a Mach-O */
+  } finally {
+    if (fd !== null) {
+      try {
+        closeSync(fd);
+      } catch {
+        /* best effort */
+      }
+    }
+  }
+  return false;
+}
+
+/** App Sandbox only allows process-exec of binaries inside the signed app
+ *  bundle and system paths. A copied interpreter/tool in the container is
+ *  denied (`spawn EPERM`), so on sandboxed macOS materialization keeps
+ *  Mach-O executables in the bundle and symlinks the container path to the
+ *  bundle copy. The symlink resolves to the bundle vnode for sandbox checks
+ *  while the writable data/scripts stay in HERMES_HOME. */
+function shouldMirrorExecutableToBundle(homeRoot: string): boolean {
+  return process.platform === "darwin" && isSandboxedHome(homeRoot);
+}
+
 function copyFileSyncTokenized(
   src: string,
   dest: string,
@@ -325,6 +411,13 @@ function copyFileSyncTokenized(
     size = statSync(src).size;
   } catch {
     /* size unknown — fall through to the read path */
+  }
+  if (shouldMirrorExecutableToBundle(ctx.homeRoot) && isMachOExecutable(src)) {
+    mkdirSync(dirname(dest), { recursive: true });
+    symlinkSync(resolve(src), dest);
+    ctx.counters.files += 1;
+    ctx.counters.bytes += size;
+    return;
   }
   let out: Buffer;
   if (size > LARGE_FILE_THRESHOLD) {
@@ -399,6 +492,68 @@ function cloneTreeWithClonefile(src: string, dest: string): boolean {
     return res.status === 0;
   } catch {
     return false;
+  }
+}
+
+/** Replace copied Mach-O executables in an older materialization with
+ *  symlinks into the app bundle (see shouldMirrorExecutableToBundle). Cheap
+ *  no-op once the bundled node binary is already a symlink to the bundle. */
+export function repairSandboxedRuntimeExecutables(home: string): void {
+  if (process.platform !== "darwin" || !isSandboxedHome(home)) return;
+  const bundleDir = embeddedRuntimeDir();
+  if (!bundleDir || !readEmbeddedRuntimeManifest(bundleDir)) return;
+  const probeRel = join("node", "bin", "node");
+  const probe = join(home, probeRel);
+  const bundleProbe = join(bundleDir, probeRel);
+  if (!existsSync(probe) || !existsSync(bundleProbe)) return;
+  try {
+    if (resolve(readlinkSync(probe)) === resolve(bundleProbe)) return;
+  } catch {
+    /* regular file from an older copy — repair below */
+  }
+
+  const walk = (rel: string): void => {
+    const srcDir = join(bundleDir, rel);
+    const destDir = join(home, rel);
+    if (!existsSync(srcDir) || !existsSync(destDir)) return;
+    let entries;
+    try {
+      entries = readdirSync(srcDir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const src = join(srcDir, entry.name);
+      const dest = join(destDir, entry.name);
+      if (entry.isSymbolicLink()) continue;
+      if (entry.isDirectory()) {
+        walk(join(rel, entry.name));
+        continue;
+      }
+      if (!entry.isFile() || !isMachOExecutable(src)) continue;
+      let destExists = false;
+      try {
+        destExists = lstatSync(dest).isFile();
+      } catch {
+        /* missing — nothing to repair */
+      }
+      if (!destExists) continue;
+      try {
+        unlinkSync(dest);
+        symlinkSync(resolve(src), dest);
+      } catch (err) {
+        console.warn(
+          `[embedded-runtime] failed to link ${dest} -> ${src}:`,
+          err,
+        );
+      }
+    }
+  };
+
+  for (const name of BUILDER_OWNED_DIRS) {
+    if (existsSync(join(home, name)) && existsSync(join(bundleDir, name))) {
+      walk(name);
+    }
   }
 }
 

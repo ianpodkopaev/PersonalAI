@@ -10,8 +10,11 @@
 #
 #   bash scripts/mas-pkg-large-payload.sh
 #
-# --large-payload enforces a macOS 12+ distribution requirement; the shipped
-# pkg reports Min 13.0.
+# --large-payload adds a LargeSegmentedPayload payload directory, and App Store
+# Connect rejects such bundles when LSMinimumSystemVersion is below 14.0
+# (error 90986). electron-builder.yml pins minimumSystemVersion: "14.0"; this
+# script verifies the signed app was built with it so a stale bundle never
+# produces an uploadable-looking but invalid pkg.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -19,6 +22,13 @@ DIST="$ROOT/dist/mas-arm64"
 
 APP="$(find "$DIST" -maxdepth 1 -name "*.app" -type d 2>/dev/null | head -1)"
 [[ -n "$APP" ]] || { echo "no .app found in $DIST — run npm run build:mas first" >&2; exit 1; }
+
+MIN_OS="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist" 2>/dev/null || true)"
+MIN_OS_MAJOR="${MIN_OS%%.*}"
+if [[ ! "$MIN_OS_MAJOR" =~ ^[0-9]+$ ]] || (( MIN_OS_MAJOR < 14 )); then
+  echo "LSMinimumSystemVersion is '${MIN_OS:-missing}' in $APP; --large-payload requires 14.0 or higher (App Store Connect error 90986). Rebuild the app with npm run build:mas first." >&2
+  exit 1
+fi
 
 VERSION="$(defaults read "$APP/Contents/Info" CFBundleShortVersionString 2>/dev/null || echo 0.0.0)"
 ARCH="$(uname -m)"

@@ -1036,30 +1036,14 @@ PYEOF
     fi
   fi
 fi
-# The agent's pm/lock.json also pins cua-driver (computer-use driver; the
-# default install set carries it). Stage its store entry too — naming follows
-# pm's base convention <name>-<version>-<target> — so an offline target never
-# downloads it either.
-CUA_TGZ="$ROOT/macbuild/cua-driver-darwin-universal.tar.gz"
-if [[ -f "$CUA_TGZ" && -f "$BUNDLE/hermes-agent/pm/lock.json" ]]; then
-  CUA_VER="$("$PY_BIN" -c "import json;print(json.load(open('$BUNDLE/hermes-agent/pm/lock.json'))['packages']['cua-driver']['version'])" 2>/dev/null || true)"
-  case "$(uname -m)" in
-    arm64|aarch64) CUA_TARGET="darwin-arm64" ;;
-    x86_64) CUA_TARGET="darwin-x64" ;;
-    *) CUA_TARGET="" ;;
-  esac
-  if [[ -n "$CUA_VER" && -n "$CUA_TARGET" ]]; then
-    CUA_ENTRY="$BUNDLE/tools/cua-driver-$CUA_VER-$CUA_TARGET"
-    rm -rf "$CUA_ENTRY"
-    mkdir -p "$CUA_ENTRY"
-    if tar xzf "$CUA_TGZ" -C "$CUA_ENTRY" --strip-components=1; then
-      : > "$CUA_ENTRY/INSTALLATION_COMPLETE"
-      echo "    agent cua-driver store entry staged: $(basename "$CUA_ENTRY")"
-    else
-      warn "could not extract cua-driver tarball; the agent will fetch it on first use"
-    fi
-  fi
-fi
+# Do NOT stage the agent's cua-driver store entry into the macOS/MAS bundle.
+# CuaDriver.app is signed by the vendor (team YCK386LBJ7) and embeds a
+# provisioning profile that App Store Connect rejects for MAS uploads with
+# error 90283 ("Missing code-signing certificate") — nested apps must be
+# signed under the submitting team, which is impossible for a third-party
+# bundle ID. The agent's pm resolver can install the driver at runtime on
+# first use. (The Linux bundle builder still stages it there.)
+rm -rf "$BUNDLE"/tools/cua-driver-*
 # The agent itself resolves its browser through its own pm store
 # (tools/chromium-<rev>/), not through an npm playwright package — its
 # package.json carries no playwright dep — so the npx verification below only

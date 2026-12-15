@@ -85,6 +85,11 @@ mac:
     NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
     CFBundleDisplayName: BelVEB-PersonalAI
     CFBundleName: BelVEB-PersonalAI
+  # App Store Connect rejects .pkg bundles containing a LargeSegmentedPayload
+  # directory (`productbuild --large-payload`) when LSMinimumSystemVersion is
+  # below 14.0 (error 90986). Electron 44 also requires macOS 14+, and the mas
+  # target inherits this value.
+  minimumSystemVersion: "14.0"
   hardenedRuntime: true
   gatekeeperAssess: false
   notarize: true
@@ -104,7 +109,7 @@ mas:
   # window. See build/entitlements.mas.inherit.plist.
   entitlementsInherit: build/entitlements.mas.inherit.plist
   # App Store Connect requires a numeric CFBundleVersion; bump per upload.
-  bundleVersion: 7
+  bundleVersion: 12
   # The sandboxed MAS build cannot run the network install.sh inside the App
   # Sandbox container, so it ships a prebuilt PersonalAI runtime that the app
   # copies into HERMES_HOME on first launch. Built by

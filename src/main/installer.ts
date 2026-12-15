@@ -50,6 +50,7 @@ import {
 } from "./installer-download";
 import {
   embeddedRuntimeDir,
+  embeddedRuntimeNeedsMaterialization,
   materializeEmbeddedRuntime,
   shouldUseEmbeddedRuntime,
 } from "./embedded-runtime";
@@ -539,7 +540,11 @@ export function validateHermesHome(dir: string): boolean {
   const home = dir?.trim();
   if (!home || !existsSync(home)) return false;
   const { python, script } = installBinariesFor(home);
-  return existsSync(python) && existsSync(script);
+  if (!existsSync(python) || !existsSync(script)) return false;
+  // A profile materialized from an older embedded bundle (e.g. Python 3.11
+  // missing the >=3.14 deps) must go through install again to re-materialize.
+  if (embeddedRuntimeNeedsMaterialization(home)) return false;
+  return true;
 }
 
 export function checkInstallStatus(): InstallStatus {
@@ -561,7 +566,7 @@ export function checkInstallStatus(): InstallStatus {
   // `python --version` check used to run here adds 1–10s of cold-start
   // latency, so it now lives in `verifyInstall()` and is invoked lazily
   // by the renderer after the main UI is mounted.
-  const installed = existsSync(HERMES_PYTHON) && existsSync(HERMES_SCRIPT);
+  const installed = validateHermesHome(HERMES_HOME);
   const envFile = activeEnvFile(activeProfile);
   const authFile = activeAuthFile(activeProfile);
   const configured = existsSync(envFile) || existsSync(authFile);

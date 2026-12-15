@@ -11,6 +11,7 @@ import {
   validateHermesHome,
 } from "../installer";
 import { ensureApiServerKey, ensureFirstRunModel } from "../first-run";
+import { repairSandboxedRuntimeExecutables } from "../embedded-runtime";
 import { ensureBundledServices } from "../bundled-services";
 import {
   ensureBundledOllamaServer,
@@ -75,6 +76,14 @@ export function startMainProcess(): void {
 
   app.whenReady().then(() => {
     electronApp.setAppUserModelId("com.hermes.desktop");
+
+    // Repair a runtime materialized by an older build whose copied executables
+    // lived in the container; App Sandbox only allows exec from the bundle.
+    try {
+      repairSandboxedRuntimeExecutables(HERMES_HOME);
+    } catch (err) {
+      console.warn("[START] Failed to repair runtime layout:", err);
+    }
 
     // Fat MAS bundle: seed the bundled MCP servers (belcal/belmail) and make
     // sure the bundled Ollama server is up so the local model is reachable at

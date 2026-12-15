@@ -30,6 +30,25 @@ describe("platform packaging identity", () => {
     expect(existsSync(join(root, "build/afterPack.js"))).toBe(true);
   });
 
+  it("keeps the vendor-signed CuaDriver.app out of the MAS runtime", () => {
+    // App Store Connect rejects CuaDriver.app's embedded provisioning profile
+    // (error 90283); the macOS runtime builder must not stage it.
+    const script = readFileSync(
+      join(root, "scripts/build-embedded-runtime.sh"),
+      "utf8",
+    );
+    expect(script).not.toContain("CUA_ENTRY=");
+    expect(script).toMatch(/rm -rf "\$BUNDLE"\/tools\/cua-driver-\*/);
+    expect(script).toContain("90283");
+  });
+
+  it("targets macOS 14+ so LargeSegmentedPayload MAS packages validate", () => {
+    // App Store Connect rejects --large-payload packages when
+    // LSMinimumSystemVersion is below 14.0 (error 90986); the mas target
+    // inherits this mac setting.
+    expect(config.mac?.minimumSystemVersion).toBe("14.0");
+  });
+
   // @lat: [[desktop-updates#Desktop Updates#Stable and beta release channels#Platform package identity]]
   it("retains the macOS bundle name used by release verification", () => {
     const app = new AppInfo(packager, undefined, config.mac);

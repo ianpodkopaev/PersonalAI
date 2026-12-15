@@ -3,6 +3,7 @@ import { EventEmitter } from "events";
 import {
   chmodSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -12,7 +13,7 @@ import {
   writeFileSync,
 } from "fs";
 import { tmpdir } from "os";
-import { join } from "path";
+import { join, resolve } from "path";
 import { afterEach, expect, it, vi } from "vitest";
 
 const osState = vi.hoisted(() => ({ home: "/home/tester" }));
@@ -40,6 +41,10 @@ vi.mock("child_process", async (original) => ({
   },
 }));
 vi.mock("../src/main/askpass", () => ({ setupAskpass: async () => null }));
+vi.mock("../src/main/hermes", () => ({
+  startGateway: vi.fn(() => false),
+  isGatewayRunning: vi.fn(() => false),
+}));
 vi.mock("../src/main/sudoCreds", () => ({
   precacheSudoCredentials: async () => ({
     ok: true,
@@ -49,7 +54,12 @@ vi.mock("../src/main/sudoCreds", () => ({
 }));
 vi.mock("../src/main/config", () => ({
   getConnectionConfig: vi.fn(),
-  getModelConfig: vi.fn(),
+  getApiServerKeyStatus: vi.fn(() => ({ hasKey: true })),
+  getModelConfig: vi.fn(() => ({
+    provider: "custom",
+    model: "stub-model",
+    baseUrl: "",
+  })),
   hasOAuthCredentials: vi.fn(),
 }));
 
@@ -83,6 +93,7 @@ function makeFakeBundle(
   dir: string,
   agentCommit = "a".repeat(40),
   desktopVersion = "9.9.9",
+  pythonVersion = "3.11.99",
 ): string {
   mkdirSync(join(dir, "hermes-agent", "venv", "bin"), { recursive: true });
   mkdirSync(join(dir, "python", "cpython-3.11.99", "bin"), { recursive: true });
@@ -93,7 +104,7 @@ function makeFakeBundle(
       schema: 1,
       agentCommit,
       desktopVersion,
-      pythonVersion: "3.11.99",
+      pythonVersion,
       nodeVersion: "v26.0.0",
       builtAt: "2026-01-01T00:00:00Z",
     }),
@@ -140,6 +151,14 @@ async function importEmbedded(): Promise<
   typeof import("../src/main/embedded-runtime")
 > {
   return import("../src/main/embedded-runtime");
+}
+
+/** Minimal 64-bit Mach-O executable header (MH_EXECUTE = 2). */
+function fakeMachOExecutable(): Buffer {
+  const head = Buffer.alloc(32);
+  head.writeUInt32LE(0xfeedfacf, 0); // MH_MAGIC_64 (little-endian)
+  head.writeUInt32LE(2, 12); // filetype = MH_EXECUTE
+  return head;
 }
 
 it("materializes the bundle: token replacement, relative symlinks, exec bits, marker", async () => {
@@ -218,6 +237,15 @@ it("skips a matching materialization and re-copies after a bundle or tree change
   const third = await materializeEmbeddedRuntime({ bundleDir: bundle, home });
   expect(third.materialized).toBe(true);
 
+  // Rebuilding the runtime on a new Python version (same agent commit and
+  // desktop version) also invalidates the marker.
+  makeFakeBundle(bundle, "b".repeat(40), "9.9.9", "3.14.11");
+  const rebuilt = await materializeEmbeddedRuntime({
+    bundleDir: bundle,
+    home,
+  });
+  expect(rebuilt.materialized).toBe(true);
+
   // A deleted runtime file invalidates the marker even with a matching manifest.
   rmSync(join(home, "hermes-agent", "venv", "bin", "python"));
   const { hasMaterializedRuntime, readEmbeddedRuntimeManifest } =
@@ -230,6 +258,56 @@ it("skips a matching materialization and re-copies after a bundle or tree change
   expect(existsSync(join(home, "hermes-agent", "venv", "bin", "python"))).toBe(
     true,
   );
+});
+
+it("symlinks Mach-O executables into the app bundle inside a macOS sandbox home", async () => {
+  vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
+  osState.home = SANDBOX_HOME;
+  const bundle = makeFakeBundle(tempDir("embedded-bundle-"));
+  const nodeBin = join(bundle, "node", "bin", "node");
+  writeFileSync(nodeBin, fakeMachOExecutable());
+  chmodSync(nodeBin, 0o755);
+  const home = join(
+    tempDir("embedded-home-"),
+    "Library",
+    "Containers",
+    "com.test.personalai",
+    "Data",
+    ".hermes",
+  );
+
+  const {
+    embeddedRuntimeNeedsMaterialization,
+    materializeEmbeddedRuntime,
+    repairSandboxedRuntimeExecutables,
+  } = await importEmbedded();
+  await materializeEmbeddedRuntime({ bundleDir: bundle, home });
+  process.env.HERMES_EMBEDDED_RUNTIME_DIR = bundle;
+
+  // A marker stamped by an older interpreter version marks the runtime stale.
+  const markerPath = join(home, ".embedded-runtime.json");
+  const freshMarker = readFileSync(markerPath, "utf-8");
+  writeFileSync(
+    markerPath,
+    JSON.stringify({ ...JSON.parse(freshMarker), pythonVersion: "3.10.99" }),
+  );
+  expect(embeddedRuntimeNeedsMaterialization(home)).toBe(true);
+  writeFileSync(markerPath, freshMarker);
+
+  const dest = join(home, "node", "bin", "node");
+  expect(lstatSync(dest).isSymbolicLink()).toBe(true);
+  expect(readlinkSync(dest)).toBe(resolve(nodeBin));
+
+  // An older materialization has a copied executable; repair swaps it for a
+  // bundle symlink so App Sandbox permits process-exec.
+  rmSync(dest);
+  writeFileSync(dest, fakeMachOExecutable());
+  chmodSync(dest, 0o755);
+  expect(lstatSync(dest).isFile()).toBe(true);
+  process.env.HERMES_EMBEDDED_RUNTIME_DIR = bundle;
+  repairSandboxedRuntimeExecutables(home);
+  expect(lstatSync(dest).isSymbolicLink()).toBe(true);
+  expect(readlinkSync(dest)).toBe(resolve(nodeBin));
 });
 
 it("rejects a bundle without a valid manifest", async () => {
