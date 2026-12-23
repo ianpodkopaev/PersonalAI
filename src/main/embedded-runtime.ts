@@ -101,14 +101,18 @@ const PROGRESS_THROTTLE_MS = 400;
 
 /** Top-level bundle directories the builder owns. Stale copies are removed
  *  before re-materialization so a fat→thin bundle downgrade leaves no orphans
- *  behind. User data (config.yaml, sessions, …) lives outside these names. */
+ *  behind. User data (config.yaml, sessions, …) lives outside these names.
+ *
+ *  `ollama-models` is deliberately NOT listed: models downloaded at runtime
+ *  can be tens of GB and must survive app updates / re-materialization. A fat
+ *  bundle that ships a model store merges it into the existing store during
+ *  the copy pass instead of replacing it. */
 const BUILDER_OWNED_DIRS = [
   "hermes-agent",
   "python",
   "node",
   "belcal",
   "ollama",
-  "ollama-models",
   "openconnect",
   "tools",
   "playwright-browsers",
@@ -461,7 +465,10 @@ async function copyTree(
       const target = readlinkSync(s);
       mkdirSync(dirname(d), { recursive: true });
       try {
-        symlinkSync(relativizeLinkTarget(target, d, ctx.srcRoot, ctx.homeRoot), d);
+        symlinkSync(
+          relativizeLinkTarget(target, d, ctx.srcRoot, ctx.homeRoot),
+          d,
+        );
       } catch (err) {
         // A repeated/concurrent copy over the same tree already created this
         // entry (e.g. venv lib64 -> lib). Skip instead of failing the install.

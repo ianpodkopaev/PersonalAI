@@ -60,6 +60,11 @@ import type { AgentCapabilitySnapshot } from "../shared/agent-capabilities";
 import type { ConnectionStatusSnapshot } from "../shared/connection-status";
 import type { SessionLocation } from "../shared/session-location";
 import type {
+  LocalModelActionResult,
+  LocalModelPullProgress,
+  LocalModelStatus,
+} from "../shared/local-models";
+import type {
   SshHermesTargetInspection,
   SshDockerProvisionResult,
 } from "../shared/ssh-docker";
@@ -1535,6 +1540,35 @@ const hermesAPI = {
     const handler = (): void => callback();
     ipcRenderer.on("model-library-changed", handler);
     return () => ipcRenderer.removeListener("model-library-changed", handler);
+  },
+
+  // Local (bundled) Ollama models
+  getLocalModelStatus: (): Promise<LocalModelStatus> =>
+    ipcRenderer.invoke("local-model-status"),
+
+  pullLocalModel: (
+    tag?: string,
+    profile?: string,
+  ): Promise<LocalModelActionResult> =>
+    ipcRenderer.invoke("pull-local-model", tag, profile),
+
+  cancelLocalModelPull: (): Promise<boolean> =>
+    ipcRenderer.invoke("cancel-local-model-pull"),
+
+  deleteLocalModel: (
+    tag: string,
+    profile?: string,
+  ): Promise<LocalModelActionResult> =>
+    ipcRenderer.invoke("delete-local-model", tag, profile),
+
+  onLocalModelPullProgress: (
+    callback: (progress: LocalModelPullProgress) => void,
+  ): (() => void) => {
+    const handler = (_event: unknown, progress: LocalModelPullProgress): void =>
+      callback(progress);
+    ipcRenderer.on("local-model-pull-progress", handler);
+    return () =>
+      ipcRenderer.removeListener("local-model-pull-progress", handler);
   },
 
   onCustomProvidersChanged: (callback: () => void): (() => void) => {

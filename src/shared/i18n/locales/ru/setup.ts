@@ -2,7 +2,11 @@ export default {
   title: "Настройка ИИ-провайдера",
   subtitle: "Выберите провайдера и настройте его, чтобы начать",
   providerCards: {
-    openrouter: { name: "OpenRouter", desc: "200+ моделей", tag: "Рекомендуется" },
+    openrouter: {
+      name: "OpenRouter",
+      desc: "200+ моделей",
+      tag: "Рекомендуется",
+    },
     anthropic: { name: "Anthropic", desc: "Модели Claude", tag: "" },
     openai: { name: "OpenAI", desc: "Модели GPT", tag: "" },
     local: {
@@ -35,11 +39,15 @@ export default {
   remoteGroupLabel: "Удалённые OpenAI-совместимые API",
   serverUrl: "Base URL",
   modelName: "Имя модели",
-  localServerHint: "Убедитесь, что локальный сервер запущен, перед продолжением",
-  customServerHint: "Выберите пресет или вставьте любой OpenAI-совместимый base URL",
+  localServerHint:
+    "Убедитесь, что локальный сервер запущен, перед продолжением",
+  customServerHint:
+    "Выберите пресет или вставьте любой OpenAI-совместимый base URL",
   customApiKeyLabel: "API Key",
-  customApiKeyHint: "Обязателен для удалённых API. Оставьте пустым для localhost.",
-  defaultModelHint: "Оставьте пустым, чтобы использовать модель сервера по умолчанию",
+  customApiKeyHint:
+    "Обязателен для удалённых API. Оставьте пустым для localhost.",
+  defaultModelHint:
+    "Оставьте пустым, чтобы использовать модель сервера по умолчанию",
   missingApiKey: "Введите API-ключ",
   missingServerUrl: "Введите URL сервера",
   saveFailed: "Не удалось сохранить конфигурацию",
@@ -53,4 +61,23 @@ export default {
   localLlm: "Локальная LLM",
   modelBaseUrlPlaceholder: "http://localhost:1234/v1",
   modelNamePlaceholder: "напр. llama-3.1-8b",
+  localModel: {
+    title: "Загрузите локальную модель",
+    subtitle:
+      "PersonalAI запускает чат-модель локально. Загрузите её один раз — она останется на этом Mac.",
+    modelLabel: "Модель",
+    hint: "Модель загружается в локальное хранилище Ollama этого приложения. Тег можно изменить, а добавлять и удалять модели — в разделе «Провайдеры».",
+    downloading: "Загрузка…",
+    download: "Загрузить модель",
+    cancel: "Отмена",
+    failed:
+      "Не удалось загрузить модель. Проверьте подключение и попробуйте снова.",
+    deleteFailed: "Не удалось удалить модель.",
+    manageTitle: "Локальные модели",
+    manageHint:
+      "Загружаются на этот Mac и обслуживаются встроенным Ollama. Модели сохраняются при обновлении приложения.",
+    empty: "Локальные модели ещё не установлены.",
+    deleteConfirm: "Удалить с этого Mac?",
+    delete: "Удалить",
+  },
 } as const;

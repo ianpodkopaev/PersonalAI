@@ -5,6 +5,10 @@ import { useI18n } from "../../components/useI18n";
 import VerifyWarningBanner from "../../components/VerifyWarningBanner";
 import BrandLogo from "../../components/common/BrandLogo";
 import { expectedEnvKeyForUrl } from "../../../../shared/url-key-map";
+import type {
+  LocalModelPullProgress,
+  LocalModelStatus,
+} from "../../../../shared/local-models";
 
 const OLLAMA_BASE_URL =
   LOCAL_PRESETS.find((p) => p.id === "ollama")?.baseUrl ??
@@ -39,11 +43,30 @@ function Setup({
   const [showKey, setShowKey] = useState(false);
   // True once the automatic local-Ollama configuration is applied.
   const [autoConfigured, setAutoConfigured] = useState(!autoSkip);
+  // Thin embedded bundle with an empty model store: stay on Setup and offer
+  // the in-app download instead of completing into an empty chat picker.
+  const [needsLocalModel, setNeedsLocalModel] = useState(false);
+  const [localModelTag, setLocalModelTag] = useState("");
+  const [localModelRunning, setLocalModelRunning] = useState(false);
+  const [localModelProgress, setLocalModelProgress] =
+    useState<LocalModelPullProgress | null>(null);
+  const [localModelError, setLocalModelError] = useState("");
+  const localModelRunningRef = useRef(false);
+  localModelRunningRef.current = localModelRunning;
   const translateRef = useRef(t);
 
   useEffect(() => {
     translateRef.current = t;
   }, [t]);
+
+  useEffect(() => {
+    const unsubscribe = window.hermesAPI.onLocalModelPullProgress?.(
+      (progress) => {
+        if (localModelRunningRef.current) setLocalModelProgress(progress);
+      },
+    );
+    return () => unsubscribe?.();
+  }, []);
 
   // Configure the local Ollama server and continue without showing the
   // provider form. On failure the regular form stays so the user can fix it.
@@ -53,6 +76,21 @@ function Setup({
     (async () => {
       setSaving(true);
       try {
+        let localStatus: LocalModelStatus | null = null;
+        try {
+          localStatus =
+            (await window.hermesAPI.getLocalModelStatus?.()) ?? null;
+        } catch {
+          localStatus = null;
+        }
+        if (cancelled) return;
+        if (localStatus?.bundled && !localStatus.hasModels) {
+          setLocalModelTag(localStatus.defaultTag);
+          setNeedsLocalModel(true);
+          setAutoConfigured(true);
+          setSaving(false);
+          return;
+        }
         // Preserve a first-run preset (the embedded bundle seeds the first
         // local Ollama model before Setup runs) — auto-configure only fills
         // the provider/baseUrl when no model is selected yet.
@@ -81,6 +119,52 @@ function Setup({
     };
   }, [autoConfigured, onComplete, profile]);
 
+  async function downloadLocalModel(): Promise<void> {
+    const tag = localModelTag.trim();
+    if (!tag || localModelRunning) return;
+    setLocalModelRunning(true);
+    setLocalModelError("");
+    setLocalModelProgress(null);
+    try {
+      const result = await window.hermesAPI.pullLocalModel(tag, profile);
+      if (result.success) {
+        await window.hermesAPI.setModelConfig(
+          "custom",
+          result.tag || tag,
+          OLLAMA_BASE_URL,
+          profile,
+        );
+        setLocalModelRunning(false);
+        onComplete();
+      } else if (result.error === "cancelled") {
+        setLocalModelRunning(false);
+        setLocalModelProgress(null);
+      } else {
+        setLocalModelRunning(false);
+        setLocalModelError(
+          result.error || translateRef.current("setup.localModel.failed"),
+        );
+      }
+    } catch (err) {
+      setLocalModelRunning(false);
+      setLocalModelError(
+        err instanceof Error
+          ? err.message
+          : translateRef.current("setup.localModel.failed"),
+      );
+    } finally {
+      setLocalModelProgress(null);
+    }
+  }
+
+  async function cancelLocalModelDownload(): Promise<void> {
+    try {
+      await window.hermesAPI.cancelLocalModelPull?.();
+    } catch {
+      /* the in-flight pull promise still settles */
+    }
+  }
+
   // While the automatic configuration runs, show only a brief saving state.
   if (!autoConfigured) {
     return (
@@ -88,6 +172,90 @@ function Setup({
         <div className="setup-panel">
           <h1 className="setup-title">{t("setup.title")}</h1>
           <p className="setup-subtitle">{t("setup.saving")}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (needsLocalModel) {
+    return (
+      <div className="screen setup-screen">
+        <div className="setup-panel">
+          <h1 className="setup-title">{t("setup.localModel.title")}</h1>
+          <p className="setup-subtitle">{t("setup.localModel.subtitle")}</p>
+          <div className="setup-form">
+            <label className="setup-label" htmlFor="setup-local-model-tag">
+              {t("setup.localModel.modelLabel")}
+            </label>
+            <input
+              id="setup-local-model-tag"
+              className="input"
+              type="text"
+              value={localModelTag}
+              onChange={(e) => {
+                setLocalModelTag(e.target.value);
+                setLocalModelError("");
+              }}
+              disabled={localModelRunning}
+              autoFocus
+            />
+            <div className="setup-field-hint">{t("setup.localModel.hint")}</div>
+
+            {localModelRunning && (
+              <div className="local-model-progress" role="status">
+                <div className="local-model-progress-line">
+                  <span>
+                    {localModelProgress?.status ||
+                      t("setup.localModel.downloading")}
+                  </span>
+                  {localModelProgress?.percent !== undefined && (
+                    <span>{localModelProgress.percent}%</span>
+                  )}
+                </div>
+                <div className="local-model-progress-track">
+                  <div
+                    className={
+                      localModelProgress?.percent !== undefined
+                        ? "local-model-progress-fill"
+                        : "local-model-progress-fill local-model-progress-fill--indeterminate"
+                    }
+                    style={
+                      localModelProgress?.percent !== undefined
+                        ? { width: `${localModelProgress.percent}%` }
+                        : undefined
+                    }
+                  />
+                </div>
+              </div>
+            )}
+
+            {localModelError && (
+              <div className="setup-error" role="alert">
+                {localModelError}
+              </div>
+            )}
+
+            <button
+              type="button"
+              className="btn btn-primary setup-continue"
+              disabled={localModelRunning || !localModelTag.trim()}
+              onClick={() => void downloadLocalModel()}
+            >
+              {localModelRunning
+                ? t("setup.localModel.downloading")
+                : t("setup.localModel.download")}
+              {!localModelRunning && <ArrowRight size={16} />}
+            </button>
+            {localModelRunning && (
+              <button
+                type="button"
+                className="btn btn-secondary setup-local-model-cancel"
+                onClick={() => void cancelLocalModelDownload()}
+              >
+                {t("setup.localModel.cancel")}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     );

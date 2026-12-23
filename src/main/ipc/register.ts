@@ -54,6 +54,7 @@ import { persistPromptImageAttachments } from "../session-attachment-store";
 import {
   discoverProviderModels,
   getModelContextWindow,
+  _clearCache as clearModelDiscoveryCache,
 } from "../model-discovery";
 import { resolveActiveModelContextWindow } from "../model-context";
 import {
@@ -87,6 +88,7 @@ import type { GpuPreferenceMode } from "../../shared/gpu";
 import { buildAgentCapabilitySnapshot } from "../../shared/agent-capabilities";
 import { getConnectionStatuses } from "../connection-status";
 import {
+  HERMES_HOME,
   checkInstallStatus,
   verifyInstall,
   runInstall,
@@ -332,6 +334,18 @@ import {
   removeModelDefinition,
   type SavedModel,
 } from "../models";
+import {
+  defaultLocalModelTag,
+  deleteLocalModel,
+  ensureBundledOllamaServer,
+  getLocalModelStatus,
+  pullLocalModel,
+} from "../bundled-ollama";
+import {
+  LOCAL_OLLAMA_BASE_URL,
+  type LocalModelActionResult,
+  type LocalModelPullProgress,
+} from "../../shared/local-models";
 import { validateChatReadiness } from "../validation";
 import {
   runConfigHealthCheck,
@@ -813,6 +827,18 @@ function resolveLibraryModelEntry(
   );
 }
 
+/** True for model-library rows pointing at local Ollama (native slugs or an
+ *  OpenAI-compatible URL on its port). Mirrors the renderer's local filter. */
+function isLocalOllamaLibraryModel(m: SavedModel): boolean {
+  const provider = (m.provider || "").toLowerCase();
+  if (provider === "ollama" || provider === "ollama-local") return true;
+  try {
+    return new URL(m.baseUrl || "").port === "11434";
+  } catch {
+    return false;
+  }
+}
+
 export function registerIpcHandlers(context: IpcContext): void {
   ipcMain.handle(
     "bot-groups-request",
@@ -828,6 +854,9 @@ export function registerIpcHandlers(context: IpcContext): void {
     openExternalUrl,
   } = context;
   const mainWindow = getMainWindow();
+  // Single in-flight model pull for the bundled Ollama server. Cancel aborts
+  // the streaming request; a second start is rejected while this is set.
+  let localModelPullAbort: AbortController | null = null;
   // Installation
   ipcMain.handle("check-install", () => {
     return checkInstallStatus();
@@ -3612,6 +3641,130 @@ export function registerIpcHandlers(context: IpcContext): void {
     if (removed) notifyModelLibraryChanged();
     return removed;
   });
+
+  // Local (bundled) Ollama models — pull into HERMES_HOME/ollama-models,
+  // list what the local server advertises, and delete weights via the Ollama
+  // API so shared content-addressed blobs are cleaned up correctly.
+  ipcMain.handle("local-model-status", async () => {
+    void ensureBundledOllamaServer(HERMES_HOME);
+    return getLocalModelStatus(HERMES_HOME);
+  });
+
+  ipcMain.handle(
+    "pull-local-model",
+    async (
+      event,
+      tag: string | undefined,
+      profile?: string,
+    ): Promise<LocalModelActionResult> => {
+      if (isRemoteMode()) {
+        return {
+          success: false,
+          error: "Local models are only available in local mode.",
+        };
+      }
+      if (localModelPullAbort) {
+        return {
+          success: false,
+          error: "A model download is already in progress.",
+        };
+      }
+      const targetTag = (tag ?? "").trim() || defaultLocalModelTag();
+      const controller = new AbortController();
+      localModelPullAbort = controller;
+      try {
+        await pullLocalModel(HERMES_HOME, targetTag, {
+          signal: controller.signal,
+          onProgress: (progress: LocalModelPullProgress) => {
+            if (!event.sender.isDestroyed()) {
+              event.sender.send("local-model-pull-progress", progress);
+            }
+          },
+        });
+
+        // Mirror the fat-bundle seed: a local library row for the new tag so
+        // the chat picker sees it immediately (live discovery cache is stale
+        // until cleared below).
+        const library = listModels(profile);
+        if (
+          !library.some(
+            (m) => m.model === targetTag && isLocalOllamaLibraryModel(m),
+          )
+        ) {
+          addModel(targetTag, "ollama", targetTag, "");
+        }
+        const current = getModelConfig(profile);
+        if (!current.model) {
+          setModelConfig("custom", targetTag, LOCAL_OLLAMA_BASE_URL, profile);
+        }
+        clearModelDiscoveryCache();
+        notifyModelLibraryChanged();
+        return { success: true, tag: targetTag };
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        return {
+          success: false,
+          error: message === "cancelled" ? "cancelled" : message,
+          tag: targetTag,
+        };
+      } finally {
+        if (localModelPullAbort === controller) localModelPullAbort = null;
+      }
+    },
+  );
+
+  ipcMain.handle("cancel-local-model-pull", () => {
+    if (!localModelPullAbort) return false;
+    localModelPullAbort.abort();
+    return true;
+  });
+
+  ipcMain.handle(
+    "delete-local-model",
+    async (
+      _event,
+      tag: string,
+      profile?: string,
+    ): Promise<LocalModelActionResult> => {
+      if (isRemoteMode()) {
+        return {
+          success: false,
+          error: "Local models are only available in local mode.",
+        };
+      }
+      const targetTag = (tag ?? "").trim();
+      if (!targetTag) return { success: false, error: "Missing model tag." };
+      try {
+        await deleteLocalModel(HERMES_HOME, targetTag);
+        // Drop the library row and clear the active selection if it pointed
+        // at the deleted tag so the UI never routes to a removed model.
+        for (const m of listModels(profile)) {
+          if (m.model === targetTag && isLocalOllamaLibraryModel(m)) {
+            removeModel(m.id);
+          }
+        }
+        const current = getModelConfig(profile);
+        if (
+          current.model === targetTag &&
+          (current.provider === "ollama" ||
+            current.provider === "ollama-local" ||
+            current.provider === "custom")
+        ) {
+          const wasRunning = isGatewayRunning(profile);
+          setModelConfig("custom", "", LOCAL_OLLAMA_BASE_URL, profile);
+          if (wasRunning) restartGateway(profile);
+        }
+        clearModelDiscoveryCache();
+        notifyModelLibraryChanged();
+        return { success: true, tag: targetTag };
+      } catch (err) {
+        return {
+          success: false,
+          error: err instanceof Error ? err.message : String(err),
+        };
+      }
+    },
+  );
 
   // Claw3D
   ipcMain.handle("claw3d-status", () => getClaw3dStatus());

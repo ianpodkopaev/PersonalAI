@@ -80,9 +80,18 @@ function App(): React.JSX.Element {
         setSplashStatus("Checking local install…");
         const status = await window.hermesAPI.checkInstall();
         nextSetupProfile = status.activeProfile || "default";
+        let hasLocalModel = true;
+        if (status.installed) {
+          try {
+            const local = await window.hermesAPI.getLocalModelStatus?.();
+            if (local?.bundled) hasLocalModel = local.hasModels;
+          } catch {
+            /* status is best-effort — fall through to the normal path */
+          }
+        }
         if (!status.installed) {
           next = "welcome";
-        } else if (!status.hasApiKey) {
+        } else if (!status.hasApiKey || !hasLocalModel) {
           next = "setup";
         } else {
           next = "main";

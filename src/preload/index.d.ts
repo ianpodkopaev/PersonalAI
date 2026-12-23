@@ -42,6 +42,11 @@ import type {
 import type { AgentSyncResult, AgentSyncStatus } from "../shared/agent-sync";
 import type { ConnectionStatusSnapshot } from "../shared/connection-status";
 import type {
+  LocalModelActionResult,
+  LocalModelPullProgress,
+  LocalModelStatus,
+} from "../shared/local-models";
+import type {
   RegistryKind,
   RegistryItem,
   RegistryCatalog,
@@ -1122,6 +1127,21 @@ interface HermesAPI {
   removeModelDefinition: (model: string) => Promise<boolean>;
   onModelLibraryChanged: (callback: () => void) => () => void;
   onCustomProvidersChanged: (callback: () => void) => () => void;
+
+  // Local (bundled) Ollama models
+  getLocalModelStatus: () => Promise<LocalModelStatus>;
+  pullLocalModel: (
+    tag?: string,
+    profile?: string,
+  ) => Promise<LocalModelActionResult>;
+  cancelLocalModelPull: () => Promise<boolean>;
+  deleteLocalModel: (
+    tag: string,
+    profile?: string,
+  ) => Promise<LocalModelActionResult>;
+  onLocalModelPullProgress: (
+    callback: (progress: LocalModelPullProgress) => void,
+  ) => () => void;
 
   // Claw3D
   claw3dStatus: () => Promise<{

@@ -19,6 +19,7 @@ import { useI18n } from "../../components/useI18n";
 import BrandLogo from "../../components/common/BrandLogo";
 import OAuthLoginModal from "../../components/OAuthLoginModal";
 import ProviderKeysSection from "../../components/ProviderKeysSection";
+import LocalModelsSection from "../../components/LocalModelsSection";
 import AuxiliaryTasksSection from "../../components/AuxiliaryTasksSection";
 import { useDiscoveredModels } from "../../hooks/useDiscoveredModels";
 import { useConnectionTargetRevision } from "../../hooks/useConnectionTargetRevision";
@@ -773,6 +774,8 @@ function ProvidersScreen({
               </p>
             )}
           </div>
+
+          <LocalModelsSection profile={profile} />
 
           {/* Provider configuration (keys + models). Placed above the
               credential pool: it's the primary, user-friendly surface for

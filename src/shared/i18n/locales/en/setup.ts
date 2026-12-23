@@ -53,4 +53,23 @@ export default {
   localLlm: "Local LLM",
   modelBaseUrlPlaceholder: "http://localhost:1234/v1",
   modelNamePlaceholder: "e.g. llama-3.1-8b",
+  localModel: {
+    title: "Download the local model",
+    subtitle:
+      "PersonalAI runs its chat model locally. Download it once — it stays on this Mac.",
+    modelLabel: "Model",
+    hint: "The model is pulled into this app's local Ollama store. You can change the tag, or add and remove models later in Providers.",
+    downloading: "Downloading…",
+    download: "Download model",
+    cancel: "Cancel",
+    failed:
+      "Could not download the model. Check your connection and try again.",
+    deleteFailed: "Could not delete the model.",
+    manageTitle: "Local models",
+    manageHint:
+      "Downloaded to this Mac and served by the built-in Ollama runtime. Models survive app updates.",
+    empty: "No local models installed yet.",
+    deleteConfirm: "Delete from this Mac?",
+    delete: "Delete",
+  },
 } as const;

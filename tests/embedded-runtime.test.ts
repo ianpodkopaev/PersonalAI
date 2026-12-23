@@ -479,14 +479,86 @@ it("materializes fat-bundle directories and clears stale ones on downgrade", asy
   );
   expect(existsSync(join(home, "tools", "bin", "rg"))).toBe(true);
 
-  // Stale fat dirs from an older bundle are removed, and a thin bundle
-  // (different agent commit forces re-copy) leaves no orphans behind.
+  // Stale fat dirs from an older bundle are removed, while the model store
+  // is user data and survives a downgrade/re-materialization.
   mkdirSync(join(home, "tools", "bin", "stale-extra"), { recursive: true });
   const thin = makeFakeBundle(tempDir("embedded-bundle-thin-"), "b".repeat(40));
   const second = await materializeEmbeddedRuntime({ bundleDir: thin, home });
   expect(second.materialized).toBe(true);
   expect(existsSync(join(home, "tools"))).toBe(false);
-  expect(existsSync(join(home, "ollama-models"))).toBe(false);
+  expect(existsSync(join(home, "ollama-models", "manifests", "qwen4"))).toBe(
+    true,
+  );
+});
+
+it("preserves downloaded model weights across app updates and merges bundled additions", async () => {
+  const { materializeEmbeddedRuntime } = await importEmbedded();
+  const bundle = makeFakeBundle(tempDir("embedded-bundle-a-"), "a".repeat(40));
+  const home = tempDir("embedded-home-");
+
+  mkdirSync(join(bundle, "ollama-models", "manifests"), { recursive: true });
+  writeFileSync(join(bundle, "ollama-models", "manifests", "bundled"), "{}");
+  await materializeEmbeddedRuntime({ bundleDir: bundle, home });
+
+  // User pulls a model at runtime into the store.
+  mkdirSync(join(home, "ollama-models", "blobs"), { recursive: true });
+  writeFileSync(
+    join(home, "ollama-models", "blobs", "sha256-user-model"),
+    "weights",
+  );
+  mkdirSync(join(home, "ollama-models", "manifests", "user"), {
+    recursive: true,
+  });
+  writeFileSync(join(home, "ollama-models", "manifests", "user", "tag"), "{}");
+
+  // App update: new bundle version (forces re-materialization) ships a new
+  // bundled manifest. The downloaded user blob and manifest must survive,
+  // and the bundled addition is merged in.
+  const updated = makeFakeBundle(
+    tempDir("embedded-bundle-b-"),
+    "b".repeat(40),
+    "10.0.0",
+  );
+  mkdirSync(join(updated, "ollama-models", "manifests"), { recursive: true });
+  writeFileSync(
+    join(updated, "ollama-models", "manifests", "bundled-new"),
+    "{}",
+  );
+  const result = await materializeEmbeddedRuntime({
+    bundleDir: updated,
+    home,
+  });
+
+  expect(result.materialized).toBe(true);
+  expect(
+    readFileSync(
+      join(home, "ollama-models", "blobs", "sha256-user-model"),
+      "utf-8",
+    ),
+  ).toBe("weights");
+  expect(
+    existsSync(join(home, "ollama-models", "manifests", "user", "tag")),
+  ).toBe(true);
+  expect(
+    existsSync(join(home, "ollama-models", "manifests", "bundled-new")),
+  ).toBe(true);
+
+  // Thin bundle update: nothing bundled, user model still intact.
+  const thin = makeFakeBundle(
+    tempDir("embedded-bundle-thin-"),
+    "c".repeat(40),
+    "11.0.0",
+  );
+  await materializeEmbeddedRuntime({ bundleDir: thin, home });
+  expect(
+    readFileSync(
+      join(home, "ollama-models", "blobs", "sha256-user-model"),
+      "utf-8",
+    ),
+  ).toBe("weights");
+  expect(
+    existsSync(join(home, "ollama-models", "manifests", "user", "tag")),
+  ).toBe(true);
 });
 
 it("bundledBinPath resolves materialized helper binaries and nulls otherwise", async () => {

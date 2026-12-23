@@ -2173,6 +2173,116 @@ body:has(.shell-vibrant),
   margin-top: 4px;
 }
 
+.setup-local-model-cancel {
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* Local Ollama model download / management */
+.settings-local-model-hint {
+  margin-bottom: 10px;
+}
+
+.local-model-add-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.local-model-add-row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.local-model-progress {
+  margin-bottom: 12px;
+}
+
+.local-model-progress-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.local-model-progress-track {
+  margin-top: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  overflow: hidden;
+}
+
+.local-model-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent-text);
+  transition: width 0.35s ease;
+}
+
+.local-model-progress-fill--indeterminate {
+  width: 35%;
+  animation: onboardProgressActivity 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .local-model-progress-fill--indeterminate {
+    animation: none;
+  }
+}
+
+.local-model-empty {
+  margin-top: 8px;
+}
+
+.local-model-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.local-model-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.local-model-row-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.local-model-row-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: break-all;
+}
+
+.local-model-row-size {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.local-model-row-confirm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
 /* Keep the disabled CTA legible: a visibly dimmed (not invisible) label. */
 .setup-continue:disabled {
   opacity: 0.45;
