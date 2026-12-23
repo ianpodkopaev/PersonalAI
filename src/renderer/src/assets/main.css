@@ -3168,6 +3168,13 @@ body:has(.shell-vibrant),
   line-height: 1.5;
 }
 
+.sidebar-session-delete-error {
+  margin: 0 0 14px;
+  color: var(--danger, #e06c75);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 .sidebar-session-delete-footer {
   display: flex;
   justify-content: flex-end;

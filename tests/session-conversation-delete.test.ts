@@ -187,6 +187,168 @@ afterEach(() => {
   rmSync(testHome, { recursive: true, force: true });
 });
 
+function seedRuntimeLedger(profile: string): Database.Database {
+  const home =
+    profile === "default" ? testHome : join(testHome, "profiles", profile);
+  mkdirSync(join(home, "desktop"), { recursive: true });
+  const db = new Database(join(home, "state.db"));
+  databases.push(db);
+  db.exec(`
+    PRAGMA foreign_keys = ON;
+    CREATE TABLE sessions (id TEXT PRIMARY KEY, parent_session_id TEXT REFERENCES sessions(id), model_config TEXT,
+      source TEXT DEFAULT 'api_server', archived INTEGER DEFAULT 0, started_at INTEGER DEFAULT 100,
+      ended_at INTEGER, message_count INTEGER DEFAULT 1, model TEXT DEFAULT 'test', title TEXT);
+    CREATE TABLE messages (id INTEGER PRIMARY KEY, session_id TEXT REFERENCES sessions(id), role TEXT, content TEXT, timestamp INTEGER);
+    CREATE TABLE state_meta (key TEXT PRIMARY KEY, value TEXT);
+    CREATE TABLE gateway_routing (scope TEXT NOT NULL DEFAULT '', session_key TEXT NOT NULL,
+      entry_json TEXT NOT NULL, updated_at REAL NOT NULL, PRIMARY KEY (scope, session_key));
+    CREATE TABLE session_admissions (
+      admission_id TEXT PRIMARY KEY,
+      target_session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE RESTRICT,
+      status TEXT NOT NULL);
+    CREATE TABLE worker_executions (
+      execution_id TEXT PRIMARY KEY,
+      session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE RESTRICT,
+      status TEXT NOT NULL);
+    CREATE TABLE worker_receipts (
+      execution_id TEXT NOT NULL REFERENCES worker_executions(execution_id) ON DELETE RESTRICT,
+      sequence INTEGER NOT NULL,
+      result_json TEXT,
+      PRIMARY KEY (execution_id, sequence));
+    CREATE TRIGGER sessions_runtime_ledger_delete_guard
+    BEFORE DELETE ON sessions
+    WHEN EXISTS (SELECT 1 FROM session_admissions WHERE target_session_id = old.id)
+      OR EXISTS (SELECT 1 FROM worker_executions WHERE session_id = old.id)
+    BEGIN
+      SELECT RAISE(ABORT, 'Refused to delete a session that has gateway runtime history');
+    END;
+    INSERT INTO sessions (id) VALUES ('terminal'), ('worker'), ('busy'), ('plain');
+    INSERT INTO messages(session_id, role, content, timestamp)
+      VALUES ('terminal','user','history',100),('worker','user','history',100),
+             ('busy','user','history',100),('plain','user','history',100);
+    INSERT INTO session_admissions VALUES ('adm-terminal','terminal','terminal');
+    INSERT INTO session_admissions VALUES ('adm-busy','busy','queued');
+    INSERT INTO worker_executions VALUES ('exec-1','worker','terminal');
+    INSERT INTO worker_receipts VALUES ('exec-1', 1, '{"ok":true}');
+    INSERT INTO state_meta(key,value) VALUES
+      ('gateway.api.settings.v1.terminal','{}'),
+      ('gateway.api.settings.v1.worker','{}'),
+      ('gateway.api.settings.v1.busy','{}'),
+      ('gateway.viewer_close.v1:terminal','{}');
+    INSERT INTO gateway_routing(scope, session_key, entry_json, updated_at)
+      VALUES ('','key-1','{"session_id":"terminal"}',100),
+             ('','key-2','{"session_id":"worker"}',100),
+             ('','key-3','{"session_id":"other"}',100);
+  `);
+  return db;
+}
+
+// @lat: [[ssh-session-delete#Runtime ledger deletion]]
+it("retires gateway runtime ledger rows before local and SSH session deletion", () => {
+  const db = seedRuntimeLedger("runtime-local");
+  const other = seedRuntimeLedger("runtime-ssh");
+
+  expect(() => deleteSession("busy", "runtime-local")).toThrow(
+    "active gateway run",
+  );
+  expect(db.prepare("SELECT id FROM sessions WHERE id = 'busy'").get()).toEqual(
+    { id: "busy" },
+  );
+  expect(
+    db
+      .prepare(
+        "SELECT COUNT(*) AS n FROM session_admissions WHERE target_session_id = 'busy'",
+      )
+      .get(),
+  ).toEqual({ n: 1 });
+
+  deleteSession("terminal", "runtime-local");
+  expect(
+    db.prepare("SELECT id FROM sessions WHERE id = 'terminal'").get(),
+  ).toBeUndefined();
+  expect(
+    db
+      .prepare(
+        "SELECT COUNT(*) AS n FROM session_admissions WHERE target_session_id = 'terminal'",
+      )
+      .get(),
+  ).toEqual({ n: 0 });
+  const marker = db
+    .prepare(
+      "SELECT value FROM state_meta WHERE key = 'gateway.retired_session.v1.terminal'",
+    )
+    .get() as { value: string } | undefined;
+  expect(JSON.parse(marker!.value)).toMatchObject({
+    retired_at: expect.any(Number),
+  });
+  expect(
+    db
+      .prepare(
+        "SELECT key FROM state_meta WHERE key IN ('gateway.api.settings.v1.terminal', 'gateway.viewer_close.v1:terminal')",
+      )
+      .all(),
+  ).toEqual([]);
+  expect(
+    db
+      .prepare("SELECT session_key FROM gateway_routing ORDER BY session_key")
+      .all(),
+  ).toEqual([{ session_key: "key-2" }, { session_key: "key-3" }]);
+
+  expect(deleteSessions(["worker", "plain"], "runtime-local")).toEqual({
+    requested: 2,
+    deleted: 2,
+  });
+  expect(
+    db.prepare("SELECT COUNT(*) AS n FROM worker_executions").get(),
+  ).toEqual({ n: 0 });
+  expect(db.prepare("SELECT COUNT(*) AS n FROM worker_receipts").get()).toEqual(
+    { n: 0 },
+  );
+  expect(db.prepare("SELECT id FROM sessions ORDER BY id").all()).toEqual([
+    { id: "busy" },
+  ]);
+  expect(db.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
+
+  expect(
+    remote(SSH_SESSION_DELETE_SCRIPT, {
+      profile: "runtime-ssh",
+      sessionIds: ["terminal", "worker"],
+    }),
+  ).toEqual({ requested: 2, deleted: 2 });
+  expect(other.prepare("SELECT id FROM sessions ORDER BY id").all()).toEqual([
+    { id: "busy" },
+    { id: "plain" },
+  ]);
+  expect(
+    other.prepare("SELECT COUNT(*) AS n FROM worker_receipts").get(),
+  ).toEqual({ n: 0 });
+  expect(
+    other
+      .prepare(
+        "SELECT COUNT(*) AS n FROM session_admissions WHERE target_session_id = 'terminal'",
+      )
+      .get(),
+  ).toEqual({ n: 0 });
+  expect(
+    other
+      .prepare(
+        "SELECT key FROM state_meta WHERE key = 'gateway.retired_session.v1.worker'",
+      )
+      .get(),
+  ).toEqual({ key: "gateway.retired_session.v1.worker" });
+  expect(other.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
+
+  expect(() =>
+    remote(SSH_SESSION_DELETE_SCRIPT, {
+      profile: "runtime-ssh",
+      sessionIds: ["busy"],
+    }),
+  ).toThrow(/active gateway run/);
+  expect(
+    other.prepare("SELECT id FROM sessions WHERE id = 'busy'").get(),
+  ).toEqual({ id: "busy" });
+});
+
 describe("native hidden-session visibility", () => {
   // @lat: [[sidebar-navigation#Conversations, not child sessions#Native hidden visibility]]
   it.each([false, true])(

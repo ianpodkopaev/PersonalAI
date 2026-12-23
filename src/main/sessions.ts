@@ -771,6 +771,99 @@ function hasParentSessionColumn(db: Database.Database): boolean {
   }
 }
 
+function tableExists(db: Database.Database, name: string): boolean {
+  try {
+    return (
+      db
+        .prepare(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+        )
+        .get(name) != null
+    );
+  } catch {
+    return false;
+  }
+}
+
+// Newer hermes-agent schemas keep gateway runtime history in
+// session_admissions / worker_executions (both ON DELETE RESTRICT from
+// sessions) and install a BEFORE DELETE guard trigger that aborts while either
+// table still references the row. Retire those ledger rows first, mirroring
+// the agent's retire_sessions, so desktop deletion can remove the session
+// instead of hitting the guard.
+function retireSessionRuntimeLedger(
+  db: Database.Database,
+  sessionId: string,
+): void {
+  const hasAdmissions = tableExists(db, "session_admissions");
+  const hasWorkers = tableExists(db, "worker_executions");
+  if (!hasAdmissions && !hasWorkers) return;
+  if (
+    db.prepare("SELECT 1 FROM sessions WHERE id = ?").get(sessionId) == null
+  ) {
+    return;
+  }
+
+  // Live or unknown gateway work still owns the session; refuse explicitly
+  // rather than pulling a running turn out from under the agent.
+  const hasLiveAdmission =
+    hasAdmissions &&
+    db
+      .prepare(
+        "SELECT 1 FROM session_admissions WHERE target_session_id = ? AND status IN ('queued', 'started', 'unknown') LIMIT 1",
+      )
+      .get(sessionId) != null;
+  const hasLiveWorker =
+    !hasLiveAdmission &&
+    hasWorkers &&
+    db
+      .prepare(
+        "SELECT 1 FROM worker_executions WHERE session_id = ? AND status IN ('registered', 'running', 'unknown') LIMIT 1",
+      )
+      .get(sessionId) != null;
+  if (hasLiveAdmission || hasLiveWorker) {
+    throw new Error(
+      "This conversation has an active gateway run. Wait for it to finish before deleting it.",
+    );
+  }
+
+  if (hasWorkers) {
+    if (tableExists(db, "worker_receipts")) {
+      db.prepare(
+        "DELETE FROM worker_receipts WHERE execution_id IN (SELECT execution_id FROM worker_executions WHERE session_id = ?)",
+      ).run(sessionId);
+    }
+    db.prepare("DELETE FROM worker_executions WHERE session_id = ?").run(
+      sessionId,
+    );
+  }
+  if (hasAdmissions) {
+    db.prepare(
+      "DELETE FROM session_admissions WHERE target_session_id = ?",
+    ).run(sessionId);
+  }
+
+  // Publish the same permanent deletion fence as the agent's retire_sessions
+  // so a late retry cannot recreate the deleted id, and drop session-scoped
+  // gateway metadata.
+  if (tableExists(db, "state_meta")) {
+    db.prepare(
+      "INSERT INTO state_meta(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+    ).run(
+      `gateway.retired_session.v1.${sessionId}`,
+      JSON.stringify({ retired_at: Date.now() / 1000 }),
+    );
+    const deleteMeta = db.prepare("DELETE FROM state_meta WHERE key = ?");
+    deleteMeta.run(`gateway.api.settings.v1.${sessionId}`);
+    deleteMeta.run(`gateway.viewer_close.v1:${sessionId}`);
+    if (tableExists(db, "gateway_routing")) {
+      db.prepare(
+        "DELETE FROM gateway_routing WHERE json_valid(entry_json) AND json_extract(entry_json, '$.session_id') = ?",
+      ).run(sessionId);
+    }
+  }
+}
+
 function deleteSessionRows(db: Database.Database, sessionId: string): number {
   deletePromptImageAttachmentsForSession(db, sessionId);
   deleteSessionContinuationForSession(db, sessionId);
@@ -789,6 +882,7 @@ function deleteSessionRows(db: Database.Database, sessionId: string): number {
   }
   deleteSessionContextFolderForSession(db, sessionId);
   deleteSessionModelOverrideForSession(db, sessionId);
+  retireSessionRuntimeLedger(db, sessionId);
   db.prepare("DELETE FROM messages WHERE session_id = ?").run(sessionId);
   const result = db.prepare("DELETE FROM sessions WHERE id = ?").run(sessionId);
   return result.changes;

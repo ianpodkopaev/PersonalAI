@@ -41,5 +41,7 @@ export default {
     deleteCancel: "Cancel",
     deleteConfirmAction: "Delete",
     deleting: "Deleting…",
+    deleteFailed:
+      "Could not delete this chat. Check the gateway and try again.",
   },
 } as const;

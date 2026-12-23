@@ -43,6 +43,12 @@ Concurrent processes serialize writes and count each deleted session only once.
 
 Plain agent schemas without optional desktop tables are supported; identifiers remain SQL parameters.
 
+## Runtime ledger deletion
+
+Newer Agent schemas refuse deleting sessions that still have gateway runtime ledger rows, so local and SSH deletion retire those rows first, fence deleted ids, and refuse live work.
+
+Desktop and SSH deletion clear `session_admissions`, `worker_executions` and their receipts before the foreign-key guard trigger checks the session, mirroring the Agent's own retirement path.
+
 ## Visible deletion failure
 
 Failed deletion followed by a failed refresh retains the original row and displays retry guidance.

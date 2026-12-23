@@ -257,6 +257,7 @@ const SidebarRecentSessions = memo(function SidebarRecentSessions({
   // Pending delete confirmation (small inline dialog in a portal-free overlay).
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState(false);
   const lastRefreshRef = useRef(0);
   const forcedSessionSyncsRef = useRef({
     scope: renameContext,
@@ -692,6 +693,7 @@ const SidebarRecentSessions = memo(function SidebarRecentSessions({
   const confirmDelete = useCallback(
     async (id: string): Promise<void> => {
       setDeleting(true);
+      setDeleteError(false);
       setSessions((prev) => prev.filter((s) => s.id !== id));
       setPinnedIds((prev) => {
         if (!prev.has(id)) return prev;
@@ -702,11 +704,12 @@ const SidebarRecentSessions = memo(function SidebarRecentSessions({
       try {
         await window.hermesAPI.deleteSession(id, connectionId, activeProfile);
         onSessionDeleted?.(id);
+        setPendingDeleteId(null);
       } catch (err) {
         console.error("Failed to delete session", id, err);
+        setDeleteError(true);
       } finally {
         setDeleting(false);
-        setPendingDeleteId(null);
         void refresh(true);
       }
     },
@@ -1045,7 +1048,10 @@ const SidebarRecentSessions = memo(function SidebarRecentSessions({
             void handleMoveToProject(menuTarget.id, path)
           }
           onPickNewFolder={() => void handlePickNewFolder(menuTarget.id)}
-          onDelete={() => setPendingDeleteId(menuTarget.id)}
+          onDelete={() => {
+            setDeleteError(false);
+            setPendingDeleteId(menuTarget.id);
+          }}
         />
       )}
       {pendingDeleteId &&
@@ -1054,7 +1060,10 @@ const SidebarRecentSessions = memo(function SidebarRecentSessions({
             className="sidebar-session-delete-overlay"
             role="presentation"
             onClick={() => {
-              if (!deleting) setPendingDeleteId(null);
+              if (!deleting) {
+                setDeleteError(false);
+                setPendingDeleteId(null);
+              }
             }}
           >
             <div
@@ -1071,7 +1080,10 @@ const SidebarRecentSessions = memo(function SidebarRecentSessions({
                 <button
                   type="button"
                   className="btn-ghost sidebar-session-delete-close"
-                  onClick={() => setPendingDeleteId(null)}
+                  onClick={() => {
+                    setDeleteError(false);
+                    setPendingDeleteId(null);
+                  }}
                   disabled={deleting}
                   aria-label={t("navigation.sessionMenu.deleteCancel")}
                 >
@@ -1081,11 +1093,19 @@ const SidebarRecentSessions = memo(function SidebarRecentSessions({
               <p className="sidebar-session-delete-body">
                 {t("navigation.sessionMenu.deleteConfirm")}
               </p>
+              {deleteError && (
+                <p className="sidebar-session-delete-error" role="alert">
+                  {t("navigation.sessionMenu.deleteFailed")}
+                </p>
+              )}
               <div className="sidebar-session-delete-footer">
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  onClick={() => setPendingDeleteId(null)}
+                  onClick={() => {
+                    setDeleteError(false);
+                    setPendingDeleteId(null);
+                  }}
                   disabled={deleting}
                 >
                   {t("navigation.sessionMenu.deleteCancel")}

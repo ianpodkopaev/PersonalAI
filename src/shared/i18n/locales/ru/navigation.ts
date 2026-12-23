@@ -41,5 +41,7 @@ export default {
     deleteCancel: "Отмена",
     deleteConfirmAction: "Удалить",
     deleting: "Удаление…",
+    deleteFailed:
+      "Не удалось удалить этот чат. Проверьте шлюз и повторите попытку.",
   },
 } as const;
