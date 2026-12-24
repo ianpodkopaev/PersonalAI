@@ -549,6 +549,53 @@ it("materializes fat-bundle directories and clears stale ones on downgrade", asy
   );
 });
 
+it("materializes the pre-staged whisper STT model and clears it on downgrade", async () => {
+  const { materializeEmbeddedRuntime } = await importEmbedded();
+  const bundle = makeFakeBundle(tempDir("embedded-bundle-"), "a".repeat(40));
+  const home = tempDir("embedded-home-");
+
+  mkdirSync(
+    join(
+      bundle,
+      "whisper-models",
+      "models--Systran--faster-whisper-base",
+      "refs",
+    ),
+    { recursive: true },
+  );
+  writeFileSync(
+    join(
+      bundle,
+      "whisper-models",
+      "models--Systran--faster-whisper-base",
+      "refs",
+      "main",
+    ),
+    "ebe41f70",
+  );
+
+  const first = await materializeEmbeddedRuntime({ bundleDir: bundle, home });
+  expect(first.materialized).toBe(true);
+  expect(
+    existsSync(
+      join(
+        home,
+        "whisper-models",
+        "models--Systran--faster-whisper-base",
+        "refs",
+        "main",
+      ),
+    ),
+  ).toBe(true);
+
+  // whisper-models is builder-owned (a fixed pre-staged model, not user data),
+  // so a thin-bundle downgrade removes it cleanly — unlike ollama-models.
+  const thin = makeFakeBundle(tempDir("embedded-bundle-thin-"), "b".repeat(40));
+  const second = await materializeEmbeddedRuntime({ bundleDir: thin, home });
+  expect(second.materialized).toBe(true);
+  expect(existsSync(join(home, "whisper-models"))).toBe(false);
+});
+
 it("preserves downloaded model weights across app updates and merges bundled additions", async () => {
   const { materializeEmbeddedRuntime } = await importEmbedded();
   const bundle = makeFakeBundle(tempDir("embedded-bundle-a-"), "a".repeat(40));

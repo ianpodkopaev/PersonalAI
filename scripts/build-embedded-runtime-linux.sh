@@ -20,6 +20,7 @@
 #   belcal/             belcal_mcp.py + mail_mcp.py + venv/ (mcp, exchangelib)
 #   ollama/             Ollama server (bin/ollama + lib/, root symlink for the app)
 #   ollama-models/      absent in the default Linux bundle (models pulled on demand)
+#   whisper-models/     pre-staged Hugging Face cache for local STT (fat build)
 #   tools/              bin/rg, bin/ffmpeg, chromium-<rev>/, cua-driver-*/
 #   playwright-browsers/  empty unless the agent ships a playwright package
 #
@@ -38,6 +39,10 @@
 # Environment knobs:
 #   EMBED_AGENT_SRC       hermes-agent source dir or archive
 #   EMBED_SKIP_OLLAMA=1   skip the bundled Ollama server (thin bundle)
+#   EMBED_WHISPER_MODEL  whisper STT model size to pre-stage (default base)
+#   EMBED_SKIP_WHISPER=1 skip the whisper model (local STT downloads on first use)
+#   EMBED_WHISPER_MODELS_DIR pre-shipped Hugging Face STT cache (default
+#                         macbuild/whisper-models; skips the Hub snapshot)
 #   BELMCP_DIR            belmcp source dir
 #   EMBED_TOOLS_DIR       dir containing prebuilt rg/ffmpeg binaries
 #
@@ -421,6 +426,40 @@ fi
 # tools, and a 34 GB weight store is not shippable in a deb/AppImage. The app
 # serves <home>/ollama-models once the user pulls a model into it.
 
+# ── 8b. Whisper STT model into the bundle ───────────────────────────────────
+# Pre-staged Hugging Face cache so the bundled local STT (faster-whisper, the
+# gateway's default provider) works offline: the first transcription loads the
+# model from this cache instead of downloading it. The weights are platform-
+# neutral (CTranslate2), so the neutral macbuild/whisper-models store is
+# preferred; falls back to a Hub snapshot through the bundled runtime python.
+# Skippable: EMBED_SKIP_WHISPER=1.
+WHISPER_MODEL_TAG="${EMBED_WHISPER_MODEL:-base}"
+WHISPER_MODELS_DIR="$BUNDLE/whisper-models"
+WHISPER_STORE_PRE="${EMBED_WHISPER_MODELS_DIR:-$COMMON/whisper-models}"
+if [[ "${EMBED_SKIP_WHISPER:-0}" != "1" ]]; then
+  if [[ -d "$WHISPER_STORE_PRE" ]] && compgen -G "$WHISPER_STORE_PRE/models--Systran--faster-whisper-*" >/dev/null 2>&1; then
+    echo "==> Copying pre-shipped whisper store from $WHISPER_STORE_PRE..."
+    rm -rf "$WHISPER_MODELS_DIR"
+    mkdir -p "$WHISPER_MODELS_DIR"
+    cp -R "$WHISPER_STORE_PRE/." "$WHISPER_MODELS_DIR/" 2>/dev/null || warn "could not copy the pre-shipped whisper store"
+  else
+    echo "==> Downloading whisper '$WHISPER_MODEL_TAG' into $WHISPER_MODELS_DIR..."
+    mkdir -p "$WHISPER_MODELS_DIR"
+    if (cd "$BUNDLE/hermes-agent" && "$VENV/bin/python" - "$WHISPER_MODEL_TAG" "$WHISPER_MODELS_DIR" <<'PYEOF'
+import sys
+from huggingface_hub import snapshot_download
+tag, cache = sys.argv[1], sys.argv[2]
+snapshot_download(f"Systran/faster-whisper-{tag}", cache_dir=cache)
+PYEOF
+    ); then
+      echo "    whisper model ready: $WHISPER_MODEL_TAG"
+    else
+      warn "whisper model download failed — local STT will fetch it on first use"
+      rm -rf "$WHISPER_MODELS_DIR"
+    fi
+  fi
+fi
+
 # ── 9. openconnect (corporate VPN) ────────────────────────────────────────
 # Not bundled on Linux: the macOS bundle carries a source-built openconnect
 # plus a brew dependency closure; every mainstream Linux distro packages
@@ -576,9 +615,11 @@ HAS_OPENCONNECT=false; [[ -x "$BUNDLE/openconnect/bin/openconnect" ]] && HAS_OPE
 HAS_MODELS=false; [[ -d "$BUNDLE/ollama-models/manifests" ]] && HAS_MODELS=true
 OLLAMA_MODEL_FIELD="null"
 [[ "$HAS_MODELS" == "true" ]] && OLLAMA_MODEL_FIELD="\"$OLLAMA_MODEL_TAG\""
-printf '{"schema":1,"agentCommit":"%s","desktopVersion":"%s","pythonVersion":"%s","nodeVersion":"%s","builtAt":"%s","platform":"linux","arch":"%s","ollamaVersion":"%s","ollamaModel":%s,"hasBelcal":%s,"hasOpenconnect":%s}\n' \
+WHISPER_MODEL_FIELD="null"
+[[ -d "$BUNDLE/whisper-models/models--Systran--faster-whisper-$WHISPER_MODEL_TAG" ]] && WHISPER_MODEL_FIELD="\"$WHISPER_MODEL_TAG\""
+printf '{"schema":1,"agentCommit":"%s","desktopVersion":"%s","pythonVersion":"%s","nodeVersion":"%s","builtAt":"%s","platform":"linux","arch":"%s","ollamaVersion":"%s","ollamaModel":%s,"whisperModel":%s,"hasBelcal":%s,"hasOpenconnect":%s}\n' \
   "$PINNED_COMMIT" "$DESKTOP_VERSION" "$PYVER" "$NODEVER" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(uname -m)" \
-  "$OLLAMA_VERSION" "$OLLAMA_MODEL_FIELD" "$HAS_BELCAL" "$HAS_OPENCONNECT" \
+  "$OLLAMA_VERSION" "$OLLAMA_MODEL_FIELD" "$WHISPER_MODEL_FIELD" "$HAS_BELCAL" "$HAS_OPENCONNECT" \
   > "$BUNDLE/manifest.json"
 
 echo "==> Done. Bundle contents:"

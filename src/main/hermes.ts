@@ -924,6 +924,16 @@ export function tuiGatewayEnv(profile?: string): Record<string, string> {
   for (const [key, value] of Object.entries(providerListSafe(profile))) {
     if (value && !env[key]) env[key] = value;
   }
+  // Pre-staged whisper STT model: point huggingface_hub at the bundled cache so
+  // the first transcription needs no network. The builder stages whisper-models/
+  // (a Hugging Face cache) into the runtime tree and materialization copies it
+  // into the profile as a builder-owned dir, so it lives beside the agent under
+  // HERMES_HOME. Absent (thin bundle / network install) → default cache, which
+  // downloads the model on first use as before.
+  const whisperModelsDir = join(profileHome(resolved), "whisper-models");
+  if (existsSync(whisperModelsDir)) {
+    env.HF_HUB_CACHE = whisperModelsDir;
+  }
   return env;
 }
 

@@ -27,6 +27,7 @@
 //     belcal/               — belcal_mcp.py + mail_mcp.py + venv/ (fat build)
 //     ollama/               — Ollama server binaries (fat build)
 //     ollama-models/         — OLLAMA_MODELS store, model pulled at build time
+//     whisper-models/        — pre-staged Hugging Face cache for local STT (fat build)
 //     openconnect/           — bin/openconnect + lib/ dylib closure (fat build)
 //     tools/                — bin/rg + bin/ffmpeg (fat build, brew-sourced)
 //     playwright-browsers/   — chromium for agent browser automation
@@ -77,6 +78,8 @@ export interface EmbeddedRuntimeManifest {
   ollamaVersion?: string;
   /** Model tag pulled into ollama-models/ at build time, null when absent. */
   ollamaModel?: string | null;
+  /** Whisper STT model size pre-staged into whisper-models/, null when absent. */
+  whisperModel?: string | null;
   hasBelcal?: boolean;
   hasOpenconnect?: boolean;
 }
@@ -109,7 +112,9 @@ const PROGRESS_THROTTLE_MS = 400;
  *  `ollama-models` is deliberately NOT listed: models downloaded at runtime
  *  can be tens of GB and must survive app updates / re-materialization. A fat
  *  bundle that ships a model store merges it into the existing store during
- *  the copy pass instead of replacing it. */
+ *  the copy pass instead of replacing it. `whisper-models` IS listed: it is a
+ *  fixed pre-staged STT model (build content, not user data), so a fat→thin
+ *  downgrade should remove it cleanly. */
 const BUILDER_OWNED_DIRS = [
   "hermes-agent",
   "python",
@@ -119,6 +124,7 @@ const BUILDER_OWNED_DIRS = [
   "openconnect",
   "tools",
   "playwright-browsers",
+  "whisper-models",
 ];
 
 interface CopyCounters {

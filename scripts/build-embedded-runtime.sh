@@ -27,6 +27,7 @@
 #   belcal/             belcal_mcp.py + mail_mcp.py + venv/ (mcp, exchangelib)
 #   ollama/             Ollama server binaries (pinned darwin release)
 #   ollama-models/      OLLAMA_MODELS store with the model (pre-shipped or pulled)
+#   whisper-models/     pre-staged Hugging Face cache for local STT (fat build)
 #   openconnect/        bin/openconnect + lib/ dylib closure + vpnc-script (VPN)
 #   tools/              bin/rg + bin/ffmpeg + chromium-<rev>/ (agent store entry)
 #   playwright-browsers/ chromium for agent browser automation
@@ -48,6 +49,7 @@
 #   macbuild/vpnc-script             sha256-pinned vpnc-script (step 9)
 #   macbuild/ollama-darwin.tgz       Ollama server tarball, sha256-pinned (step 7)
 #   macbuild/ollama-models/           pre-pulled OLLAMA_MODELS store (step 8)
+#   macbuild/whisper-models/          pre-staged Hugging Face STT cache (step 8b)
 #   macbuild/cpython-*.tar.gz          managed CPython for darwin arm64 (step 1)
 #   macbuild/node-v*-darwin-*.tar.gz  managed Node for darwin arm64 (step 3)
 #   macbuild/wheels/                  PyPI wheels (macOS arm64, cp314): agent
@@ -75,6 +77,10 @@
 #   EMBED_SKIP_MODEL=1    skip the model (thin bundle, for fast iteration)
 #   EMBED_OLLAMA_MODELS_DIR pre-shipped OLLAMA_MODELS store (default
 #                         macbuild/ollama-models; skips the registry pull)
+#   EMBED_WHISPER_MODEL  whisper STT model size to pre-stage (default base)
+#   EMBED_SKIP_WHISPER=1 skip the whisper model (local STT downloads on first use)
+#   EMBED_WHISPER_MODELS_DIR pre-shipped Hugging Face STT cache (default
+#                         macbuild/whisper-models; skips the Hub snapshot)
 #   BELMCP_DIR            belmcp source dir (default macbuild/belmcp, then
 #                         ~/git/belmcp)
 #   EMBED_AGENT_SRC       hermes-agent source dir or archive (default: the
@@ -685,6 +691,41 @@ if [[ -x "$BUNDLE/ollama/ollama" && "${EMBED_SKIP_MODEL:-0}" != "1" ]]; then
   unset OLLAMA_HOST
 fi
 
+# ── 8b. Whisper STT model into the bundle ───────────────────────────────────
+# Pre-staged Hugging Face cache so the bundled local STT (faster-whisper, the
+# gateway's default provider) works offline: the first transcription loads the
+# model from this cache instead of downloading it. Pre-shipped store first
+# (macbuild/whisper-models, zero network); falls back to a Hub snapshot through
+# the bundled runtime python. Skippable: EMBED_SKIP_WHISPER=1.
+WHISPER_MODEL_TAG="${EMBED_WHISPER_MODEL:-base}"
+WHISPER_MODELS_DIR="$BUNDLE/whisper-models"
+WHISPER_STORE_PRE="${EMBED_WHISPER_MODELS_DIR:-$ROOT/macbuild/whisper-models}"
+if [[ "${EMBED_SKIP_WHISPER:-0}" != "1" ]]; then
+  if [[ -d "$WHISPER_STORE_PRE" ]] && compgen -G "$WHISPER_STORE_PRE/models--Systran--faster-whisper-*" >/dev/null 2>&1; then
+    echo "==> Copying pre-shipped whisper store from $WHISPER_STORE_PRE..."
+    rm -rf "$WHISPER_MODELS_DIR"
+    mkdir -p "$WHISPER_MODELS_DIR"
+    if ! cp -c -R "$WHISPER_STORE_PRE/." "$WHISPER_MODELS_DIR/" 2>/dev/null; then
+      cp -R "$WHISPER_STORE_PRE/." "$WHISPER_MODELS_DIR/" 2>/dev/null || warn "could not copy the pre-shipped whisper store"
+    fi
+  else
+    echo "==> Downloading whisper '$WHISPER_MODEL_TAG' into $WHISPER_MODELS_DIR..."
+    mkdir -p "$WHISPER_MODELS_DIR"
+    if (cd "$BUNDLE/hermes-agent" && "$VENV/bin/python" - "$WHISPER_MODEL_TAG" "$WHISPER_MODELS_DIR" <<'PYEOF'
+import sys
+from huggingface_hub import snapshot_download
+tag, cache = sys.argv[1], sys.argv[2]
+snapshot_download(f"Systran/faster-whisper-{tag}", cache_dir=cache)
+PYEOF
+    ); then
+      echo "    whisper model ready: $WHISPER_MODEL_TAG"
+    else
+      warn "whisper model download failed — local STT will fetch it on first use"
+      rm -rf "$WHISPER_MODELS_DIR"
+    fi
+  fi
+fi
+
 # ── 9. openconnect (corporate VPN) — source build + pinned vpnc-script ──────
 # Binary sources, in priority order:
 #   1. EMBED_OPENCONNECT_BIN — explicit prebuilt binary
@@ -1186,9 +1227,11 @@ HAS_OPENCONNECT=false; [[ -x "$BUNDLE/openconnect/bin/openconnect" ]] && HAS_OPE
 HAS_MODELS=false; [[ -d "$BUNDLE/ollama-models/manifests" ]] && HAS_MODELS=true
 OLLAMA_MODEL_FIELD="null"
 [[ "$HAS_MODELS" == "true" ]] && OLLAMA_MODEL_FIELD="\"$OLLAMA_MODEL_TAG\""
-printf '{"schema":1,"agentCommit":"%s","desktopVersion":"%s","pythonVersion":"%s","nodeVersion":"%s","builtAt":"%s","platform":"darwin","arch":"%s","ollamaVersion":"%s","ollamaModel":%s,"hasBelcal":%s,"hasOpenconnect":%s}\n' \
+WHISPER_MODEL_FIELD="null"
+[[ -d "$BUNDLE/whisper-models/models--Systran--faster-whisper-$WHISPER_MODEL_TAG" ]] && WHISPER_MODEL_FIELD="\"$WHISPER_MODEL_TAG\""
+printf '{"schema":1,"agentCommit":"%s","desktopVersion":"%s","pythonVersion":"%s","nodeVersion":"%s","builtAt":"%s","platform":"darwin","arch":"%s","ollamaVersion":"%s","ollamaModel":%s,"whisperModel":%s,"hasBelcal":%s,"hasOpenconnect":%s}\n' \
   "$PINNED_COMMIT" "$DESKTOP_VERSION" "$PYVER" "$NODEVER" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(uname -m)" \
-  "$OLLAMA_VERSION" "$OLLAMA_MODEL_FIELD" "$HAS_BELCAL" "$HAS_OPENCONNECT" \
+  "$OLLAMA_VERSION" "$OLLAMA_MODEL_FIELD" "$WHISPER_MODEL_FIELD" "$HAS_BELCAL" "$HAS_OPENCONNECT" \
   > "$BUNDLE/manifest.json"
 
 # The manifest must not itself contain the bundle root path (it doesn't —

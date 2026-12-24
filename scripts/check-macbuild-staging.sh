@@ -127,6 +127,13 @@ else
   bad "model store manifests missing ($TAGDIR)"
 fi
 
+echo "== whisper STT model store =="
+if compgen -G "$MB/whisper-models/models--Systran--faster-whisper-*" >/dev/null 2>&1; then
+  ok "whisper model store pre-staged (local STT works offline)"
+else
+  bad "whisper model store missing ($MB/whisper-models) — local STT would fetch it on first use"
+fi
+
 echo
 printf '%d checks passed, %d failed, %d warnings\n' "$PASS" "$FAIL" "$WARN"
 [[ "$FAIL" -eq 0 ]] && { echo "macbuild bundle is COMPLETE for an offline build."; exit 0; }

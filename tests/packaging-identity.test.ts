@@ -121,6 +121,31 @@ describe("platform packaging identity", () => {
     }
   });
 
+  it("pre-stages the whisper STT model in both embedded runtime builders", () => {
+    // The gateway's default local STT provider (faster-whisper) must work
+    // offline: each builder pre-stages the Hugging Face cache into the bundle
+    // and records it in the manifest, so materialization copies it into the
+    // profile and tuiGatewayEnv can point HF_HUB_CACHE at it.
+    for (const file of [
+      "scripts/build-embedded-runtime.sh",
+      "scripts/build-embedded-runtime-linux.sh",
+    ]) {
+      const script = readFileSync(join(root, file), "utf8");
+      expect(script).toContain(
+        'WHISPER_MODEL_TAG="${EMBED_WHISPER_MODEL:-base}"',
+      );
+      expect(script).toContain("whisper-models");
+      expect(script).toContain("EMBED_SKIP_WHISPER");
+      expect(script).toContain("snapshot_download");
+      expect(script).toContain('"whisperModel":%s');
+    }
+    const staging = readFileSync(
+      join(root, "scripts/check-macbuild-staging.sh"),
+      "utf8",
+    );
+    expect(staging).toContain("whisper-models");
+  });
+
   it("targets macOS 14+ so LargeSegmentedPayload MAS packages validate", () => {
     // App Store Connect rejects --large-payload packages when
     // LSMinimumSystemVersion is below 14.0 (error 90986); the mas target

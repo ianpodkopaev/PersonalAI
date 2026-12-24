@@ -2,6 +2,7 @@ import { EventEmitter } from "events";
 import http from "http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -98,6 +99,7 @@ import {
   shouldForceCliForSessionOverride,
   stopHealthPolling,
   transcribeAudio,
+  tuiGatewayEnv,
 } from "./hermes";
 import type { ChatCallbacks } from "./hermes";
 import { normalizeApprovalRequest } from "../shared/chat-approval";
@@ -109,6 +111,24 @@ const mockedGetConnectionConfig = vi.mocked(getConnectionConfig);
 const mockedReadEnv = vi.mocked(readEnv);
 const mockedProviderListSafe = vi.mocked(providerListSafe);
 const mockedSpawn = vi.mocked(spawn);
+
+describe("tuiGatewayEnv whisper STT cache", () => {
+  // profileHome is mocked to /tmp/hermes-test-home; the builder-owned
+  // whisper-models dir lands beside the agent there after materialization.
+  const whisperDir = join("/tmp/hermes-test-home", "whisper-models");
+  afterEach(() => {
+    rmSync(whisperDir, { recursive: true, force: true });
+  });
+
+  it("points HF_HUB_CACHE at the pre-staged whisper model when present", () => {
+    mkdirSync(whisperDir, { recursive: true });
+    expect(tuiGatewayEnv().HF_HUB_CACHE).toBe(whisperDir);
+  });
+
+  it("leaves HF_HUB_CACHE unset when no whisper model is staged", () => {
+    expect(tuiGatewayEnv().HF_HUB_CACHE).toBeUndefined();
+  });
+});
 
 describe("local gateway status", () => {
   let home: string;
