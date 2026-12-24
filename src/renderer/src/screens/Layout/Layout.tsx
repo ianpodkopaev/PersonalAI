@@ -21,7 +21,10 @@ import {
   createdSessionIds as deriveCreatedSessionIds,
 } from "./chatRuns";
 import { ActiveSessionsBar } from "./ActiveSessionsBar";
-import { VpnControl } from "./VpnControl";
+// VPN control is hidden from the UI: the Mac App Store App Sandbox blocks
+// `sudo openconnect` / the askpass shim with `spawn EPERM`. VpnControl.tsx and
+// the main-process implementation remain on disk as a revert path for an
+// unsandboxed build or a NetworkExtension implementation.
 import { StatusBar } from "./StatusBar";
 import { useRemoteOnlyMode } from "./useRemoteOnlyMode";
 import type { SessionUsage } from "./sessionUsage";
@@ -1000,13 +1003,10 @@ function Layout({
             onNew={handleNewChat}
             getAppearance={getAppearance}
           />
-          {/* VPN status button: absolutely positioned over the right end of the
-            title-bar strip (z 1002 > the bar's 1001); no flow impact. It must
-            come *after* the bar in the DOM: Electron merges `app-region`
-            rectangles in document order (later wins), so the button's no-drag
-            carve-out only survives if it is the last region declared there —
-            otherwise the bar's drag rect re-covers it and swallows the click. */}
-          <VpnControl />
+          {/* VPN status button is intentionally not mounted (see top-of-file
+            note): the sandboxed MAS app cannot spawn sudo/openconnect. When
+            re-enabled it must come *after* the bar in the DOM so its no-drag
+            carve-out survives Electron's document-order app-region merge. */}
           {verifyWarning && onReinstall && onDismissVerifyWarning && (
             <VerifyWarningBanner
               onReinstall={onReinstall}

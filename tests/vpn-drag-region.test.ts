@@ -22,18 +22,12 @@ function cssRule(selector: string): string {
 
 describe("VPN control drag regions", () => {
   // @lat: [[vpn#Drag region ordering]]
-  it("renders the VPN button after the draggable tab strip", () => {
-    const bar = LAYOUT.indexOf("<ActiveSessionsBar");
-    const button = LAYOUT.indexOf("<VpnControl");
-
-    expect(bar).toBeGreaterThan(-1);
-    expect(button).toBeGreaterThan(-1);
-    // Electron applies app-region rects in document order (later wins), so the
-    // button's no-drag carve-out must be declared after the strip's drag rect.
-    expect(button).toBeGreaterThan(bar);
+  it("does not mount the VPN button while it is hidden from the UI", () => {
+    expect(LAYOUT).not.toContain("<VpnControl");
+    expect(LAYOUT).not.toContain('from "./VpnControl"');
   });
 
-  it("opts the button and its modal overlay out of the drag region", () => {
+  it("keeps the hidden component's drag carve-outs ready for re-enable", () => {
     expect(cssRule(".vpn-control")).toContain("-webkit-app-region: no-drag");
     expect(cssRule(".vpn-modal-overlay")).toContain(
       "-webkit-app-region: no-drag",

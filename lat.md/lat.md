@@ -17,7 +17,7 @@ This directory defines the high-level concepts, business logic, and architecture
 - [[app-locale]] — Russian is the default active locale (English remains source/fallback), and the test-setup shim that restores jsdom storage under Node 26.
 - [[loading-indicators]] — the thinking-orbs dotted-orb loaders behind every loading state, and the OrbLoader wrapper that pins dark/light from the Hermes theme registry instead of the library's auto-detection.
 - [[window-chrome]] — the browser-style title bar where open-conversation tabs sit on top of the window drag region, clickable while empty space still drags.
-- [[vpn]] — the VPN status button in the tab strip's right corner: grey/green shield, credentials popup, and a detached `sudo openconnect` process group killed on disconnect and on quit.
+- [[vpn]] — the currently hidden VPN status control (grey/green shield, credentials popup) and its detached `sudo openconnect` process group; the UI is hidden because App Sandbox denies `sudo` with `spawn EPERM`.
 - [[desktop-updates]] — GitHub release checks, startup upgrade button behavior, and the Settings auto-upgrade preference.
 - [[desktop-security]] — verified Unix bootstrap execution and safe rendering of runtime provider names.
 - [[embedded-runtime]] — the Mac App Store sandbox workaround: a prebuilt agent runtime bundled in Contents/Resources, tokenized at build time and copied into HERMES_HOME on first launch. The fat bundle adds the local Ollama model + server, belcal/belmail MCP servers, openconnect (VPN), rg/ffmpeg and Playwright Chromium.
