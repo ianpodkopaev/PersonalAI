@@ -564,6 +564,59 @@ export function repairSandboxedRuntimeExecutables(home: string): void {
   }
 }
 
+/** True when the materialized agent venv has pip's import package. */
+export function embeddedRuntimeHasPip(home: string): boolean {
+  const libDir = join(home, "hermes-agent", "venv", "lib");
+  try {
+    for (const entry of readdirSync(libDir, { withFileTypes: true })) {
+      if (!entry.isDirectory() || !entry.name.startsWith("python")) continue;
+      if (
+        existsSync(
+          join(libDir, entry.name, "site-packages", "pip", "__init__.py"),
+        )
+      ) {
+        return true;
+      }
+    }
+  } catch {
+    /* venv/lib missing */
+  }
+  return false;
+}
+
+/** Seed pip into an older materialized runtime whose agent venv lacks it.
+ *  The builders now seed pip from CPython's bundled ensurepip wheel; this
+ *  heals profiles materialized by earlier bundles without re-copying the
+ *  tree. Best-effort: a failure is logged and the runtime still starts. */
+export function ensureEmbeddedRuntimePip(home: string): boolean {
+  if (!existsSync(markerFile(home))) return false;
+  const python = join(home, "hermes-agent", "venv", "bin", "python");
+  if (!existsSync(python)) return false;
+  if (embeddedRuntimeHasPip(home)) return true;
+  const res = spawnSync(python, ["-m", "ensurepip", "--upgrade"], {
+    cwd: join(home, "hermes-agent"),
+    encoding: "utf-8",
+    timeout: 60_000,
+  });
+  if (res.error || res.status !== 0) {
+    const detail =
+      res.error?.message ||
+      (res.stderr || "").trim().slice(0, 200) ||
+      `exit ${res.status}`;
+    console.warn(
+      `[embedded-runtime] failed to seed pip into ${python}: ${detail}`,
+    );
+    return false;
+  }
+  if (!embeddedRuntimeHasPip(home)) {
+    console.warn(
+      `[embedded-runtime] ensurepip completed but pip is still missing from ${python}`,
+    );
+    return false;
+  }
+  return true;
+}
+
 export interface MaterializeOptions {
   bundleDir: string;
   home: string;

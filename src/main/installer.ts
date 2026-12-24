@@ -51,6 +51,7 @@ import {
 import {
   embeddedRuntimeDir,
   embeddedRuntimeNeedsMaterialization,
+  ensureEmbeddedRuntimePip,
   materializeEmbeddedRuntime,
   shouldUseEmbeddedRuntime,
 } from "./embedded-runtime";
@@ -1144,6 +1145,8 @@ async function runEmbeddedInstall(
       }
     },
   });
+
+  ensureEmbeddedRuntimePip(HERMES_HOME);
 
   // Confirm the materialized runtime actually starts before calling the
   // install a success — the same tolerance the network path applies to a

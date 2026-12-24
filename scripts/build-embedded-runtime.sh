@@ -451,6 +451,10 @@ VENV="$BUNDLE/hermes-agent/venv"
 WHEELS_DIR="$ROOT/macbuild/wheels"
 echo "==> Creating venv and installing Python dependencies..."
 (cd "$BUNDLE/hermes-agent" && uv venv venv --python "$PY_BIN")
+# uv venv creates the environment without pip. Seed pip from CPython's
+# bundled ensurepip wheel (offline) so the packaged runtime can run
+# `pip install` without requiring uv or network access at runtime.
+"$VENV/bin/python" -m ensurepip --upgrade >/dev/null
 PY_OK=0
 if compgen -G "$WHEELS_DIR/*.whl" >/dev/null 2>&1; then
   echo "==> Installing Python dependencies from pre-shipped wheels (offline)..."

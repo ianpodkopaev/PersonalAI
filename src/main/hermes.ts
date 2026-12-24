@@ -355,7 +355,10 @@ function transcribeAudioViaLocalPython(
 
   const script = [
     "import json, sys",
-    "from tools.transcription_tools import transcribe_audio",
+    "try:",
+    "    from speech.transcription.transcriber import transcribe_audio",
+    "except ImportError:",
+    "    from tools.transcription_tools import transcribe_audio",
     "result = transcribe_audio(sys.argv[1])",
     "print(json.dumps(result))",
   ].join("\n");

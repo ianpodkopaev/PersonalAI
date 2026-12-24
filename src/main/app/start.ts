@@ -11,7 +11,10 @@ import {
   validateHermesHome,
 } from "../installer";
 import { ensureApiServerKey, ensureFirstRunModel } from "../first-run";
-import { repairSandboxedRuntimeExecutables } from "../embedded-runtime";
+import {
+  ensureEmbeddedRuntimePip,
+  repairSandboxedRuntimeExecutables,
+} from "../embedded-runtime";
 import { ensureBundledServices } from "../bundled-services";
 import {
   ensureBundledOllamaServer,
@@ -83,6 +86,13 @@ export function startMainProcess(): void {
       repairSandboxedRuntimeExecutables(HERMES_HOME);
     } catch (err) {
       console.warn("[START] Failed to repair runtime layout:", err);
+    }
+    // Older embedded bundles created the agent venv without pip; seed it
+    // from CPython's bundled ensurepip wheel so runtime pip installs work.
+    try {
+      ensureEmbeddedRuntimePip(HERMES_HOME);
+    } catch (err) {
+      console.warn("[START] Failed to seed runtime pip:", err);
     }
 
     // Fat MAS bundle: seed the bundled MCP servers (belcal/belmail) and make

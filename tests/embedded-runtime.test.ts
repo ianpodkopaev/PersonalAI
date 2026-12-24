@@ -310,6 +310,52 @@ it("symlinks Mach-O executables into the app bundle inside a macOS sandbox home"
   expect(readlinkSync(dest)).toBe(resolve(nodeBin));
 });
 
+it("seeds pip into an existing materialized runtime venv", async () => {
+  const bundle = makeFakeBundle(tempDir("embedded-bundle-"));
+  const home = tempDir("embedded-home-");
+  const {
+    materializeEmbeddedRuntime,
+    ensureEmbeddedRuntimePip,
+    embeddedRuntimeHasPip,
+  } = await importEmbedded();
+
+  await materializeEmbeddedRuntime({ bundleDir: bundle, home });
+  expect(embeddedRuntimeHasPip(home)).toBe(false);
+
+  // The real bundled CPython seeds pip from its ensurepip wheel; this fake
+  // interpreter mirrors that filesystem effect for the repair path.
+  const python = join(home, "hermes-agent", "venv", "bin", "python");
+  writeFileSync(
+    python,
+    [
+      "#!/bin/sh",
+      'if [ "$1" = "-m" ] && [ "$2" = "ensurepip" ]; then',
+      '  mkdir -p "$(dirname "$0")/../lib/python3.14/site-packages/pip"',
+      '  : > "$(dirname "$0")/../lib/python3.14/site-packages/pip/__init__.py"',
+      "  exit 0",
+      "fi",
+      "exit 1",
+    ].join("\n"),
+  );
+  chmodSync(python, 0o755);
+
+  expect(ensureEmbeddedRuntimePip(home)).toBe(true);
+  expect(embeddedRuntimeHasPip(home)).toBe(true);
+});
+
+it("does not seed pip into a profile without an embedded runtime marker", async () => {
+  const home = tempDir("embedded-home-");
+  const python = join(home, "hermes-agent", "venv", "bin", "python");
+  const sentinel = join(home, "invoked");
+  mkdirSync(join(home, "hermes-agent", "venv", "bin"), { recursive: true });
+  writeFileSync(python, `#!/bin/sh\n: > "${sentinel}"\nexit 0\n`);
+  chmodSync(python, 0o755);
+  const { ensureEmbeddedRuntimePip } = await importEmbedded();
+
+  expect(ensureEmbeddedRuntimePip(home)).toBe(false);
+  expect(existsSync(sentinel)).toBe(false);
+});
+
 it("rejects a bundle without a valid manifest", async () => {
   const { materializeEmbeddedRuntime } = await importEmbedded();
   const bundle = tempDir("embedded-bundle-");

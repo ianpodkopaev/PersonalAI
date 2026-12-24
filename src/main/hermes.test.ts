@@ -1,3 +1,5 @@
+import { EventEmitter } from "events";
+import http from "http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   mkdtempSync,
@@ -15,8 +17,8 @@ import { join } from "path";
 // (run-stream, url-key-map, …) is pure and loads for real.
 vi.mock("./installer", () => ({
   HERMES_HOME: "/tmp/hermes-test-home",
-  HERMES_REPO: "/tmp/hermes-test-repo",
-  HERMES_PYTHON: "python3",
+  HERMES_REPO: process.cwd(),
+  HERMES_PYTHON: process.execPath,
   hermesCliArgs: vi.fn(() => []),
   getEnhancedPath: vi.fn(() => ""),
 }));
@@ -557,6 +559,54 @@ describe("transcribeAudio API route", () => {
     vi.unstubAllGlobals();
   });
 
+  function fakeTranscriptionProcess(): EventEmitter & {
+    stdout: EventEmitter;
+    stderr: EventEmitter;
+    kill: ReturnType<typeof vi.fn>;
+  } {
+    const proc = Object.assign(new EventEmitter(), {
+      stdout: new EventEmitter(),
+      stderr: new EventEmitter(),
+      kill: vi.fn(),
+    });
+    mockedSpawn.mockReturnValue(proc as unknown as ReturnType<typeof spawn>);
+    return proc;
+  }
+
+  function mockLocalApiRoute404(): void {
+    mockedGetConnectionConfig.mockReturnValue(
+      testConnection({
+        mode: "local",
+        remoteUrl: "",
+        apiKey: "",
+      }),
+    );
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 404,
+      text: async () => "404 page not found",
+    });
+  }
+
+  function mockHealthyApiServer(): { mockRestore: () => void } {
+    return vi.spyOn(http, "request").mockImplementation(((
+      _url: unknown,
+      _opts: unknown,
+      callback: (res: unknown) => void,
+    ) => {
+      const req = Object.assign(new EventEmitter(), {
+        destroy: vi.fn(),
+        end: vi.fn(),
+      });
+      callback({
+        statusCode: 200,
+        headers: { "content-type": "application/json" },
+        resume: vi.fn(),
+      });
+      return req;
+    }) as unknown as typeof http.request);
+  }
+
   function sentRequest(): [string, RequestInit] {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     return fetchMock.mock.calls[0] as [string, RequestInit];
@@ -613,6 +663,68 @@ describe("transcribeAudio API route", () => {
     await expect(
       transcribeAudio(new Uint8Array([1, 2, 3]), "audio/webm", "default"),
     ).rejects.toThrow("Transcription failed (404). 404 page not found");
+  });
+
+  it("falls back to the local speech transcriber when the desktop route is missing", async () => {
+    mockLocalApiRoute404();
+    const healthSpy = mockHealthyApiServer();
+    const proc = fakeTranscriptionProcess();
+
+    const pending = transcribeAudio(
+      new Uint8Array([1, 2, 3]),
+      "audio/webm",
+      "default",
+    );
+    await expect.poll(() => mockedSpawn.mock.calls.length).toBe(1);
+
+    const [command, args, options] = mockedSpawn.mock.calls[0] as [
+      string,
+      string[],
+      { cwd?: string },
+    ];
+    expect(command).toBe(process.execPath);
+    expect(args[0]).toBe("-c");
+    expect(args[1]).toContain(
+      "from speech.transcription.transcriber import transcribe_audio",
+    );
+    expect(args[1]).toContain("tools.transcription_tools");
+    expect(options.cwd).toBe(process.cwd());
+
+    proc.stdout.emit(
+      "data",
+      Buffer.from(
+        `${JSON.stringify({ success: true, transcript: "local transcript" })}\n`,
+      ),
+    );
+    proc.emit("close", 0);
+    await expect(pending).resolves.toBe("local transcript");
+    healthSpy.mockRestore();
+  });
+
+  it("surfaces local transcription provider failures", async () => {
+    mockLocalApiRoute404();
+    const healthSpy = mockHealthyApiServer();
+    const proc = fakeTranscriptionProcess();
+
+    const pending = transcribeAudio(
+      new Uint8Array([1, 2, 3]),
+      "audio/webm",
+      "default",
+    );
+    const assertion = expect(pending).rejects.toThrow(
+      "whisper provider unavailable",
+    );
+    await expect.poll(() => mockedSpawn.mock.calls.length).toBe(1);
+
+    proc.stdout.emit(
+      "data",
+      Buffer.from(
+        `${JSON.stringify({ success: false, error: "whisper provider unavailable" })}\n`,
+      ),
+    );
+    proc.emit("close", 0);
+    await assertion;
+    healthSpy.mockRestore();
   });
 });
 

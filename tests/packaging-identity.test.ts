@@ -53,6 +53,24 @@ describe("platform packaging identity", () => {
     expect(script).toContain("mimetypes.knownfiles = []");
   });
 
+  it("seeds pip into both embedded runtime builders after uv venv", () => {
+    // uv venv creates the agent environment without pip; runtime
+    // `pip install` needs CPython's bundled ensurepip wheel, which works
+    // offline (uv venv --seed/--offline tries to fetch a pinned pip).
+    for (const file of [
+      "scripts/build-embedded-runtime.sh",
+      "scripts/build-embedded-runtime-linux.sh",
+    ]) {
+      const script = readFileSync(join(root, file), "utf8");
+      const venvIndex = script.indexOf('uv venv venv --python "$PY_BIN"');
+      const ensurepipIndex = script.indexOf(
+        '"$VENV/bin/python" -m ensurepip --upgrade',
+      );
+      expect(venvIndex).toBeGreaterThan(-1);
+      expect(ensurepipIndex).toBeGreaterThan(venvIndex);
+    }
+  });
+
   it("targets macOS 14+ so LargeSegmentedPayload MAS packages validate", () => {
     // App Store Connect rejects --large-payload packages when
     // LSMinimumSystemVersion is below 14.0 (error 90986); the mas target
