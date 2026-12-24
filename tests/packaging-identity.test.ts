@@ -71,18 +71,19 @@ describe("platform packaging identity", () => {
     }
   });
 
-  it("installs the documents extra and keeps the bundled office skills", () => {
-    // python-docx/python-pptx/... must ship inside the signed app bundle:
-    // MAS rejects pip-installed compiled lxml, and the office skills depend on
-    // those libraries being importable without a runtime pip install.
+  it("installs the documents and voice extras and keeps the bundled office skills", () => {
+    // python-docx/python-pptx/... and faster-whisper must ship inside the
+    // signed app bundle: MAS rejects pip-installed compiled lxml/ctranslate2/
+    // onnxruntime, and the office + voice features depend on those libraries
+    // being importable without a runtime pip install.
     for (const file of [
       "scripts/build-embedded-runtime.sh",
       "scripts/build-embedded-runtime-linux.sh",
     ]) {
       const script = readFileSync(join(root, file), "utf8");
-      expect(script).toContain("-e '.[all,documents]'");
+      expect(script).toContain("-e '.[all,documents,voice]'");
       expect(script).toContain(
-        "uv sync --extra all --extra documents --locked",
+        "uv sync --extra all --extra documents --extra voice --locked",
       );
       expect(script).not.toMatch(
         /rm -rf "\$BUNDLE\/hermes-agent\/skills\/"\*\//,
@@ -93,7 +94,7 @@ describe("platform packaging identity", () => {
     }
   });
 
-  it("predicts and bundles the documents wheels in offline staging", () => {
+  it("predicts and bundles the documents and voice wheels in offline staging", () => {
     const script = readFileSync(
       join(root, "scripts/check-macbuild-staging.sh"),
       "utf8",
@@ -107,6 +108,14 @@ describe("platform packaging identity", () => {
       "et_xmlfile-",
       "reportlab-5.1.0",
       "pypdf-6.21.4",
+      "faster_whisper-1.2.1",
+      "ctranslate2-4.8.3",
+      "onnxruntime-1.31.0",
+      "av-18.1.0",
+      "sounddevice-0.5.6",
+      "numpy-2.5.4",
+      "huggingface_hub-1.33.0",
+      "tokenizers-0.23.3",
     ]) {
       expect(script).toContain(wheel);
     }

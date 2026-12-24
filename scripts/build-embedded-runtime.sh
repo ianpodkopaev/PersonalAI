@@ -51,8 +51,8 @@
 #   macbuild/cpython-*.tar.gz          managed CPython for darwin arm64 (step 1)
 #   macbuild/node-v*-darwin-*.tar.gz  managed Node for darwin arm64 (step 3)
 #   macbuild/wheels/                  PyPI wheels (macOS arm64, cp314): agent
-#                                     [all,documents] + belcal deps, resolved
-#                                     offline (steps 4/6).
+#                                     [all,documents,voice] + belcal deps,
+#                                     resolved offline (steps 4/6).
 #                                     Must also carry the PEP 517 build backend
 #                                     (setuptools==84.1.0, wheel==0.48.0) and its
 #                                     transitive dep packaging — wheel 0.48 requires
@@ -477,6 +477,9 @@ echo "==> Creating venv and installing Python dependencies..."
 # inside the signed app bundle. Keeping them pre-installed makes the bundled
 # Office skills work offline and lets MAS load compiled lxml from the bundle
 # (pip-installed .so files are rejected by App Sandbox library validation).
+# `voice` ships faster-whisper + ctranslate2/onnxruntime the same way, so free
+# local speech-to-text works without a runtime pip install (first transcription
+# still downloads the whisper model from the Hugging Face Hub once).
 (cd "$BUNDLE/hermes-agent" && uv venv venv --python "$PY_BIN")
 # uv venv creates the environment without pip. Seed pip from CPython's
 # bundled ensurepip wheel (offline) so the packaged runtime can run
@@ -486,7 +489,7 @@ PY_OK=0
 if compgen -G "$WHEELS_DIR/*.whl" >/dev/null 2>&1; then
   echo "==> Installing Python dependencies from pre-shipped wheels (offline)..."
   if (cd "$BUNDLE/hermes-agent" && uv pip install --python "$VENV/bin/python" \
-      --no-index --find-links "$WHEELS_DIR" -e '.[all,documents]' >/dev/null 2>&1); then
+      --no-index --find-links "$WHEELS_DIR" -e '.[all,documents,voice]' >/dev/null 2>&1); then
     echo "    offline tier: $(ls "$WHEELS_DIR"/*.whl 2>/dev/null | wc -l | tr -d ' ') wheels from macbuild/wheels"
     PY_OK=1
   else
@@ -495,16 +498,16 @@ if compgen -G "$WHEELS_DIR/*.whl" >/dev/null 2>&1; then
 fi
 if [[ "$PY_OK" != "1" ]]; then
   if [[ -f "$BUNDLE/hermes-agent/uv.lock" ]]; then
-    if (cd "$BUNDLE/hermes-agent" && UV_PROJECT_ENVIRONMENT="$VENV" uv sync --extra all --extra documents --locked); then
-      echo "    tier 0: uv sync --extra all --extra documents --locked"
+    if (cd "$BUNDLE/hermes-agent" && UV_PROJECT_ENVIRONMENT="$VENV" uv sync --extra all --extra documents --extra voice --locked); then
+      echo "    tier 0: uv sync --extra all --extra documents --extra voice --locked"
     else
-      warn "uv sync failed; falling back to uv pip install -e '.[all,documents]'"
-      (cd "$BUNDLE/hermes-agent" && uv pip install --python "$VENV/bin/python" -e '.[all,documents]')
-      echo "    tier 1: uv pip install -e '.[all,documents]'"
+      warn "uv sync failed; falling back to uv pip install -e '.[all,documents,voice]'"
+      (cd "$BUNDLE/hermes-agent" && uv pip install --python "$VENV/bin/python" -e '.[all,documents,voice]')
+      echo "    tier 1: uv pip install -e '.[all,documents,voice]'"
     fi
   else
-    (cd "$BUNDLE/hermes-agent" && uv pip install --python "$VENV/bin/python" -e '.[all,documents]')
-    echo "    uv pip install -e '.[all,documents]'"
+    (cd "$BUNDLE/hermes-agent" && uv pip install --python "$VENV/bin/python" -e '.[all,documents,voice]')
+    echo "    uv pip install -e '.[all,documents,voice]'"
   fi
 fi
 
