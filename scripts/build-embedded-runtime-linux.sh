@@ -30,6 +30,7 @@
 #   macbuild/linux/chrome-linux64.zip           Chrome-for-Testing (pm lock pin)
 #   macbuild/linux/cua-driver-linux-x86_64.tar.gz
 #   macbuild/linux/wheels/                      optional offline manylinux wheel set
+#                                               (agent [all,documents] + backend)
 #   macbuild/hermes-agent-main.zip              agent source
 #   macbuild/belmcp/                            belcal/belmail MCP source
 #   macbuild/npm/node-modules/                  pure-JS runtime deps
@@ -216,7 +217,31 @@ else
   git clone https://github.com/NousResearch/hermes-agent.git "$BUNDLE/hermes-agent"
   git -C "$BUNDLE/hermes-agent" checkout --detach "$PINNED_COMMIT"
 fi
-rm -rf "$BUNDLE/hermes-agent/skills/"*/ "$BUNDLE/hermes-agent/optional-skills/"*/ 2>/dev/null || true
+# Remove pre-installed skills from the bundled runtime — users install other
+# skills on demand via the app's registry UI. Keep the Office authoring skills
+# whose Python libraries are pre-installed in the bundled agent venv
+# (python-docx, python-pptx, openpyxl) so Word/PowerPoint work out of the box.
+prune_bundled_skills() {
+  local agent_dir="$1" root category entry
+  for root in "$agent_dir/skills" "$agent_dir/optional-skills"; do
+    [[ -d "$root" ]] || continue
+    for category in "$root"/*; do
+      [[ -d "$category" ]] || continue
+      case "$category" in
+        "$agent_dir/skills/productivity"|"$agent_dir/optional-skills/finance") ;;
+        *) rm -rf "$category"; continue ;;
+      esac
+      for entry in "$category"/*; do
+        [[ -e "$entry" ]] || continue
+        case "$entry" in
+          "$agent_dir/skills/productivity/microsoft-office"|"$agent_dir/optional-skills/finance/pptx-author"|"$category/DESCRIPTION.md") ;;
+          *) rm -rf "$entry" ;;
+        esac
+      done
+    done
+  done
+}
+prune_bundled_skills "$BUNDLE/hermes-agent"
 rm -rf "$AGENT_TMP"
 
 # ── 3. Hermes-managed Node ────────────────────────────────────────────────
@@ -259,6 +284,10 @@ fi
 VENV="$BUNDLE/hermes-agent/venv"
 WHEELS_DIR="$PRESHIP/wheels"
 echo "==> Creating venv and installing Python dependencies..."
+# `documents` ships python-docx, python-pptx, openpyxl, reportlab and pypdf
+# inside the signed app bundle. Keeping them pre-installed makes the bundled
+# Office skills work offline and lets MAS load compiled lxml from the bundle
+# (pip-installed .so files are rejected by App Sandbox library validation).
 (cd "$BUNDLE/hermes-agent" && uv venv venv --python "$PY_BIN")
 # uv venv creates the environment without pip. Seed pip from CPython's
 # bundled ensurepip wheel (offline) so the packaged runtime can run
@@ -268,7 +297,7 @@ PY_OK=0
 if compgen -G "$WHEELS_DIR/*.whl" >/dev/null 2>&1; then
   echo "==> Installing Python dependencies from pre-shipped wheels (offline)..."
   if (cd "$BUNDLE/hermes-agent" && uv pip install --python "$VENV/bin/python" \
-      --no-index --find-links "$WHEELS_DIR" -e '.[all]' >/dev/null 2>&1); then
+      --no-index --find-links "$WHEELS_DIR" -e '.[all,documents]' >/dev/null 2>&1); then
     echo "    offline tier: $(ls "$WHEELS_DIR"/*.whl 2>/dev/null | wc -l | tr -d ' ') wheels from macbuild/linux/wheels"
     PY_OK=1
   else
@@ -277,16 +306,16 @@ if compgen -G "$WHEELS_DIR/*.whl" >/dev/null 2>&1; then
 fi
 if [[ "$PY_OK" != "1" ]]; then
   if [[ -f "$BUNDLE/hermes-agent/uv.lock" ]]; then
-    if (cd "$BUNDLE/hermes-agent" && UV_PROJECT_ENVIRONMENT="$VENV" uv sync --extra all --locked); then
-      echo "    tier 0: uv sync --extra all --locked"
+    if (cd "$BUNDLE/hermes-agent" && UV_PROJECT_ENVIRONMENT="$VENV" uv sync --extra all --extra documents --locked); then
+      echo "    tier 0: uv sync --extra all --extra documents --locked"
     else
-      warn "uv sync failed; falling back to uv pip install -e '.[all]'"
-      (cd "$BUNDLE/hermes-agent" && uv pip install --python "$VENV/bin/python" -e '.[all]')
-      echo "    tier 1: uv pip install -e '.[all]'"
+      warn "uv sync failed; falling back to uv pip install -e '.[all,documents]'"
+      (cd "$BUNDLE/hermes-agent" && uv pip install --python "$VENV/bin/python" -e '.[all,documents]')
+      echo "    tier 1: uv pip install -e '.[all,documents]'"
     fi
   else
-    (cd "$BUNDLE/hermes-agent" && uv pip install --python "$VENV/bin/python" -e '.[all]')
-    echo "    uv pip install -e '.[all]'"
+    (cd "$BUNDLE/hermes-agent" && uv pip install --python "$VENV/bin/python" -e '.[all,documents]')
+    echo "    uv pip install -e '.[all,documents]'"
   fi
 fi
 # `uv sync` may leave a stray venv symlink/.venv behind; the app reads

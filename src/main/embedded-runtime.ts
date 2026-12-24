@@ -89,6 +89,9 @@ export interface EmbeddedRuntimeMarker {
   /** Interpreter version of the copied tree; invalidates stale 3.11 copies
    *  after a runtime rebuild even when agent commit/desktop version match. */
   pythonVersion?: string;
+  /** Manifest build stamp; invalidates a materialization when the same
+   *  pinned agent/version is rebuilt with new bundled libraries or skills. */
+  builtAt?: string;
   materializedAt: string;
 }
 
@@ -247,7 +250,8 @@ export function hasMaterializedRuntime(
     !marker ||
     marker.agentCommit !== manifest.agentCommit ||
     marker.desktopVersion !== manifest.desktopVersion ||
-    marker.pythonVersion !== manifest.pythonVersion
+    marker.pythonVersion !== manifest.pythonVersion ||
+    marker.builtAt !== manifest.builtAt
   ) {
     return false;
   }
@@ -276,6 +280,7 @@ function writeMarker(home: string, manifest: EmbeddedRuntimeManifest): void {
     agentCommit: manifest.agentCommit,
     desktopVersion: manifest.desktopVersion,
     pythonVersion: manifest.pythonVersion,
+    builtAt: manifest.builtAt,
     materializedAt: new Date().toISOString(),
   };
   writeFileSync(markerFile(home), JSON.stringify(marker, null, 2), "utf-8");

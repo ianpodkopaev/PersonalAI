@@ -62,8 +62,10 @@ have_glob "$MB/node-v${NODEVER}.*-darwin-arm64.tar.*" 1 "staged Node darwin tarb
 
 echo "== python wheels (macosx arm64 / cp314) =="
 NW="$(ls "$MB/wheels" 2>/dev/null | grep -c '\.whl$')"
-[[ "$NW" -ge 64 ]] && ok "wheels/ ($NW wheels)" || bad "wheels/ has $NW wheels, want ≥64 (61 resolved + setuptools/wheel/packaging build backend)"
-for w in "mcp-2.3.0" "setuptools-84.1.0" "wheel-0.48.0" "packaging-" "pydantic_core-"; do
+[[ "$NW" -ge 114 ]] && ok "wheels/ ($NW wheels)" || bad "wheels/ has $NW wheels, want ≥114 (agent [all,documents] + setuptools/wheel build backend)"
+for w in "mcp-2.3.0" "setuptools-84.1.0" "wheel-0.48.0" "packaging-" "pydantic_core-" \
+         "python_docx-1.2.0" "python_pptx-1.0.2" "openpyxl-3.1.5" "lxml-" "xlsxwriter-" "et_xmlfile-" \
+         "reportlab-5.1.0" "pypdf-6.21.4"; do
   ls "$MB/wheels"/${w}* >/dev/null 2>&1 && ok "wheels: ${w}*" || bad "wheels: ${w}* missing"
 done
 NB="$(ls "$MB/wheels-belcal" 2>/dev/null | grep -c '\.whl$')"

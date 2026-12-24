@@ -71,6 +71,47 @@ describe("platform packaging identity", () => {
     }
   });
 
+  it("installs the documents extra and keeps the bundled office skills", () => {
+    // python-docx/python-pptx/... must ship inside the signed app bundle:
+    // MAS rejects pip-installed compiled lxml, and the office skills depend on
+    // those libraries being importable without a runtime pip install.
+    for (const file of [
+      "scripts/build-embedded-runtime.sh",
+      "scripts/build-embedded-runtime-linux.sh",
+    ]) {
+      const script = readFileSync(join(root, file), "utf8");
+      expect(script).toContain("-e '.[all,documents]'");
+      expect(script).toContain(
+        "uv sync --extra all --extra documents --locked",
+      );
+      expect(script).not.toMatch(
+        /rm -rf "\$BUNDLE\/hermes-agent\/skills\/"\*\//,
+      );
+      expect(script).toContain("skills/productivity/microsoft-office");
+      expect(script).toContain("optional-skills/finance/pptx-author");
+      expect(script).toContain('prune_bundled_skills "$BUNDLE/hermes-agent"');
+    }
+  });
+
+  it("predicts and bundles the documents wheels in offline staging", () => {
+    const script = readFileSync(
+      join(root, "scripts/check-macbuild-staging.sh"),
+      "utf8",
+    );
+    for (const wheel of [
+      "python_docx-1.2.0",
+      "python_pptx-1.0.2",
+      "openpyxl-3.1.5",
+      "lxml-",
+      "xlsxwriter-",
+      "et_xmlfile-",
+      "reportlab-5.1.0",
+      "pypdf-6.21.4",
+    ]) {
+      expect(script).toContain(wheel);
+    }
+  });
+
   it("targets macOS 14+ so LargeSegmentedPayload MAS packages validate", () => {
     // App Store Connect rejects --large-payload packages when
     // LSMinimumSystemVersion is below 14.0 (error 90986); the mas target

@@ -258,6 +258,18 @@ it("skips a matching materialization and re-copies after a bundle or tree change
   expect(existsSync(join(home, "hermes-agent", "venv", "bin", "python"))).toBe(
     true,
   );
+
+  // Rebuilding the same agent/desktop/Python with new bundled contents updates
+  // manifest.builtAt and forces a fresh copy (e.g. newly bundled Office skills
+  // and libraries reach existing profiles without an app-version bump).
+  const manifestPath = join(bundle, "manifest.json");
+  const rebuiltManifest = JSON.parse(readFileSync(manifestPath, "utf-8"));
+  writeFileSync(
+    manifestPath,
+    JSON.stringify({ ...rebuiltManifest, builtAt: "2026-01-02T00:00:00Z" }),
+  );
+  const fifth = await materializeEmbeddedRuntime({ bundleDir: bundle, home });
+  expect(fifth.materialized).toBe(true);
 });
 
 it("symlinks Mach-O executables into the app bundle inside a macOS sandbox home", async () => {
